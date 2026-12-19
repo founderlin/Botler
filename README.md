@@ -1,6 +1,6 @@
 # Botler v0.2.0
 
-飞书 + Codex · 桌面开发版
+飞书 + Codex · 桌面开发版 · [单群团队助理内测](docs/guide/zh/Botler-飞书团队助理.md)
 
 **[中文使用指南](README.zh-CN.md)** · [安装与运行](README.zh-CN.md#从源码运行) · [飞书接入](README.zh-CN.md#在飞书里做什么) · [常见问题](README.zh-CN.md#常见问题)
 

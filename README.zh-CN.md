@@ -1,4 +1,6 @@
-# Botler 中文使用指南
+# Botler v0.2.0 中文使用指南
+
+[飞书团队助理内测指南](docs/guide/zh/Botler-飞书团队助理.md) · 默认关闭。启用后机器人专用于选定项目群和本人私聊。
 
 **飞书 + Codex 桌面开发版** · [项目首页](README.md) · [飞书个人账号](docs/guide/zh/Botler-飞书个人账号.md) · [飞书权限清单](docs/guide/zh/Botler-飞书权限清单.md) · [版本说明](apps/desktop/release-notes/0.2.0.json)
 

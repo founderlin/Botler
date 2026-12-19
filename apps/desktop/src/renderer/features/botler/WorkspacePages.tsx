@@ -10,6 +10,7 @@ import { FeishuDesk } from "./FeishuDesk.tsx";
 import { formatWorkTime } from "./fields.tsx";
 import { PlanPage } from "./PlanPage.tsx";
 import { ReviewMeetings } from "./ReviewMeetings.tsx";
+import { TeamPage } from "./TeamPage.tsx";
 import type { Topic } from "./use-workspace.tsx";
 import { WorkDetail } from "./WorkDetail.tsx";
 import type { Page } from "./WorkspaceNav.tsx";
@@ -150,6 +151,7 @@ export function WorkspacePages({
         return false;
     }
   });
+  if (page === "pilot" && !demo) return <TeamPage locked={locked} />;
   if (page === "feishu" && !demo) return <FeishuDesk locked={locked} />;
   if (page === "routines")
     return demo ? (

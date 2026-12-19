@@ -69,7 +69,7 @@ const tenant = [
   "im:message:readonly",
   "im:message:send_as_bot",
 ];
-const extras = ["contact:user.base:readonly", "im:resource"] as const;
+const extras = ["contact:user.base:readonly", "im:resource", "im:chat.members:read"] as const;
 export function feishuManifest(selected: WorkPermission[], optional: string[]) {
   return {
     scopes: {
@@ -206,7 +206,13 @@ export function FeishuPermissions({ paired }: { paired: boolean }) {
                     setCopy(undefined);
                   }}
                 />
-                {t(i ? "botler.plugins.files" : "botler.plugins.names")}
+                {t(
+                  i === 2
+                    ? "botler.pilot.members"
+                    : i
+                      ? "botler.plugins.files"
+                      : "botler.plugins.names",
+                )}
               </label>
             ))}
             <div className={styles.row}>

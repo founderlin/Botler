@@ -153,7 +153,8 @@ describe("welcome and settings static rendering", () => {
       const permissions = render(<FeishuPermissions paired={false} />);
       expect(permissions).toContain(t("botler.plugins.authorize", { count: 7 }));
       expect(permissions).toContain(t("botler.plugins.copy"));
-      expect(permissions.match(/type="checkbox"/g)).toHaveLength(11);
+      expect(permissions).toContain(t("botler.pilot.members"));
+      expect(permissions.match(/type="checkbox"/g)).toHaveLength(12);
       expect(feishu).not.toMatch(/Telegram|Slack|WeCom|钉钉|企业微信|Discord/);
     },
   );
@@ -358,6 +359,9 @@ it("matches the reviewed console defaults and excludes unselected or unknown sco
     ),
   );
   expect(feishuManifest(standardPermissions, [])).toEqual(expected);
+  expect(feishuManifest([], ["im:chat.members:read"]).scopes.tenant).toContain(
+    "im:chat.members:read",
+  );
   expect(feishuManifest(["groups"], ["im:resource", "other"]).scopes.user).toEqual([
     "im:chat.members:read",
     "im:chat:read",

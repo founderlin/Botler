@@ -18,17 +18,31 @@ const permissions = Object.keys(FeishuScopes) as WorkPermission[];
 type Access = Partial<
   Record<WorkPermission, { status: WorkAccess; account?: string; name?: string }>
 >;
-export function useFeishuAccess() {
+type AccessNotice = Exclude<
+  FeishuResult["status"],
+  "agenda" | "targets" | "history" | "availability" | "review"
+>;
+export function useFeishuAccess(): {
+  peer: ReturnType<typeof useRpc>["peer"];
+  t: ReturnType<typeof useSettings>["t"];
+  working: boolean;
+  setWorking: React.Dispatch<React.SetStateAction<boolean>>;
+  notice: AccessNotice | undefined;
+  setNotice: React.Dispatch<React.SetStateAction<AccessNotice | undefined>>;
+  connected: Access[WorkPermission];
+  account: string;
+  access: Access;
+  recheck: React.RefObject<() => void>;
+  updateAccess: (selected: WorkPermission[], action: "connect" | "disconnect") => Promise<void>;
+  permission: (p: WorkPermission) => React.JSX.Element;
+} {
   const { openSettings } = useNavigation();
   const { peer } = useRpc();
   const { t } = useSettings();
   const [access, setAccess] = useState<Access>({});
   const recheck = useRef<() => void>(() => {});
   const [working, setWorking] = useState(false);
-  const [notice, setNotice] =
-    useState<
-      Exclude<FeishuResult["status"], "agenda" | "targets" | "history" | "availability" | "review">
-    >();
+  const [notice, setNotice] = useState<AccessNotice>();
   const connected = Object.values(access).find((g) => g?.account);
   const account = connected?.account ?? "";
 

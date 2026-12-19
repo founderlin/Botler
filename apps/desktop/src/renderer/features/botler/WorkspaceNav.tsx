@@ -11,12 +11,14 @@ export type Page =
   | "routines"
   | "meetings"
   | "plan"
+  | "pilot"
   | "feishu"
   | "memory"
   | "projects"
   | "archive"
   | "search";
 const links = [
+  ["pilot", "users"],
   ["feishu", "message"],
   ["work", "inbox"],
   ["routines", "clock"],
@@ -161,7 +163,7 @@ export function WorkspaceNav({
           {group("workspace")}
           {!closed.includes("workspace") &&
             links
-              .filter(([key]) => !demo || key !== "feishu")
+              .filter(([key]) => !demo || (key !== "feishu" && key !== "pilot"))
               .map(([key, icon]) =>
                 row(
                   icon,
