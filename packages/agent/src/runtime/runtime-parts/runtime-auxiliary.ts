@@ -41,7 +41,7 @@ export function createAuxiliaryOperations({
             textTokens(request.text) +
             Math.min(candidate.maxTokens, 1536) <
           candidate.contextWindow;
-        // Botler drafts are billed to the explicitly selected plan. The general
+        // Botler drafts must use the explicitly selected plan. The general
         // auxiliary selector can silently prefer a configured API-key provider.
         const { provider, id } = request.model;
         const auth = context.deps.auth;
@@ -55,7 +55,10 @@ export function createAuxiliaryOperations({
           (entry) => entry.provider === provider && entry.id === id,
         );
         if (!model) throw new AgentError("no_model");
-        if (!(await runtime.getAuth(model, { signal }))) throw new AgentError("auth_failed");
+        // The pinned SDK marks credentials resolved through its OAuth adapter.
+        // Fail closed if a runtime override changes the effective source.
+        const resolved = await runtime.getAuth(model, { signal });
+        if (resolved?.source !== "OAuth") throw new AgentError("auth_failed");
         signal.throwIfAborted();
         if (!fits(model)) throw new AgentError("context_too_large");
         const result = await runtime.completeSimple(

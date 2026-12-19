@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import type { RuntimeContext } from "../src/runtime/runtime.ts";
 import { createAuxiliaryOperations } from "../src/runtime/runtime-parts/runtime-auxiliary.ts";
 
-function fixture(provider = "chatgpt-codex", mode = "oauth", failure = "") {
+function fixture(provider = "chatgpt-codex", mode = "oauth", failure = "", source = "OAuth") {
   const model = { provider, id: "selected" };
   const auxiliaryModel = vi.fn();
   const completeSimple = vi.fn(async () =>
@@ -15,7 +15,7 @@ function fixture(provider = "chatgpt-codex", mode = "oauth", failure = "") {
       { ...model, provider: "openai" },
       { ...model, maxTokens: 4000, contextWindow: 64000 },
     ],
-    getAuth: async () => ({ type: "oauth" }),
+    getAuth: async () => ({ source, auth: {} }),
     completeSimple,
   };
   const ops = createAuxiliaryOperations({
@@ -50,6 +50,11 @@ it.each([
   ["chatgpt-codex", "apiKey"],
 ])("rejects %s %s", async (provider, mode) => {
   const f = fixture(provider, mode);
+  await expect(f.run()).rejects.toMatchObject({ code: "auth_failed" });
+  expect(f.completeSimple).not.toHaveBeenCalled();
+});
+it("rejects a runtime key override even when an OAuth account is configured", async () => {
+  const f = fixture("chatgpt-codex", "oauth", "", "OPENAI_API_KEY");
   await expect(f.run()).rejects.toMatchObject({ code: "auth_failed" });
   expect(f.completeSimple).not.toHaveBeenCalled();
 });
