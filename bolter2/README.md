@@ -30,6 +30,7 @@
 
 ## 数据和权限
 
+- **macOS 钥匙串**。在「设置 → 通用」查看访问状态。已授权的连接默认随应用启动恢复。旧版升级或签名变化时，先打开桌面，在设置里点「允许访问」恢复已保存的连接。如 macOS 询问，选择「始终允许」可以记住这次授权，选择「允许一次」以后仍可能需要确认。拒绝授权后不会自动重试。详见 [Apple 钥匙串访问说明](https://support.apple.com/en-gb/guide/mac-help/kychn002/26/mac/26)。
 - macOS 数据位于应用支持目录下的 `Bolter 2/bolter.sqlite`。本机示例与真实项目用独立项目标识隔离。登录和飞书密钥仅由本机主进程处理。使用本机登录只读取当前有效的 ChatGPT OAuth，不修改 Codex 凭据。账户变更或失效后需重新授权。
 - 只有本人能发起智能问答和整理。推理使用固定的 Codex 订阅端点，界面选择模型，本机不限制每日调用次数，实际可用额度以 ChatGPT 订阅为准。「模型与用量」按北京时间统计今日调用，包含失败的模型请求。普通问答只发本次问题。询问群讨论时，最多扫描 8 页，附上最近 40 条可见文字、时间和可匹配的群内显示名，每条最多 500 字符，含问题总计 8,000 字符。摘要不包含未转为文字的图片、音视频和附件。无工具调用，无 API key 回退。模型只能提供纯文本答复或待确认草稿，不能选择收件人或执行操作。
 - 真实项目的卡片操作会验证用户、群、消息和版本。SQLite 记录发送前状态、回执、事件去重及有限审计信息。智能问答通过校验后，本机审计记录所选模型及上游返回的模型名和可用 token 计数，不记录问答正文或账户凭据。实际订阅扣量以 ChatGPT 用量为准。退出应用会停止机器人。
@@ -46,4 +47,4 @@ pnpm dev
 
 `pnpm check` 运行严格类型检查、Biome、Vitest、构建和 Electron 界面测试。界面测试使用临时数据目录，禁止访问外部网络。
 
-在 Apple Silicon Mac 上执行 `pnpm package:mac`，生成 `release/mac-arm64/Bolter.app`。运行 `release/mac-arm64/Bolter.app/Contents/MacOS/Bolter --smoke` 验证成品。只使用本机临时签名，未做 Apple 公证。应用通过 Electron 打包，运行无需另装 Node.js 或 pnpm。
+在 Apple Silicon Mac 上执行 `pnpm package:mac`，生成 `release/mac-arm64/Bolter.app`。运行 `release/mac-arm64/Bolter.app/Contents/MacOS/Bolter --smoke` 验证成品。优先使用本机有效的 Apple Development 签名。如果没有开发证书，会提示使用临时签名，每次重新打包需要重新确认钥匙串访问。本地测试包不做 Apple 公证。应用通过 Electron 打包，运行无需另装 Node.js 或 pnpm。

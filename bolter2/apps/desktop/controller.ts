@@ -31,14 +31,28 @@ function secure() {
     throw new Problem("secure");
 }
 class Vault {
-  constructor(private db: Store) {}
-  read<T>(key: string, format: z.ZodType<T>) {
+  constructor(
+    private db: Store,
+    private profile?: string,
+  ) {}
+  get access(): Snapshot["keychain"] {
+    if (!this.profile) return undefined;
+    if (this.db.get("keychainProfile", z.string()) === this.profile) return "automatic";
+    if (this.db.get("feishu", z.string()) || this.db.get("oauth", z.string())) return "pending";
+    return "unused";
+  }
+  read<T>(key: string, format: z.ZodType<T>, fromSettings = false) {
     const data = this.db.get(key, z.string());
     if (!data) return;
-    secure();
+    if (!fromSettings && this.access === "pending") throw new Problem("secure");
     try {
-      return format.parse(JSON.parse(safeStorage.decryptString(Buffer.from(data, "base64"))));
+      secure();
+      const value = format.parse(JSON.parse(safeStorage.decryptString(Buffer.from(data, "base64"))));
+      if (this.profile && fromSettings) this.db.put("keychainProfile", this.profile);
+      return value;
     } catch {
+      // A denied keychain request must not be retried by polling or on relaunch.
+      if (this.profile) this.db.put("keychainProfile", undefined);
       throw new Problem("secure");
     }
   }
@@ -49,6 +63,7 @@ class Vault {
     }
     secure();
     this.db.put(key, safeStorage.encryptString(JSON.stringify(value)).toString("base64"));
+    if (this.profile) this.db.put("keychainProfile", this.profile);
   }
 }
 
@@ -71,8 +86,9 @@ export class Controller {
     private language: "zh" | "en",
     private version: string,
     private update: () => void,
+    keychainProfile?: string,
   ) {
-    this.vault = new Vault(db);
+    this.vault = new Vault(db, keychainProfile);
     this.scope = db.get("scope", scope) ?? sample(language === "en");
     this.appId = db.get("appId", z.string());
     this.bot = new Subscription(
@@ -118,7 +134,7 @@ export class Controller {
     return next;
   }
   start() {
-    if (this.demo) return;
+    if (this.demo || this.vault.access === "pending") return;
     this.connection = "connecting";
     void this.enqueue(() => this.reconnect()).catch((err) => {
       this.connection = "failed";
@@ -126,8 +142,8 @@ export class Controller {
       this.update();
     });
   }
-  private async reconnect() {
-    const data = this.vault.read("feishu", config);
+  private async reconnect(fromSettings = false) {
+    const data = this.vault.read("feishu", config, fromSettings);
     if (!data || data.appId !== this.appId) throw new Problem("secure");
     await this.attach(data, this.scope, false);
   }
@@ -218,8 +234,9 @@ export class Controller {
   }
   private view(): Snapshot {
     let account: string | undefined;
+    const localLogin = this.db.get("localLogin", z.boolean());
     try {
-      account = this.bot.account;
+      if (localLogin || this.vault.access !== "pending") account = this.bot.account;
     } catch (error) {
       this.notice = codeOf(error);
     }
@@ -231,7 +248,8 @@ export class Controller {
       projects: projectLabels(this.scope),
       entries: all.slice(0, size),
       more: all.length > size,
-      localLogin: this.db.get("localLogin", z.boolean()),
+      localLogin,
+      keychain: this.vault.access,
       appId: this.appId,
       checkedAt: this.checkedAt,
       pin: this.pair.current,
@@ -330,6 +348,13 @@ export class Controller {
           case "sync":
             await this.checkConnection();
             break;
+          case "authorizeKeychain": {
+            if (this.vault.access !== "pending") throw new Problem("stale");
+            this.db.audit("keychain-request");
+            if (this.demo) this.vault.read("oauth", credential, true);
+            else await this.reconnect(true);
+            break;
+          }
           case "pair":
             if (s.owner || this.demo) throw new Problem("denied");
             this.pair.create();

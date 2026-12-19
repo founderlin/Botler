@@ -23,6 +23,32 @@ import { copy, type Run } from "./components.tsx";
 type SettingsProps = { data: Snapshot; run: Run; busy: boolean };
 type CopyAction = "permissions" | "history" | "binding";
 
+function KeychainAccess({ data, busy, run }: SettingsProps) {
+  const t = copy(data.language);
+  if (!data.keychain) return null;
+  const pending = data.keychain === "pending";
+  return (
+    <div className="item" data-id="keychain">
+      <div>
+        {t.keychain}
+        <p>{pending ? t.keychainPrompt : t.keychainInfo}</p>
+      </div>
+      {pending ? (
+        <button
+          type="button"
+          disabled={busy}
+          className="primary"
+          onClick={() => run({ op: "authorizeKeychain" })}
+        >
+          {t.keychainAllow}
+        </button>
+      ) : (
+        <span className="hint">{t.keychainAuto}</span>
+      )}
+    </div>
+  );
+}
+
 function FeishuSettings({ data, run, busy }: SettingsProps) {
   const t = copy(data.language);
   const { project, connection } = data;
@@ -183,21 +209,23 @@ function FeishuSettings({ data, run, busy }: SettingsProps) {
           {connection === "connected" && project.owner && !project.cardVerifiedAt && (
             <p className="setup-info">{t.probe}</p>
           )}
-          <div className="item">
-            <p>
-              {data.checkedAt
-                ? `${t.checked} · ${new Date(data.checkedAt).toLocaleString(data.language)}`
-                : t.checkHint}
-            </p>
-            <button
-              type="button"
-              className="soft"
-              disabled={busy || connection === "connecting"}
-              onClick={() => run({ op: "sync" })}
-            >
-              {connection === "failed" ? t.reconnect : t.check}
-            </button>
-          </div>
+          {data.keychain !== "pending" && (
+            <div className="item">
+              <p>
+                {data.checkedAt
+                  ? `${t.checked} · ${new Date(data.checkedAt).toLocaleString(data.language)}`
+                  : t.checkHint}
+              </p>
+              <button
+                type="button"
+                className="soft"
+                disabled={busy || connection === "connecting"}
+                onClick={() => run({ op: "sync" })}
+              >
+                {connection === "failed" ? t.reconnect : t.check}
+              </button>
+            </div>
+          )}
         </>
       )}
       <details data-id="feishu-guide">
@@ -418,6 +446,9 @@ export function Settings({
         </header>
         <section key={page} className="preferences-content">
           {notice}
+          {page !== "general" && data.keychain === "pending" && (
+            <KeychainAccess data={data} busy={busy} run={run} />
+          )}
           {page === "general" && (
             <>
               <div className="item">
@@ -455,6 +486,7 @@ export function Settings({
                   {t.sqlite}
                 </span>
               </div>
+              <KeychainAccess data={data} busy={busy} run={run} />
               <h3>{t.shortcuts}</h3>
               {[
                 [t.newInput, "⌘ N"],

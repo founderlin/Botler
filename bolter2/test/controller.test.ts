@@ -14,6 +14,7 @@ const mock = vi.hoisted(() => ({
   dispatch: undefined as EventDispatcher | undefined,
   openExternal: vi.fn(),
   close: vi.fn(),
+  decrypt: vi.fn((value: Buffer) => value.toString()),
 }));
 
 vi.mock("../apps/desktop/local-login.ts", () => ({
@@ -68,7 +69,7 @@ vi.mock("electron", () => ({
     isEncryptionAvailable: () => true,
     getSelectedStorageBackend: () => "test",
     encryptString: (value: string) => Buffer.from(value),
-    decryptString: (value: Buffer) => value.toString(),
+    decryptString: mock.decrypt,
   },
   clipboard: {
     readText: () => mock.clipboard,
@@ -95,6 +96,44 @@ vi.mock("@larksuiteoapi/node-sdk", async (importOriginal) => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
+
+it("defers old OAuth access until Settings and does not repeat a refused request on refresh", async () => {
+  const db = new Store(":memory:");
+  db.put(
+    "oauth",
+    Buffer.from(
+      JSON.stringify({
+        type: "oauth",
+        accountId: "test-owner",
+        access: "fake-token",
+        refresh: "unused",
+        expires: Date.now() + 600000,
+      }),
+    ).toString("base64"),
+  );
+  const main = new Controller(db, "zh", "v0.2.0", () => {}, "signed-build");
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    main.start();
+    const read = () => main.run({ op: "read" });
+    expect(await read()).toMatchObject({ ok: true, value: { keychain: "pending" } });
+    expect(mock.decrypt).not.toHaveBeenCalled();
+    mock.decrypt.mockImplementationOnce(() => {
+      throw Error("refused");
+    });
+    expect(await main.run({ op: "authorizeKeychain" })).toEqual({ ok: false, code: "secure" });
+    expect(await read()).toMatchObject({ ok: true, value: { keychain: "pending" } });
+    expect(mock.decrypt).toHaveBeenCalledOnce();
+    expect(await main.run({ op: "authorizeKeychain" })).toMatchObject({
+      ok: true,
+      value: { account: expect.stringContaining("ChatGPT"), keychain: "automatic" },
+    });
+    expect(await main.run({ op: "authorizeKeychain" })).toEqual({ ok: false, code: "stale" });
+  } finally {
+    main.close();
+  }
 });
 
 it("keeps history out of basic app permissions", () => {
@@ -107,7 +146,8 @@ it("keeps history out of basic app permissions", () => {
 });
 it("pairs via the SDK dispatcher, tests the callback, rotates credentials and reopens the same SQLite project", async () => {
   const dir = mkdtempSync(join(tmpdir(), "bolter-pair-"));
-  const create = () => new Controller(new Store(join(dir, "test.sqlite")), "zh", "v0.2.0", () => {});
+  const create = (profile = "first-signer") =>
+    new Controller(new Store(join(dir, "test.sqlite")), "zh", "v0.2.0", () => {}, profile);
   const appId = "cli_123456";
   let bot = "ou_robot",
     name = "样机项目",
@@ -275,6 +315,7 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     main = create();
     main.start();
     const connected = await run({ op: "sync" });
+    expect(connected.keychain).toBe("automatic");
     expect(status(connected)).toBe("connected");
     expect(connected.project.key).toBe(first.project.key);
     expect(connected.entries[0]).toMatchObject({ title: "确认样机", delivery: "none" });
@@ -320,9 +361,19 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     legacy.put("limit", 10);
     for (let i = legacy.usage(); i < 10; i++) legacy.audit("inference");
     legacy.close();
-    main = create();
+    main = create("updated-signer");
+    mock.decrypt.mockClear();
     main.start();
-    const restored = await run({ op: "sync" });
+    const pending = await run({ op: "read" });
+    expect(pending.keychain).toBe("pending");
+    expect(pending.connection).toBe("offline");
+    expect(pending.account).toContain("ChatGPT");
+    await expect(run({ op: "sync" })).rejects.toThrow("secure");
+    expect(mock.decrypt).not.toHaveBeenCalled();
+    const restored = await run({ op: "authorizeKeychain" });
+    expect(mock.decrypt).toHaveBeenCalledOnce();
+    expect(restored.keychain).toBe("automatic");
+    expect(restored.connection).toBe("connected");
     expect(restored.used).toBe(10);
     expect(restored).not.toHaveProperty("limit");
     const desktop = await run({ op: "analyze", text: "由林确认样机。" });

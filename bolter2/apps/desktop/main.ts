@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, session } from "electron";
+import { z } from "zod";
 
 import { registerBundledLogin } from "../../packages/agent/index.ts";
 import { Store } from "../../packages/core/store.ts";
@@ -18,6 +19,14 @@ mkdirSync(dir, { recursive: true, mode: 0o700 });
 app.setPath("userData", dir);
 app.setName("Bolter");
 const file = join(import.meta.dirname, "index.html");
+// This marker defers the first read after a signer change. It is not a
+// credential or a grant: macOS still verifies the actual running signature.
+function keychainProfile() {
+  if (process.platform !== "darwin" || smoke) return;
+  if (!app.isPackaged) return `dev-${process.versions.electron}`;
+  const pkg = JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8"));
+  return z.object({ keychainProfile: z.string().min(1).max(100) }).parse(pkg).keychainProfile;
+}
 let win: BrowserWindow | undefined;
 let controller: Controller | undefined;
 if (!smoke && !app.requestSingleInstanceLock()) app.quit();
@@ -107,6 +116,7 @@ else {
         () => {
           if (!web.isDestroyed()) web.send("bolter:changed");
         },
+        keychainProfile(),
       );
       controller = main;
       ipcMain.handle("bolter:run", (event, input: unknown) => {

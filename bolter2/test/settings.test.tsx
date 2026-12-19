@@ -8,8 +8,10 @@ function render(
   initial: SettingsPage = "feishu",
   connection = "connected",
   language = "zh",
+  keychain?: string,
 ) {
   const data = snapshot.parse({
+    keychain,
     project,
     connection,
     language,
@@ -42,6 +44,18 @@ function render(
 }
 const bot = { id: "ou_bot", name: "交付助理" };
 const project: Scope = { key: "k", bot, members: [] };
+
+it("shows a single manual Keychain action only while permission is pending", () => {
+  for (const tab of ["general", "apps", "feishu", "intelligence"] as const) {
+    const page = render(project, tab, "offline", "zh", "pending");
+    expect(page.match(/data-id="keychain"/g)).toHaveLength(1);
+    expect(page).toContain("允许访问");
+    expect(page).toContain("始终允许");
+  }
+  expect(render(project, "general", "connected", "en", "automatic")).toContain("Automatic");
+  expect(render(project, "general", "connected", "en", "automatic")).not.toContain("Allow access");
+  expect(render(project, "general")).not.toContain("钥匙串");
+});
 
 it("keeps connection details, private codes and subscription controls out of unrelated sections", () => {
   const list = render(project, "apps");

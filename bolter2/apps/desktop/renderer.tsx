@@ -457,7 +457,7 @@ function App() {
   }
   const canSave = Boolean(text.trim() && (!task || project.members.some((m) => m.id === person)));
   const status = readiness(data.connection, project);
-  const hint = demo ? t.demo : t[status];
+  const hint = data.keychain === "pending" ? t.keychainNeeded : demo ? t.demo : t[status];
   const title = quick ? t[quick] : task ? t.tasks : t.decisions;
   const openFeishu = () => openSettings("feishu");
   const changeDetail = (offset: number) => {
