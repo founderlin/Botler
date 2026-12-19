@@ -5,6 +5,7 @@ import { Project, sample } from "../../packages/core/project.ts";
 import { type Store, uid } from "../../packages/core/store.ts";
 import { config, Feishu } from "../../packages/feishu/adapter.ts";
 import { Inbox, Pairing } from "../../packages/feishu/inbox.ts";
+import { bindingCommand, permissionJson } from "../../packages/feishu/setup.ts";
 import { en, zh } from "../../packages/i18n/index.ts";
 import {
   codeOf,
@@ -57,6 +58,7 @@ export class Controller {
   private pair = new Pairing();
   private connection: Snapshot["connection"] = "offline";
   private appId?: string;
+  private checkedAt?: number;
   private notice?: Fault;
   private model: string;
   private limit: number;
@@ -114,17 +116,53 @@ export class Controller {
   start() {
     if (this.demo) return;
     this.connection = "connecting";
-    void this.enqueue(async () => {
-      const data = this.vault.read("feishu", config);
-      if (!data) throw new Problem("secure");
-      const link = new Feishu(data, this.scope);
-      await link.identify();
-      this.listen(link);
-    }).catch((err) => {
+    void this.enqueue(() => this.reconnect()).catch((err) => {
       this.connection = "failed";
       this.notice = codeOf(err);
       this.update();
     });
+  }
+  private async reconnect() {
+    const data = this.vault.read("feishu", config);
+    if (!data || data.appId !== this.appId) throw new Problem("secure");
+    await this.attach(data, this.scope, false);
+  }
+  private async attach(data: z.infer<typeof config>, next: Scope, save: boolean) {
+    const link = new Feishu(data, next);
+    try {
+      this.db.audit(save ? "connect" : "reconnect");
+      const bot = await link.identify();
+      if (this.closed) throw new Problem("busy");
+      this.db.transaction(() => {
+        if (save) {
+          this.vault.save("feishu", data);
+          this.db.put("appId", data.appId);
+        }
+        this.db.put("scope", { ...next, bot });
+      });
+      next.bot = bot;
+    } catch (error) {
+      link.close();
+      throw error;
+    }
+    this.scope = next;
+    this.appId = data.appId;
+    this.checkedAt = undefined;
+    this.listen(link);
+  }
+  private async checkConnection() {
+    if (this.demo) throw new Problem("pairing");
+    this.checkedAt = undefined;
+    if (!this.link || this.connection === "failed") return this.reconnect();
+    this.db.audit("check-connection");
+    const bot = await this.link.identify();
+    if (this.scope.group) {
+      const group = await this.link.groupInfo(this.scope.group);
+      if (!group.members.some((m) => m.id === this.scope.owner)) throw new Problem("denied");
+      Object.assign(this.scope, group);
+    }
+    this.scope.bot = bot;
+    this.checkedAt = Date.now();
   }
   private listen(link: Feishu) {
     if (this.closed) {
@@ -152,6 +190,7 @@ export class Controller {
         void this.enqueue(async () => {
           if (link !== this.link) return;
           await inbox.receive(event);
+          if (event.actor === this.scope.owner) this.notice = undefined;
           this.persist();
           this.update();
         }).catch((error) => {
@@ -183,6 +222,7 @@ export class Controller {
       more: all.length > size,
       localLogin: this.db.get("localLogin", z.boolean()),
       appId: this.appId,
+      checkedAt: this.checkedAt,
       pin: this.pair.current,
       connection: this.connection,
       account,
@@ -231,29 +271,24 @@ export class Controller {
             );
             break;
           }
-          case "connect": {
-            if (!this.demo) throw new Problem("denied");
+          case "setup": {
+            if (req.action === "console") {
+              this.db.audit("feishu-console");
+              await shell.openExternal("https://open.feishu.cn/app");
+            } else if (req.action === "binding") {
+              if (!this.pair.current || this.demo || s.owner) throw new Problem("stale");
+              await clipboard.writeText(bindingCommand(this.pair.current));
+            } else await clipboard.writeText(permissionJson(req.action === "history"));
+            break;
+          }
+          case "connect":
+          case "rotateSecret": {
+            if ((req.op === "connect") !== this.demo) throw new Problem("denied");
             secure();
             const secret = (await clipboard.readText()).trim();
             if (!/^[a-zA-Z0-9_-]{8,256}$/.test(secret)) throw new Problem("clipboard");
-            const data = config.parse({ appId: req.appId, secret });
-            const next: Scope = { key: uid(), members: [] };
-            const link = new Feishu(data, next);
-            this.db.audit("connect");
-            try {
-              await link.identify();
-              this.db.transaction(() => {
-                this.vault.save("feishu", data);
-                this.db.put("appId", data.appId);
-                this.db.put("scope", next);
-              });
-            } catch (error) {
-              link.close();
-              throw error;
-            }
-            this.scope = next;
-            this.appId = data.appId;
-            this.listen(link);
+            const data = config.parse({ appId: req.op === "connect" ? req.appId : this.appId, secret });
+            await this.attach(data, this.demo ? { key: uid(), members: [] } : s, true);
             break;
           }
           case "unlink": {
@@ -261,27 +296,22 @@ export class Controller {
             this.link = undefined;
             this.db.transaction(() => {
               this.db.audit("disconnect");
+              this.db.put(`verify:${s.key}`, undefined);
               this.vault.save("feishu", undefined);
               this.db.put("scope", undefined);
               this.db.put("appId", undefined);
             });
             this.pair = new Pairing();
+            this.checkedAt = undefined;
             this.connection = "offline";
             this.appId = undefined;
             this.scope = sample(this.language === "en");
             this.project.seed(this.language === "en");
             break;
           }
-          case "sync": {
-            if (this.connection === "failed" && !this.demo) {
-              const data = this.vault.read("feishu", config);
-              if (!data) throw new Problem("secure");
-              const link = new Feishu(data, s);
-              await link.identify();
-              this.listen(link);
-            } else await this.project.refresh();
+          case "sync":
+            await this.checkConnection();
             break;
-          }
           case "pair":
             if (s.owner || this.demo) throw new Problem("denied");
             this.pair.create();

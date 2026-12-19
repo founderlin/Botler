@@ -29,7 +29,7 @@ export function taskCard(item: Task, mention: boolean, reminder: boolean): Card 
       (reminder ? "跟进 · " : "") + item.title,
       `${zh.status[item.status]} · ${item.assignee.name}${item.due ? ` · ${item.due}` : ""}`,
       item.obstacle,
-      `${item.source} · ${id}`,
+      `${item.source.split(" · ")[0]} · ${id}`,
     ]
       .filter(Boolean)
       .join("\n"),

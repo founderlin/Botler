@@ -78,8 +78,19 @@ export function decode(raw: unknown, appId: string, bot: string, now = Date.now(
   } catch {
     return;
   }
-  for (const mention of mentions) text = text.replaceAll(mention.key, " ");
-  const people = mentions.filter((v) => v.id.open_id !== bot);
+  // A placeholder may be a prefix of another one, e.g. @_user_1 and @_user_10.
+  const present = mentions
+    .filter((v) => text.includes(v.key))
+    .sort((a, b) => b.key.length - a.key.length);
+  const people = [];
+  let addressed = false;
+  for (const m of present) {
+    if (!text.includes(m.key)) continue;
+    text = text.replaceAll(m.key, " ");
+    if (m.id.open_id === bot) addressed = true;
+    else people.push(m);
+  }
+  if (!personal && !addressed) return;
   return {
     event: m.message_id,
     chat: m.chat_id,
@@ -121,15 +132,32 @@ export class Feishu implements Channel {
         body: body ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw new Problem(signal.aborted ? "timeout" : "unknown");
+      throw new Problem(
+        signal.aborted
+          ? "timeout"
+          : method === "GET" || path.startsWith("/auth/")
+            ? "network"
+            : "unknown",
+      );
     }
   }
   private async api(path: string, method = "GET", body?: unknown) {
     const access = path.startsWith("/auth/") ? undefined : await this.access();
     const r = await this.raw(path, method, body, access);
-    const data: unknown = await r.json();
-    if (r.status >= 500) throw new Problem("unknown");
-    if (!r.ok || envelope.parse(data).code !== 0) throw new Problem("network");
+    const write = method === "POST" && !path.startsWith("/auth/");
+    if (r.status >= 500) throw new Problem(write ? "unknown" : "network");
+    const data: unknown = await r.json().catch(() => undefined);
+    const result = envelope.safeParse(data);
+    if (!result.success) throw new Problem(write ? "unknown" : "network");
+    if (!r.ok || result.data.code !== 0) {
+      if (path.startsWith("/auth/")) throw new Problem("credentials");
+      if (path.startsWith("/bot/")) throw new Problem("bot");
+      if (path.includes("/members?")) throw new Problem("members");
+      if (path.startsWith("/im/v1/chats/")) throw new Problem("groupInfo");
+      if (write && (r.status === 403 || result.data.code === 99991672))
+        throw new Problem("deliveryPermission");
+      throw new Problem("network");
+    }
     return data;
   }
   private async access() {
@@ -145,8 +173,14 @@ export class Feishu implements Channel {
     return this.session.value;
   }
   async identify() {
-    const me = z.object({ bot: z.object({ open_id: user }) }).parse(await this.api("/bot/v3/info/"));
-    this.bot = me.bot.open_id;
+    const me = z
+      .object({ bot: z.object({ open_id: user, app_name: z.string().trim().max(120).optional() }) })
+      .safeParse(await this.api("/bot/v3/info"));
+    if (!me.success) throw new Problem("bot");
+    const { open_id, app_name } = me.data.bot;
+    if (this.scope.bot && this.scope.bot.id !== open_id) throw new Problem("credentials");
+    this.bot = open_id;
+    return { id: open_id, name: app_name || this.auth.appId };
   }
   start(receive: (data: Inbound) => void, status: (v: Snapshot["connection"]) => void) {
     const bot = this.bot;
@@ -182,24 +216,28 @@ export class Feishu implements Channel {
   }
   async groupInfo(group: string) {
     const data = z
-      .object({ data: z.object({ name: z.string().min(1).max(120) }) })
-      .parse(await this.api(`/im/v1/chats/${id.parse(group)}`));
-    return { name: data.data.name, members: await this.members(group) };
+      .object({ data: z.object({ name: z.string().trim().min(1).max(120) }) })
+      .safeParse(await this.api(`/im/v1/chats/${id.parse(group)}`));
+    if (!data.success) throw new Problem("groupInfo");
+    const { data: info } = data.data;
+    return { name: info.name, members: await this.members(group) };
   }
   async members(group = this.group()) {
     const raw = await this.api(
       `/im/v1/chats/${id.parse(group)}/members?member_id_type=open_id&page_size=100`,
     );
-    const data = z
+    const parsed = z
       .object({
         data: z.object({
           has_more: z.boolean().optional(),
-          items: z.array(z.object({ member_id: user, name: z.string() })),
+          items: z.array(z.object({ member_id: user, name: member.shape.name })),
         }),
       })
-      .parse(raw);
-    if (data.data.has_more) throw new Problem("member");
-    return data.data.items.map((m) => member.parse({ id: m.member_id, name: m.name }));
+      .safeParse(raw);
+    if (!parsed.success) throw new Problem("members");
+    const { data } = parsed.data;
+    if (data.has_more) throw new Problem("members");
+    return data.items.map((m) => ({ id: m.member_id, name: m.name }));
   }
   async post(chat: string, card: Card, uuid: string = randomUUID()) {
     const result = await this.api("/im/v1/messages?receive_id_type=chat_id", "POST", {

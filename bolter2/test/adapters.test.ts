@@ -18,6 +18,19 @@ it("checks the WS app, event age, sender, bot mention and callback context", () 
   const parse = (value: unknown) => decode(value, "cli_test", "ou_bot", 1000000);
   expect(parse(m)).toMatchObject({ chat: "oc_1", actor: "ou_1", text: "任务", private: false });
   expect(parse({ ...m, message: { ...message, mentions: [] } })).toBeUndefined();
+  expect(
+    parse({ ...m, message: { ...message, content: JSON.stringify({ text: "任务" }) } }),
+  ).toBeUndefined();
+  expect(
+    parse({
+      ...m,
+      message: {
+        ...message,
+        mentions: [...message.mentions, { key: "@_user_10", id: { open_id: "ou_2" } }],
+        content: JSON.stringify({ text: "@_user_10 任务" }),
+      },
+    }),
+  ).toBeUndefined();
   expect(parse({ ...m, app_id: "cli_other" })).toBeUndefined();
   expect(parse({ ...m, create_time: 100 })).toBeUndefined();
   expect(parse({ ...m, sender: { ...m.sender, sender_type: "app" } })).toBeUndefined();

@@ -206,11 +206,15 @@ export class Project {
         item.message = message;
       }
     } catch (error) {
-      const state = error instanceof Problem && error.code === "network" ? "failed" : "unknown";
+      const state =
+        error instanceof Problem && ["network", "deliveryPermission", "credentials"].includes(error.code)
+          ? "failed"
+          : "unknown";
       if (reminder && item.reminder) item.reminder.state = state;
       else item.delivery = state;
       this.db.save(key, item);
-      throw new Problem(state === "failed" ? "network" : "unknown");
+      if (state === "failed") throw error;
+      throw new Problem("unknown");
     }
     this.db.save(key, item);
     return item;

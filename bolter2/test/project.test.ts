@@ -98,6 +98,48 @@ describe("one Feishu group", () => {
     expect(f.scope.group).toBe("group");
     expect(f.pairing.verify(code)).toBe(false);
   });
+  it("only acknowledges a fresh private callback from the owner once, with no model call", async () => {
+    const f = fixture(true);
+    f.pairing.create();
+    await f.send(`绑定 ${f.pairing.current}`);
+    await f.click(0, "验证卡片", { actor: "ou_1" });
+    await f.click(0, "验证卡片", f.group);
+    await f.click(0, "验证卡片", { message: "forged" });
+    expect(f.sent).toHaveLength(1);
+    expect(f.scope.cardVerifiedAt).toBeUndefined();
+    const now = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 600001);
+    try {
+      await f.click(0, "验证卡片");
+    } finally {
+      now.mockRestore();
+    }
+    expect(f.scope.cardVerifiedAt).toBeUndefined();
+    await f.send("检查连接");
+    await f.click(0, "验证卡片");
+    expect(f.scope.cardVerifiedAt).toBeUndefined();
+    await f.click(1, "验证卡片", { private: false });
+    await f.click(1, "验证卡片", { private: false });
+    expect(f.scope.cardVerifiedAt).toBeGreaterThan(0);
+    expect(f.sent).toHaveLength(3);
+    await f.send("设为项目群", f.group);
+    await f.send("检查连接");
+    expect(f.scope.cardVerifiedAt).toBeUndefined();
+    expect(f.sent.every((v) => v.chat === "dm")).toBe(true);
+    expect(f.analyze).not.toHaveBeenCalled();
+    expect(f.channel.sendTask).not.toHaveBeenCalled();
+  });
+  it("explains missing access privately and allows another attempt", async () => {
+    const f = fixture(true);
+    f.pairing.create();
+    await f.send(`绑定 ${f.pairing.current}`);
+    f.channel.groupInfo.mockRejectedValueOnce(new Problem("members"));
+    await expect(f.send("设为项目群", f.group)).rejects.toThrow("members");
+    expect(f.sent.at(-1)?.chat).toBe("dm");
+    expect(f.sent.at(-1)?.card.text).toContain("im:chat.members:read");
+    expect(f.scope.group).toBeUndefined();
+    await f.send("设为项目群", f.group);
+    expect(f.scope.group).toBe("group");
+  });
   it("keeps private items out of group queries and ignores untrusted inputs", async () => {
     const f = fixture();
     await f.send("整理今天", { ...f.group, actor: "ou_2" });
@@ -189,23 +231,26 @@ describe("one Feishu group", () => {
     expect(f.current()?.status).toBe("pending");
     expect(f.channel.sendTask).not.toHaveBeenCalled();
   });
-  it("retries a definite rejection with the same uuid, requires confirmation for reminders", async () => {
-    const f = fixture();
-    f.channel.sendTask.mockRejectedValueOnce(new Problem("network"));
-    await f.send("派给 陈 核对");
-    await f.click(0, "保存并 @");
-    const row = f.current();
-    if (!row) throw Error("missing");
-    expect(row.delivery).toBe("failed");
-    await f.project.act({ id: row.id, rev: row.rev, action: "notify" }, "ou_owner");
-    expect(f.channel.sendTask.mock.calls[1]?.[1]).toBe(f.channel.sendTask.mock.calls[0]?.[1]);
-    await f.send(`提醒 ${row.id}`);
-    expect(f.channel.sendTask).toHaveBeenCalledTimes(2);
-    await f.click(-1, "确认提醒并 @");
-    await f.send(`提醒 ${row.id}`);
-    await f.click(-1, "确认提醒并 @");
-    expect(f.channel.sendTask).toHaveBeenCalledTimes(3);
-  });
+  it.each(["network", "deliveryPermission", "credentials"] as const)(
+    "retries a definite %s rejection with the same uuid, requires confirmation for reminders",
+    async (code) => {
+      const f = fixture();
+      f.channel.sendTask.mockRejectedValueOnce(new Problem(code));
+      await f.send("派给 陈 核对");
+      await f.click(0, "保存并 @");
+      const row = f.current();
+      if (!row) throw Error("missing");
+      expect(row.delivery).toBe("failed");
+      await f.project.act({ id: row.id, rev: row.rev, action: "notify" }, "ou_owner");
+      expect(f.channel.sendTask.mock.calls[1]?.[1]).toBe(f.channel.sendTask.mock.calls[0]?.[1]);
+      await f.send(`提醒 ${row.id}`);
+      expect(f.channel.sendTask).toHaveBeenCalledTimes(2);
+      await f.click(-1, "确认提醒并 @");
+      await f.send(`提醒 ${row.id}`);
+      await f.click(-1, "确认提醒并 @");
+      expect(f.channel.sendTask).toHaveBeenCalledTimes(3);
+    },
+  );
   it("accepts only owner-provided minutes in a direct chat", async () => {
     const f = fixture();
     await f.send("https://abc.feishu.cn/minutes/abc123", f.group);

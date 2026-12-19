@@ -88,12 +88,15 @@ export const action = z.enum([
   "remind",
   "archive",
   "refresh",
+  "verifyCard",
 ]);
 export const button = z.object({ id, rev: common.rev, action, choice: id.optional() });
 export type Button = z.infer<typeof button>;
 export const scope = z.object({
   key: id,
   owner: id.optional(),
+  bot: member.optional(),
+  cardVerifiedAt: z.number().positive().optional(),
   dm: id.optional(),
   group: id.optional(),
   name: z.string().max(120).optional(),
@@ -111,6 +114,8 @@ export const request = z.discriminatedUnion("op", [
       .trim()
       .regex(/^cli_[a-zA-Z0-9]{6,80}$/),
   }),
+  z.object({ op: z.literal("setup"), action: z.enum(["console", "permissions", "history", "binding"]) }),
+  z.object({ op: z.literal("rotateSecret") }),
   z.object({ op: z.literal("unlink") }),
   z.object({ op: z.literal("pair") }),
   z.object({ op: z.literal("sync") }),
@@ -142,6 +147,11 @@ export const fault = z.enum([
   "sync",
   "pairing",
   "clipboard",
+  "credentials",
+  "bot",
+  "groupInfo",
+  "members",
+  "deliveryPermission",
 ]);
 export type Fault = z.infer<typeof fault>;
 export class Problem extends Error {
@@ -162,6 +172,7 @@ export const snapshot = z.object({
   demo: z.boolean(),
   appId: z.string().optional(),
   pin: z.string().optional(),
+  checkedAt: z.number().optional(),
   connection: z.enum(["offline", "connecting", "connected", "failed"]),
   account: z.string().optional(),
   models: z.array(modelName),

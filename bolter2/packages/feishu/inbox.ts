@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { z } from "zod";
 import type { Analysis } from "../agent/index.ts";
 import { Project, resolve } from "../core/project.ts";
@@ -14,6 +15,9 @@ import {
 } from "../protocol/index.ts";
 import type { Channel, Inbound } from "./adapter.ts";
 import { type Card, preview } from "./cards.ts";
+import { bindingCommand } from "./setup.ts";
+
+const challenge = z.object({ id: z.string(), message: z.string(), expires: z.number() });
 
 type Analyze = (lines: string[]) => Promise<Analysis>;
 const help =
@@ -35,9 +39,7 @@ export class Pairing {
   private pin?: { text: string; expires: number; tries: number };
   create() {
     this.pin = {
-      text: String(crypto.getRandomValues(new Uint32Array(1))[0] ?? 0)
-        .slice(-8)
-        .padStart(8, "0"),
+      text: String(randomInt(100000000)).padStart(8, "0"),
       expires: Date.now() + 600000,
       tries: 0,
     };
@@ -50,7 +52,7 @@ export class Pairing {
     const expected = this.current;
     if (!expected || !this.pin) return false;
     this.pin.tries++;
-    if (text !== `绑定 ${expected}`) return false;
+    if (text !== bindingCommand(expected)) return false;
     this.pin = undefined;
     return true;
   }
@@ -70,6 +72,18 @@ export class Inbox {
   private async send(chat: string, card: Card) {
     this.db.audit("reply", chat);
     return this.channel.post(chat, card);
+  }
+  private async checkCard() {
+    const s = this.scope;
+    if (!s.dm) throw new Problem("denied");
+    const id = uid();
+    const message = await this.send(s.dm, {
+      text: [zh.verifyHint, !s.group && zh.selectGroup].filter(Boolean).join("\n"),
+      buttons: [{ label: zh.verifyCard, value: { action: "verifyCard", id, rev: 1 } }],
+    });
+    this.db.put(`verify:${s.key}`, { id, message, expires: Date.now() + 600000 });
+    s.cardVerifiedAt = undefined;
+    this.changed();
   }
   private async draft(proposal: Suggestion, shared: boolean, source: string, existing?: Draft) {
     const { owner, dm, key } = this.scope;
@@ -134,19 +148,45 @@ export class Inbox {
       s.owner = e.actor;
       s.dm = e.chat;
       this.changed();
-      await this.send(e.chat, { text: "已绑定。请在目标群 @ 我并发送「设为项目群」。" });
-      return;
-    }
-    if (!s.group) {
-      if (e.actor !== s.owner || e.private || e.text !== "设为项目群" || e.action) return;
-      const info = await this.channel.groupInfo(e.chat);
-      if (!info.members.some((m) => m.id === s.owner)) throw new Problem("denied");
-      Object.assign(s, info, { group: e.chat });
-      this.changed();
-      await this.send(s.dm ?? e.chat, { text: `已连接 ${info.name}。\n${help}` });
-      return;
+      return this.checkCard();
     }
     const personal = e.chat === s.dm && e.actor === s.owner;
+    if (e.action?.action === "verifyCard") {
+      if (!personal || e.action.rev !== 1) return;
+      const key = `verify:${s.key}`;
+      const current = this.db.get(key, challenge);
+      if (
+        !current ||
+        current.expires <= Date.now() ||
+        current.id !== e.action.id ||
+        current.message !== e.message
+      )
+        return;
+      this.db.transaction(() => {
+        this.db.put(key, undefined);
+        this.db.audit("verified-card", s.key);
+        s.cardVerifiedAt = Date.now();
+        this.changed();
+      });
+      await this.send(e.chat, { text: zh.verified });
+      return;
+    }
+    if (personal && e.private && !e.action && e.text === "检查连接") return this.checkCard();
+    if (!s.group) {
+      if (e.actor !== s.owner || e.private || e.text !== "设为项目群" || e.action) return;
+      if (!s.dm) return;
+      try {
+        const info = await this.channel.groupInfo(e.chat);
+        if (!info.members.some((m) => m.id === s.owner)) throw new Problem("denied");
+        Object.assign(s, info, { group: e.chat });
+      } catch (error) {
+        await this.send(s.dm, { text: zh.errors[codeOf(error)] });
+        throw error;
+      }
+      this.changed();
+      await this.send(s.dm, { text: `已连接 ${s.name}。\n${help}` });
+      return;
+    }
     if (!personal && e.chat !== s.group) return;
     if (!e.action && e.private !== personal) return;
     try {
