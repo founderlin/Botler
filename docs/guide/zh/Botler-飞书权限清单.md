@@ -2,12 +2,12 @@
 
 要回顾机器人入群前的讨论，先确定以谁的身份查哪个群、哪段时间。**两种身份都已具备申请群历史所需的后台权限。** 从桌面版 0.1.0 起，可在已绑定的群内按需查询机器人可见的历史。个人工作台沿用本人授权按天查询。两种身份独立，不能根据一种身份的返回结果推断另一种身份的可见范围。
 
-2026-12-19 在飞书个人版正式应用核对。按「身份 + Scope」计数，**应用身份 5 项已开通，用户身份 13 项已开通，另有 4 项可选权限未开通**。同一 Scope 在两种身份下单独授权。这里记录开发者后台的状态，个人账号是否已同意、令牌是否有效，以 Botler「飞书 → 授权管理」为准。
+2026-12-19 在飞书个人版正式应用核对。按「身份 + Scope」计数，**应用身份 5 项已开通，用户身份 13 项已开通，另有 4 项可选权限未开通**。同一 Scope 在两种身份下单独授权。这里记录开发者后台的状态，个人账号是否已同意、令牌是否有效，以 Botler「插件 → 飞书 → 授权管理」为准。
 
 | 文件 | 用途 |
 | --- | --- |
 | [飞书批量导入 JSON](Botler-feishu/scopes.json) | 仅含核对过的 18 项。可与「权限管理 → 批量处理 → 批量导入/导出权限」的导出结果比对。含敏感权限，在新应用中只选实际需要的项。 |
-| [MCP 权限映射](Botler-feishu/mcp-permissions.json) | 13 个候选工具及所需权限组，含尚未开通的功能。仅用于设计和校验，无执行权限。 |
+| [MCP 权限映射](Botler-feishu/mcp-permissions.json) | 13 个进程内 MCP 工具及所需权限组。清单用于校验，实际可用性取决于后台权限和当前授权。 |
 | [个人账号使用说明](Botler-飞书个人账号.md) | 本人配对、授权、群对应和日常操作。 |
 
 ## 1. 应用身份
@@ -28,7 +28,7 @@
 
 ## 2. 用户身份
 
-飞书用 `user_access_token` 识别本人。桌面端按 [FeishuScopes](../../../packages/botler-contract/src/feishu.ts) 的权限组分别请求授权，校验登录人与已配对的主账号一致。当前令牌保存在内存中，过期或退出后需重新授权。开通下面的权限不会自动读取消息、发送私信或发出会议邀请。
+飞书用 `user_access_token` 识别本人。桌面端按 [FeishuScopes](../../../packages/botler-contract/src/feishu.ts) 的权限组合并请求尚未开通的权限，校验登录人与已配对的主账号一致。当前令牌保存在内存中，过期或退出后需重新授权。开通下面的权限不会自动读取消息、发送私信或发出会议邀请。
 
 | 权限组 | Scope | 后台状态 | 用途与边界 |
 | --- | --- | --- | --- |
@@ -69,29 +69,29 @@
 | 层次 | 在这次任务中负责什么 |
 | --- | --- |
 | [Skill](https://agentskills.io/home) | 定义怎样整理讨论。按主题归并，区分提议与已定事项，提取负责人、期限和依据，缺失标为待确认。结果只给发起人 |
-| [MCP](https://modelcontextprotocol.io/docs/learn/architecture) | 约定客户端如何发现工具、获取输入定义和调用工具。候选工具 `feishu_user_group_history` 接收群标识、日期和分页游标。MCP 也支持资源和提示模板，使用工具无需先安装 Skill |
+| [MCP](https://modelcontextprotocol.io/docs/learn/architecture) | 约定客户端如何发现工具、获取输入定义和调用工具。工具 `feishu_user_group_history` 接收群标识、日期和分页游标。MCP 也支持资源和提示模板，使用工具无需先安装 Skill |
 | Botler | 把「上周」换成上海时区的日期范围，确认群和读取身份，执行权限检查、分页、去重和审计。只有获得允许的内容才交给模型 |
 | 飞书 OpenAPI 与授权 | 本人授权通过后调用历史消息接口，飞书按身份与可见范围返回消息。模型和 Skill 都不能扩大可见范围 |
 
-当前桌面功能可以直接调用飞书 API。群内历史总结由已配对的主账号在当前群发起。桌面验证入口只返回数量和时间范围。上述跨客户端 MCP 流程和自动周报仍处于设计阶段。
+桌面通过进程内 MCP 查询飞书、生成写入预览。本人在桌面主对话批准后，Codex 可读取已授权的飞书内容。群内历史总结由已配对的主账号在当前群发起。桌面验证入口只返回数量和时间范围。上述跨客户端 MCP 流程和自动周报仍处于设计阶段。
 
-映射文件中的工具名是提案。用 `identity` 选择 `grants.tenant` 或 `grants.user`，再取 `requires` 列出的所有组，每组中的权限需要同时满足。两个身份都叫 `history`，缺权时应明确报告哪项缺失，禁止换身份重试。飞书后台快照只用于比对，运行时仍要检查授权、目标和调用者。
+用 `identity` 选择 `grants.tenant` 或 `grants.user`，再取 `requires` 列出的所有组，每组中的权限需要同时满足。两个身份都叫 `history`，缺权时应明确报告哪项缺失，禁止换身份重试。飞书后台快照只用于比对，运行时仍要检查授权、目标和调用者。
 
-| 候选工具 | 推荐对接点 | 关键检查 |
+| 工具 | 实现位置 | 关键检查 |
 | --- | --- | --- |
-| `feishu_bot_group_history` | [机器人群历史查询](../../../packages/channels/src/brain/feishu-history.ts)，经[群消息入口](../../../packages/channels/src/brain/inbound.ts)调用 | 绑定群、主账号和目标 Bot 必须匹配。时间按上海时区计算，分页和字数均设上限，所查文本只作不可信参考 |
-| `feishu_user_group_history` | [桌面历史查询](../../../packages/botler/src/feishu-read.ts) | 指定群、上海时区日期、每页 50 条，按游标翻页。撤回和非文本消息保留状态 |
+| `feishu_bot_group_history` | [机器人群历史查询](../../../packages/feishu-mcp/src/feishu-history.ts)，经[群消息入口](../../../packages/channels/src/brain/inbound.ts)调用 | 绑定群、主账号和目标 Bot 必须匹配。时间按上海时区计算，分页和字数均设上限，所查文本只作不可信参考 |
+| `feishu_user_group_history` | [桌面历史查询](../../../packages/feishu-mcp/src/feishu-read.ts) | 指定群、上海时区日期、每页 50 条，按游标翻页。撤回和非文本消息保留状态 |
 | `feishu_groups_list`、`feishu_group_members`、`feishu_contact_search` | 同上，按需查找目标 | 同名时展示标识供选择，不默认选第一项 |
-| `feishu_message_send` | [消息预览与确认](../../../packages/botler/src/feishu-desk.ts) | 核对本人账号、群或个人、完整正文。回执未知不自动重发 |
-| `feishu_agenda`、`feishu_availability`、`feishu_rooms_search` | [本人日程](../../../packages/botler/src/feishu-agenda.ts)及忙闲查询 | 查询工具只读。当前 calendar 组合授权包含写权限，MCP 只读版本宜拆出两个只读 Scope |
+| `feishu_message_send` | [消息预览与确认](../../../packages/feishu-mcp/src/feishu-desk.ts) | 核对本人账号、群或个人、完整正文。回执未知不自动重发 |
+| `feishu_agenda`、`feishu_availability`、`feishu_rooms_search` | [本人日程](../../../packages/feishu-mcp/src/feishu-agenda.ts)及忙闲查询 | 查询工具只读。当前 calendar 组合授权包含写权限，MCP 只读版本宜拆出两个只读 Scope |
 | `feishu_event_create`、`feishu_event_edit`、`feishu_event_cancel` | 日程预览与确认 | 确认前复查日程和冲突。日程已创建但邀请失败时保留事件 ID，避免重复创建 |
-| `feishu_minutes_transcript` | [指定妙记导出](../../../packages/botler/src/feishu.ts) | 确认来源和数据去向，未就绪与无权读取分别返回 |
+| `feishu_minutes_transcript` | [指定妙记导出](../../../packages/feishu-mcp/src/feishu.ts) | 确认来源和数据去向，未就绪与无权读取分别返回 |
 
 **0.1.0 验收记录**　2026-12-19 在一个已获准并绑定的群里，桌面端用机器人身份读到了入群前的可见文字。重开设置后，入群时间仍然保留。核验未发群消息，未调用模型。这个结果只适用于该群当时的可见范围。
 
-**后续 MCP 验收**　在获准的测试群用两种身份分别查询入群前后两个时间段，核对范围、分页状态和错误码。不将原文、个人标识或凭据写进仓库。若一方查不到，先核对群历史设置、查询范围及分页。
+**真实账号验收（待验证）**　在获准的测试群用两种身份分别查询入群前后两个时间段，核对范围、分页状态和错误码。不将原文、个人标识或凭据写进仓库。若一方查不到，先核对群历史设置、查询范围及分页。
 
-**调用边界**　现有 [RPC 入口](../../../packages/botler/src/capability.ts) 限桌面使用。后续 MCP 工具须经过项目的策略、审批和审计流程。读操作限定数据范围，群消息只作参考，不能授权执行。写操作沿用先预览、再由本人确认的流程，确认票据绑定账号和草稿、两分钟内单次有效。模型不能自批。禁止以机器人身份在群里公开本人私有数据。
+**调用边界**　现有 [RPC 入口](../../../packages/botler/src/capability.ts) 限桌面使用。Codex 的查询经过项目的策略、审批和审计流程。读操作限定数据范围，群消息只作参考，不能授权执行。写操作沿用先预览、再由本人确认的流程，确认票据绑定账号和草稿、两分钟内单次有效。模型不能自批。禁止以机器人身份在群里公开本人私有数据。
 
 **维护**　飞书后台有变更时，将导出结果按身份与快照比对，只同步状态为「已开通」的项。同步更新此表、映射和核对日期。运行 `pnpm exec vitest run packages/botler/test/feishu-permissions.test.ts` 检查一致性。测试只读取仓库文件，不连接飞书。
 

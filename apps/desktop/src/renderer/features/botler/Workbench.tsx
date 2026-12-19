@@ -1,14 +1,28 @@
 import { readMainBot } from "@pibot/client-core";
 import { type TranslationKey, toBuiltinLanguage } from "@pibot/i18n";
-import type { WorkActivity, WorkMaterial, WorkProposal } from "@pibot/protocol";
-import { hostPlatform, useNavigation, useRpc, useSettings } from "@pibot/renderer-kit";
+import {
+  isChatGPTPlanProvider,
+  type WorkActivity,
+  type WorkMaterial,
+  type WorkProposal,
+} from "@pibot/protocol";
+import {
+  hostPlatform,
+  isKeychainError,
+  Overlay,
+  useNavigation,
+  useRpc,
+  useSettings,
+} from "@pibot/renderer-kit";
 import { Button, Icon } from "@pibot/ui";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import type { DraftAttachment } from "../chat/composer/useAttachments.ts";
 import { BriefCards, type Edits, needsDecision } from "./BriefCards.tsx";
 import { BriefHistory, type ThreadControl } from "./BriefHistory.tsx";
-import { BotlerAvatar, logos } from "./brand.tsx";
+import { BotlerAvatar } from "./brand.tsx";
+import { Composer } from "./Composer.tsx";
 import { emptyFields, formatWorkTime, readFields, WorkFieldsForm } from "./fields.tsx";
-import { Connections, useTopics, useWorkspace } from "./use-workspace.tsx";
+import { useTopics, useWorkspace } from "./use-workspace.tsx";
 import { type Page, Toggle, WorkspaceNav } from "./WorkspaceNav.tsx";
 import { WorkspacePages } from "./WorkspacePages.tsx";
 import styles from "./workbench.module.css";
@@ -22,8 +36,14 @@ type Proposal = {
   project: string;
 };
 type Turn = { question: string; answer: string };
-type Popup = "plus" | "more" | "title" | "settings";
+type Popup = "more" | "title";
 type Drafts = Map<string, string>;
+
+export function asksForBotGroups(text: string) {
+  return /^(?:(?:请|帮我)?(?:列出|查看|显示)(?:你|机器人|Botler)(?:所在|加入)的(?:飞书)?群(?:聊)?|(?:你|机器人|Botler)(?:加入了|在)哪些(?:飞书)?群(?:聊|里)?|list your (?:feishu )?groups)[?？。.!！]?$/i.test(
+    text.trim(),
+  );
+}
 
 export function Workbench({ view }: { view?: View }) {
   const [demo, setDemo] = useState(false);
@@ -56,7 +76,7 @@ function Desk({
 }) {
   const { peer } = useRpc();
   const { t, settings, language, update } = useSettings();
-  const { openSettings, navigate } = useNavigation();
+  const { openSettings } = useNavigation();
   const [page, setPage] = useState<Page>("home");
   const [rail, setRail] = useState(false);
   const [popup, setPopup] = useState<Popup>();
@@ -69,18 +89,16 @@ function Desk({
   const [revision, setRevision] = useState(0);
   const [past, setPast] = useState<WorkActivity[]>([]);
   const [cursor, setCursor] = useState<number | null>();
+  const [localGroups, setLocalGroups] = useState<Map<string, string>>();
   const [planning, setPlanning] = useState(
     () => globalThis.localStorage?.getItem("botler.mode") === "plan",
-  );
-  const [modifier, setModifier] = useState(
-    () => globalThis.localStorage?.getItem("botler.send") === "modifier",
   );
   const [threads, setThreads] = useState<Record<string, Turn[]>>({});
   const [selected, setSelected] = useState<string | null>();
   const [folded, setFolded] = useState(false);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
-  const retry = useRef<{ text: string; id: string } | undefined>(undefined);
+  const retry = useRef<{ key: string; id: string } | undefined>(undefined);
   const request = useRef<AbortController | undefined>(undefined);
   const stream = useRef<ThreadControl>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -265,10 +283,11 @@ function Desk({
     });
     setPopup(undefined);
   }
-  async function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function send(files: DraftAttachment[], clear: () => void) {
+    const attachments = files.map((file) => file.input);
     const command = text.trim();
-    if (!peer || !command) return;
+    if (!peer || (!command && !attachments.length) || (attachments.length && (demo || planning)))
+      return;
     setPopup(undefined);
     await run(async () => {
       const control = new AbortController();
@@ -278,6 +297,32 @@ function Desk({
         ? t("botler.aboutItem", { title: active.title }) + "\n" + command
         : command;
       try {
+        // Local routing data stays out of the model and out of future planning history.
+        if (!demo && !active && !attachments.length && asksForBotGroups(command)) {
+          const { accounts } = await peer.call("channels.list", {}, options);
+          const groups = new Map<string, string>();
+          for (const account of accounts) {
+            if (!account.enabled || account.platform !== "feishu") continue;
+            let after: string | undefined;
+            do {
+              const page = await peer.call(
+                "channels.conversations.list",
+                { accountId: account.id, limit: 100, after },
+                options,
+              );
+              for (const item of page.items) {
+                if (item.kind === "group" && item.status === "active")
+                  groups.set(item.id, item.title.trim() || t("botler.plugins.untitled"));
+              }
+              after = page.nextAfter ?? undefined;
+            } while (after && !control.signal.aborted);
+          }
+          control.signal.throwIfAborted();
+          setLocalGroups(groups);
+          clear();
+          setText("");
+          return;
+        }
         if (demo || planning) {
           let answer = "";
           if (demo) {
@@ -294,7 +339,7 @@ function Desk({
                   : "botler.demoReply",
             );
           } else {
-            if (!settings?.defaultModel && !settings?.auxiliaryModel) {
+            if (!isChatGPTPlanProvider(settings?.defaultModel?.provider ?? "")) {
               setNotice("botler.noModel");
               return;
             }
@@ -305,7 +350,8 @@ function Desk({
                 options,
               );
               answer = result.answer;
-            } catch {
+            } catch (error) {
+              if (isKeychainError(error)) throw error;
               if (!control.signal.aborted) setNotice("botler.planFail");
               return;
             }
@@ -313,7 +359,11 @@ function Desk({
           control.signal.throwIfAborted();
           setThreads((old) => ({ ...old, [scope]: [...turns, { question: command, answer }] }));
         } else {
-          const proposal = await peer.call("botler.work.propose", { text: command }, options);
+          // A file belongs to this turn. Never turn its accompanying text into a separate
+          // work proposal that would silently drop the attachment.
+          const proposal = attachments.length
+            ? { status: "chat" as const }
+            : await peer.call("botler.work.propose", { text: command }, options);
           control.signal.throwIfAborted();
           if (proposal.status !== "chat") {
             setConfirmation({
@@ -326,21 +376,25 @@ function Desk({
           }
           const bot = await readMainBot(peer, control.signal);
           if (!bot) throw Error("botler_main_bot_missing");
-          if (!settings?.defaultModel && !bot.modelId) {
+          if (
+            !isChatGPTPlanProvider(settings?.defaultModel?.provider ?? "") ||
+            (bot.modelId && bot.modelProvider !== settings?.defaultModel?.provider)
+          ) {
             setNotice("botler.noModel");
             return;
           }
           if (topicId) {
-            if (!(await stream.current?.send(message))) throw Error("chat_not_ready");
+            if (!(await stream.current?.send(message, attachments))) throw Error("chat_not_ready");
           } else {
-            if (retry.current?.text !== message)
-              retry.current = { text: message, id: crypto.randomUUID() };
+            const key = JSON.stringify([scope, message, ...files.map((file) => file.id)]);
+            if (retry.current?.key !== key) retry.current = { key, id: crypto.randomUUID() };
             const receipt = await peer.call(
               "chat.send",
               {
                 botId: bot.id,
                 newTopic: true,
                 text: message,
+                ...(attachments.length ? { attachments } : {}),
                 clientMessageId: retry.current.id,
                 ...(!bot.modelId && settings?.defaultModel
                   ? {
@@ -364,12 +418,16 @@ function Desk({
             updateList();
           }
         }
+        clear();
         setText("");
         setExpanded(undefined);
         setFolded(true);
       } catch (error) {
         if (!control.signal.aborted) {
-          if (error instanceof Error && error.message === "no_model") setNotice("botler.noModel");
+          if (isKeychainError(error) && hostPlatform() === "darwin")
+            setNotice("botler.plugins.locked");
+          else if (error instanceof Error && error.message === "no_model")
+            setNotice("botler.noModel");
           else throw error;
         }
       } finally {
@@ -479,24 +537,8 @@ function Desk({
       </div>
     </form>
   ) : null;
-  const logosRow = (
-    <div className={styles.logos}>
-      {(["hat", "bull", "horse"] as const).map((logo) => (
-        <button
-          type="button"
-          key={logo}
-          title={t(`botler.${logo}`)}
-          aria-pressed={logo === (settings?.botlerLogo ?? "hat")}
-          onClick={() => void update({ botlerLogo: logo })}
-        >
-          <img src={logos[logo]} width={26} height={26} alt={t(`botler.${logo}`)} />
-        </button>
-      ))}
-    </div>
-  );
   const moreMenu = (
-    <div className={styles.pop} data-rail-menu={(popup === "settings" && rail) || undefined}>
-      {logosRow}
+    <div className={styles.pop}>
       {demo ? (
         <>
           <span>
@@ -514,23 +556,14 @@ function Desk({
         </>
       ) : (
         <>
-          <Connections />
           <button
             type="button"
             onClick={() => {
               setPopup(undefined);
-              openSettings("models", "pi-model");
+              go("feishu");
             }}
           >
-            {t("botler.model")}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPopup(undefined);
-              openSettings("remote", "messaging");
-            }}
-          >
+            <Icon name="message" size={15} />
             {t("botler.feishu")}
           </button>
           <button
@@ -540,13 +573,9 @@ function Desk({
               openSettings("general");
             }}
           >
-            {t("settings.title")}
+            <Icon name="settings" size={15} />
+            {t("botler.connections")}
           </button>
-          {!locked && (
-            <button type="button" onClick={() => navigate({ name: "chat" })}>
-              {t("botler.team")}
-            </button>
-          )}
           {topicId && botId && !locked && (
             <button
               type="button"
@@ -570,134 +599,23 @@ function Desk({
       )}
     </div>
   );
-  const plus = (
-    <div className={styles.pop}>
-      <button type="button" aria-pressed={!planning} onClick={() => setMode(false)}>
-        <Icon name="bolt" size={15} />
-        {t("botler.execute")}
-        {!planning && <Icon name="check" size={14} />}
-      </button>
-      <button type="button" aria-pressed={planning} onClick={() => setMode(true)}>
-        <Icon name="plan" size={15} />
-        {t("botler.onlyPlan")}
-        {planning && <Icon name="check" size={14} />}
-      </button>
-      {!demo && (
-        <>
-          <button type="button" disabled={locked} onClick={() => manual()}>
-            {t("botler.new")}
-          </button>
-          <button
-            type="button"
-            disabled={locked}
-            onClick={() => {
-              setPopup(undefined);
-              setAdding("meeting");
-            }}
-          >
-            {t("botler.meetingAdd")}
-          </button>
-          <button type="button" onClick={() => go("meetings")}>
-            {t("botler.reference")}
-          </button>
-          <Connections choose />
-          <button
-            type="button"
-            onClick={() => {
-              setPopup(undefined);
-              openSettings("models", "pi-model");
-            }}
-          >
-            {t("botler.model")}
-          </button>
-          <button type="button" disabled={locked} onClick={() => navigate({ name: "connectors" })}>
-            {t("botler.tools")}
-          </button>
-        </>
-      )}
-      <button
-        type="button"
-        onClick={() => {
-          setModifier(!modifier);
-          localStorage.setItem("botler.send", modifier ? "enter" : "modifier");
-        }}
-      >
-        {t(modifier ? "botler.modEnter" : "botler.enter")}
-      </button>
-    </div>
-  );
   const composer = (
-    <div className={styles.inputWrap}>
-      {planning && (
-        <button
-          className={styles.planHint}
-          type="button"
-          title={t("botler.planHint")}
-          onClick={() => setMode(false)}
-        >
-          {t("botler.onlyPlan")} ×
-        </button>
-      )}
-      <form className={styles.pill} onSubmit={send}>
-        <div data-menu="">
-          <button
-            className={styles.add}
-            aria-label={t("botler.options")}
-            type="button"
-            disabled={busy}
-            onClick={() => openMenu("plus")}
-          >
-            <Icon name="plus" size={20} />
-          </button>
-          {popup === "plus" && plus}
-        </div>
-        <textarea
-          ref={input}
-          disabled={busy}
-          rows={1}
-          maxLength={7600}
-          aria-label={t("botler.placeholder")}
-          placeholder={
-            active
-              ? t("botler.aboutItem", { title: active.title })
-              : planning
-                ? t("botler.planHint")
-                : t("botler.placeholder")
-          }
-          value={text}
-          onChange={(event) => setText(event.currentTarget.value)}
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              !event.shiftKey &&
-              !event.nativeEvent.isComposing &&
-              (!modifier || event.metaKey || event.ctrlKey)
-            ) {
-              event.preventDefault();
-              event.currentTarget.form?.requestSubmit();
-            }
-          }}
-        />
-        {busy && request.current ? (
-          <button
-            type="button"
-            aria-label={t("botler.stop")}
-            onClick={() => request.current?.abort()}
-          >
-            <Icon name="stop" />
-          </button>
-        ) : (
-          <button
-            className={styles.send}
-            aria-label={t("botler.submit")}
-            type="submit"
-            disabled={busy || !text.trim()}
-          >
-            <Icon name="arrow" size={20} />
-          </button>
-        )}
-      </form>
-    </div>
+    <Composer
+      key={scope}
+      input={input}
+      text={text}
+      setText={setText}
+      placeholder={
+        active ? t("botler.aboutItem", { title: active.title }) : t("botler.placeholder")
+      }
+      busy={busy}
+      stop={busy && request.current ? () => request.current?.abort() : undefined}
+      send={(files, clear) => void send(files, clear)}
+      demo={demo}
+      planning={planning}
+      setMode={setMode}
+      meetings={snapshot?.meetings ?? []}
+    />
   );
   const before = cursor === undefined ? snapshot?.list.activityBefore : cursor;
   function more() {
@@ -738,7 +656,8 @@ function Desk({
           openTopic={openTopic}
           preferences={() => {
             if (window.innerWidth <= 740) setRail(false);
-            openMenu("settings");
+            if (demo) openMenu("more");
+            else openSettings("general");
           }}
         />
       )}
@@ -753,11 +672,13 @@ function Desk({
             </button>
             {popup === "title" && (
               <div className={styles.pop}>
-                {(["home", "work", "records", "search"] as const).map((key) => (
-                  <button type="button" key={key} onClick={() => go(key)}>
-                    {t(`botler.${key}`)}
-                  </button>
-                ))}
+                {(["home", "feishu", "work", "records", "search"] as const)
+                  .filter((key) => !demo || key !== "feishu")
+                  .map((key) => (
+                    <button type="button" key={key} onClick={() => go(key)}>
+                      {t(`botler.${key}`)}
+                    </button>
+                  ))}
               </div>
             )}
             {demo && (
@@ -782,13 +703,13 @@ function Desk({
             </button>
             <button
               type="button"
-              aria-label={t("botler.connections")}
-              title={t("botler.connections")}
+              aria-label={t("botler.moreActions")}
+              title={t("botler.moreActions")}
               onClick={() => openMenu("more")}
             >
               <Icon name="more" />
             </button>
-            {(popup === "more" || popup === "settings") && moreMenu}
+            {popup === "more" && moreMenu}
           </div>
         </header>
         {hasForm ? (
@@ -929,11 +850,55 @@ function Desk({
             )}
           </>
         )}
+        {localGroups && (
+          <Overlay
+            title={t("botler.plugins.groups")}
+            icon="message"
+            close={() => setLocalGroups(undefined)}
+            footer={
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setLocalGroups(undefined);
+                  openSettings("remote", "messaging");
+                }}
+              >
+                {t("botler.plugins.open")}
+              </Button>
+            }
+          >
+            {localGroups.size ? (
+              <>
+                <p>{t("botler.plugins.local")}</p>
+                <ol>
+                  {Array.from(localGroups, ([id, title]) => (
+                    <li key={id} className={styles.pre}>
+                      {title}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <p>{t("botler.plugins.empty")}</p>
+            )}
+          </Overlay>
+        )}
         {(failed || notice) && (
           <div className={styles.toast} role="status">
             {t(notice ?? "botler.error")}
+            {notice === "botler.plugins.locked" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNotice(undefined);
+                  openSettings("remote", "messaging");
+                }}
+              >
+                {t("startup.keychain.restore")}
+              </button>
+            )}
             {notice === "botler.noModel" && (
-              <button type="button" onClick={() => openSettings("models", "pi-model")}>
+              <button type="button" onClick={() => openSettings("models")}>
                 {t("botler.model")}
               </button>
             )}

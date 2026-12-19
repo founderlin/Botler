@@ -1,26 +1,16 @@
 import type {
   ChannelAccount,
-  ChannelAlias,
   ChannelConversation,
   ChannelCredentials,
   ChannelFailure,
-  ChannelNotifySettings,
   ChannelPairing,
   ChannelPerson,
   ChannelTarget,
 } from "@pibot/channels-contract";
-import { ChannelFailureSchema, DEFAULT_NOTIFY_EVENTS } from "@pibot/channels-contract";
-import type { Bot, Group } from "@pibot/protocol";
+import { ChannelFailureSchema } from "@pibot/channels-contract";
+import { type Bot, type Group, isChatGPTPlanProvider } from "@pibot/protocol";
 import { isKeychainError, useRpc, useRpcEvent } from "@pibot/renderer-kit";
-import { useCallback, useEffect, useState } from "react";
-
-const DEFAULT_NOTIFY: ChannelNotifySettings = {
-  targets: [],
-  events: { ...DEFAULT_NOTIFY_EVENTS },
-  summaries: false,
-  quiet: null,
-  approvals: true,
-};
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function parseChannelFailure(error: unknown): ChannelFailure {
   if (isKeychainError(error)) return "secrets_unavailable";
@@ -39,8 +29,6 @@ export interface ChannelsState {
   pairings: ChannelPairing[];
   people: ChannelPerson[];
   conversations: ChannelConversation[];
-  notify: ChannelNotifySettings;
-  aliases: ChannelAlias[];
   bots: Bot[];
   groups: Group[];
   reload(): Promise<void>;
@@ -54,9 +42,6 @@ export interface ChannelsState {
     id: string,
     patch: { target?: ChannelTarget | null; status?: "active" | "blocked"; directors?: string[] },
   ): Promise<void>;
-  saveNotify(next: ChannelNotifySettings): Promise<void>;
-  setAlias(target: ChannelTarget, alias: string): Promise<void>;
-  removeAlias(target: ChannelTarget): Promise<void>;
 }
 
 export function useChannels(): ChannelsState {
@@ -69,55 +54,66 @@ export function useChannels(): ChannelsState {
   const [pairings, setPairings] = useState<ChannelPairing[]>([]);
   const [people, setPeople] = useState<ChannelPerson[]>([]);
   const [conversations, setConversations] = useState<ChannelConversation[]>([]);
-  const [notify, setNotify] = useState<ChannelNotifySettings>(DEFAULT_NOTIFY);
-  const [aliases, setAliases] = useState<ChannelAlias[]>([]);
   const [bots, setBots] = useState<Bot[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
 
+  const current = useRef<AbortController | null>(null);
   const load = useCallback(async () => {
     if (!peer) return;
+    current.current?.abort();
+    const controller = new AbortController();
+    current.current = controller;
+    const options = { signal: controller.signal };
     try {
-      const [acctRes, pairRes, convRes, notifyRes, aliasRes, botList, groupList] =
-        await Promise.all([
-          peer.call("channels.list", {}),
-          peer.call("channels.pairing.list", {}),
-          peer.call("channels.conversations.list", { limit: 100 }),
-          peer.call("channels.notify.get", {}),
-          peer.call("channels.aliases.list", {}),
-          peer.call("bots.list", { limit: 200 }),
-          peer.call("groups.list", { limit: 200 }),
-        ]);
-      const allPeople = (
-        await Promise.all(
-          acctRes.accounts.map((a) =>
-            peer.call("channels.people.list", { accountId: a.id, limit: 100 }),
-          ),
-        )
-      ).flatMap((res) => res.items);
-      setAccounts(acctRes.accounts);
-      setPairings(pairRes.requests);
-      setPeople(allPeople);
-      setConversations(convRes.items);
-      setNotify(notifyRes);
-      setAliases(aliasRes.aliases);
-      setBots(botList.filter((b) => !b.archivedAt));
-      setGroups(groupList);
+      const result = await peer.call("channels.list", {}, options);
+      const accounts = result.accounts.filter((a) => a.platform === "feishu");
+      const [details, botList, groupList] = await Promise.all([
+        Promise.all(
+          accounts.map(async ({ id: accountId }) => {
+            const [people, pairings, conversations] = await Promise.all([
+              peer.call("channels.people.list", { accountId, limit: 100 }, options),
+              peer.call("channels.pairing.list", { accountId }, options),
+              peer.call("channels.conversations.list", { accountId, limit: 100 }, options),
+            ]);
+            return { people, pairings, conversations };
+          }),
+        ),
+        accounts.length ? peer.call("bots.list", { limit: 200 }, options) : [],
+        accounts.length ? peer.call("groups.list", { limit: 200 }, options) : [],
+      ]);
+      if (controller.signal.aborted) return;
+      setAccounts(accounts);
+      setPairings(details.flatMap((row) => row.pairings.requests));
+      setPeople(details.flatMap((row) => row.people.items));
+      setConversations(details.flatMap((row) => row.conversations.items));
+      const compatible = botList.filter(
+        (b) =>
+          !b.archivedAt &&
+          b.kind !== "agent" &&
+          isChatGPTPlanProvider(b.modelProvider ?? "") &&
+          b.modelId,
+      );
+      const ids = new Set(compatible.map((b) => b.id));
+      setBots(compatible);
+      setGroups(groupList.filter((g) => g.members.every((m) => ids.has(m.botId))));
       setError(undefined);
       setKeychainError(false);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setKeychainError(isKeychainError(err));
-      setError(err instanceof Error ? err.message : "load_failed");
+      setError("load_failed");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [peer]);
 
   useEffect(() => {
     void load();
+    return () => current.current?.abort();
   }, [load]);
 
-  useRpcEvent("channels.changed", () => {
-    void load();
+  useRpcEvent("channels.changed", ({ platform }) => {
+    if (!platform || platform === "feishu") void load();
   });
 
   const runAction = useCallback(async <T>(action: () => Promise<T>): Promise<T> => {
@@ -219,40 +215,6 @@ export function useChannels(): ChannelsState {
     [peer, runAction, load],
   );
 
-  const saveNotify = useCallback(
-    async (next: ChannelNotifySettings) => {
-      if (!peer) return;
-      setNotify(next);
-      await runAction(async () => {
-        const saved = await peer.call("channels.notify.set", next);
-        setNotify(saved);
-      });
-    },
-    [peer, runAction],
-  );
-
-  const setAlias = useCallback(
-    async (target: ChannelTarget, alias: string) => {
-      if (!peer) return;
-      await runAction(async () => {
-        await peer.call("channels.aliases.set", { target, alias });
-        await load();
-      });
-    },
-    [peer, runAction, load],
-  );
-
-  const removeAlias = useCallback(
-    async (target: ChannelTarget) => {
-      if (!peer) return;
-      await runAction(async () => {
-        await peer.call("channels.aliases.remove", { target });
-        await load();
-      });
-    },
-    [peer, runAction, load],
-  );
-
   return {
     loading,
     busy,
@@ -262,8 +224,6 @@ export function useChannels(): ChannelsState {
     pairings,
     people,
     conversations,
-    notify,
-    aliases,
     bots,
     groups,
     reload: load,
@@ -274,8 +234,5 @@ export function useChannels(): ChannelsState {
     updatePerson,
     removePerson,
     updateConversation,
-    saveNotify,
-    setAlias,
-    removeAlias,
   };
 }

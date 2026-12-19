@@ -7,6 +7,7 @@ import {
   AttachmentsRepo,
   AuditRepo,
   BotsRepo,
+  ConversationsRepo,
   GroupsRepo,
   MessagesRepo,
   resolveAttachmentPath,
@@ -23,6 +24,8 @@ import { type ChannelChatPort, type ChannelKernelPort, channelRepos } from "./co
 import { type ChannelAuditFacts, ChannelsService } from "./service.ts";
 
 export interface ChannelsOptions {
+  /** Host policy for saved routes from earlier releases. */
+  allowModel?(provider: string): boolean;
   ownerWork?: import("./owner-work.ts").OwnerWork;
   /** The kernel loopback for messaging apps; without it the capability only serves Settings. */
   kernel?: ChannelKernelPort;
@@ -161,12 +164,28 @@ export function channelsCapability(options: ChannelsOptions = {}): BrainCapabili
           },
         });
       };
+      const requireProvider = (botId: string, conversationId?: string, groupId?: string) => {
+        if (!options.allowModel) return;
+        const bot = bots.get(botId);
+        const override =
+          conversationId && (groupId || !bot?.isMain)
+            ? new ConversationsRepo(ctx.db).runModelOverride({ botId, conversationId, groupId })
+            : undefined;
+        if (
+          !bot?.modelId ||
+          bot.kind === "agent" ||
+          !options.allowModel(bot.modelProvider ?? "") ||
+          (override && !options.allowModel(override.provider))
+        )
+          throw new RpcError(RpcErrorCodes.invalidParams, "channel_model_unavailable");
+      };
       const chat: ChannelChatPort = {
         async toBot({ botId, text, attachments, topicId, newTopic, guest, display }) {
           const isolated = display.channel.role === "authorized";
           if (isolated && !guest)
             throw new RpcError(RpcErrorCodes.invalidParams, "channel_reply_source");
           const selected = isolated && guest ? repos.replyRoutes.guestDm(guest, botId) : topicId;
+          requireProvider(botId, selected);
           const result = await ctx.chat.send(
             botId,
             text,
@@ -195,6 +214,8 @@ export function channelsCapability(options: ChannelsOptions = {}): BrainCapabili
               : groups.get(groupId);
           if (!group || group.archivedAt)
             throw new RpcError(RpcErrorCodes.invalidParams, "channel_group_topic_unavailable");
+          for (const member of group.members)
+            requireProvider(member.botId, group.conversationId, group.id);
           const result = await ctx.groups.send(
             group.id,
             group.conversationId,

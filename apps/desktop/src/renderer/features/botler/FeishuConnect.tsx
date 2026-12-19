@@ -1,5 +1,5 @@
 import type { WorkAccess, WorkPermission } from "@pibot/protocol";
-import { useRpc, useSettings } from "@pibot/renderer-kit";
+import { useNavigation, useRpc, useSettings } from "@pibot/renderer-kit";
 import { Button } from "@pibot/ui";
 import { useEffect, useRef, useState } from "react";
 import styles from "./plan.module.css";
@@ -15,11 +15,9 @@ export function FeishuConnect({
   const { peer } = useRpc();
   const { t } = useSettings();
   const [status, setStatus] = useState<WorkAccess>("offline");
-  const [working, setWorking] = useState(false);
-  const connected = status === "connected";
-  const active = connected || status === "connecting";
+  const { openSettings } = useNavigation();
   useEffect(() => {
-    if (!peer || working) return;
+    if (!peer) return;
     const controller = new AbortController();
     const { signal } = controller;
     let timer: ReturnType<typeof setTimeout>;
@@ -52,36 +50,13 @@ export function FeishuConnect({
       clearTimeout(timer);
       off();
     };
-  }, [peer, permission, onChange, working]);
-  const toggle = async () => {
-    if (!peer || working) return;
-    setWorking(true);
-    try {
-      const result = await peer.call("botler.work.access", {
-        permission,
-        action: active ? "disconnect" : "connect",
-      });
-      setStatus(result.status);
-      onChange(result.status === "connected");
-    } catch {
-      setStatus("failed");
-      onChange(false);
-    } finally {
-      setWorking(false);
-    }
-  };
+  }, [peer, permission, onChange]);
   return (
     <div className={styles.stack}>
       <p className={shared.note}>{t(`botler.feishu.scope.${permission}`)}</p>
       <div className={shared.actions}>
-        <Button variant="secondary" disabled={working} onClick={() => void toggle()}>
-          {t(
-            active
-              ? "botler.feishu.disconnect"
-              : permission === "calendar"
-                ? "botler.feishu.calendar"
-                : "botler.feishu.authorize",
-          )}
+        <Button variant="secondary" onClick={() => openSettings("remote", "messaging")}>
+          {t("botler.plugins.open")}
         </Button>
         <small role="status">{t(`botler.feishu.state.${status}`)}</small>
       </div>

@@ -25,6 +25,9 @@
       "path": "../client-core"
     },
     {
+      "path": "../feishu-mcp"
+    },
+    {
       "path": "../i18n"
     },
     {

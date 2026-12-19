@@ -1,3 +1,4 @@
+import type { AttachmentInput } from "@pibot/protocol";
 import { useRpc } from "@pibot/renderer-kit";
 import { ChangesLinkContext } from "@pibot/workspaces/ui";
 import { type Ref, useImperativeHandle } from "react";
@@ -10,7 +11,9 @@ import { OfficePreviewContext } from "../office/preview-context.tsx";
 import { ContinuationPrompt } from "../runtime/ContinuationPrompt.tsx";
 import styles from "./workbench.module.css";
 
-export type ThreadControl = { send(text: string): Promise<boolean> };
+export type ThreadControl = {
+  send(text: string, attachments: AttachmentInput[]): Promise<boolean>;
+};
 function History({
   control,
   planning,
@@ -21,7 +24,23 @@ function History({
   useImperativeHandle(
     control,
     () => ({
-      send: (text: string) => controller.send(text, [], [], waiting || runId ? "queue" : undefined),
+      send: async (text, attachments) => {
+        // Refresh the catalog after unlock, never automatically retry the message itself.
+        if (controller.getSnapshot().metadataSecretsUnavailable) await controller.refreshMetadata();
+        const sent = await controller.send(
+          text,
+          attachments,
+          [],
+          waiting || runId ? "queue" : undefined,
+        );
+        const snapshot = controller.getSnapshot();
+        if (
+          !sent &&
+          (snapshot.metadataSecretsUnavailable || snapshot.requestError === "secrets_unavailable")
+        )
+          throw Error("secrets_unavailable");
+        return sent;
+      },
     }),
     [controller, runId, waiting],
   );

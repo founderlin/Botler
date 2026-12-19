@@ -1,4 +1,4 @@
-import { ChatFontSizeSchema, type Settings } from "@pibot/protocol";
+import type { Settings } from "@pibot/protocol";
 import {
   SettingsPage,
   SettingsRow,
@@ -11,19 +11,14 @@ import {
 import { SegmentedControl, Switch } from "@pibot/ui";
 import { LoginStartRow } from "../background/LoginStartRow.tsx";
 import { logos } from "../botler/brand.tsx";
-import { BackgroundLimit } from "./BackgroundLimit.tsx";
-import { DataStorageSection } from "./DataStorageSection.tsx";
 import styles from "./dialog.module.css";
-import { LanguagePacksSection } from "./LanguagePacksSection.tsx";
-import { LiveIslandSettings } from "./LiveIslandSettings.tsx";
 import { languageSegmentControl } from "./language-options.ts";
-import { NetworkProxySettings } from "./network-proxy.tsx";
 import { requirePeer } from "./operations.ts";
 
 // Same order as the language choices, so "follow system" always comes first.
 const THEMES = ["system", "light", "dark"] as const;
 
-export function GeneralSettings({ showNetworkProxy = false }: { showNetworkProxy?: boolean } = {}) {
+export function GeneralSettings() {
   const { peer } = useRpc();
   const { t, language, settings, update, availableLanguagePacks = [] } = useSettings();
   const task = useTask();
@@ -75,7 +70,6 @@ export function GeneralSettings({ showNetworkProxy = false }: { showNetworkProxy
             onValueChange={(next) => change({ language: next })}
           />
         </SettingsRow>
-        <LanguagePacksSection disabled={disabled} />
         <SettingsRow
           icon="moon"
           tone="violet"
@@ -88,23 +82,6 @@ export function GeneralSettings({ showNetworkProxy = false }: { showNetworkProxy
             value={settings?.theme ?? "system"}
             options={THEMES.map((value) => ({ value, label: t(`theme.${value}`) }))}
             onValueChange={(theme) => change({ theme })}
-          />
-        </SettingsRow>
-        <SettingsRow
-          icon="message"
-          tone="teal"
-          label={t("chatFont.label")}
-          note={t("settings.chatFontNote")}
-        >
-          <SegmentedControl
-            label={t("chatFont.label")}
-            disabled={disabled}
-            value={settings?.chatFontSize ?? "medium"}
-            options={ChatFontSizeSchema.options.map((value) => ({
-              value,
-              label: t(`chatFont.${value}`),
-            }))}
-            onValueChange={(chatFontSize) => change({ chatFontSize })}
           />
         </SettingsRow>
       </SettingsSection>
@@ -124,10 +101,6 @@ export function GeneralSettings({ showNetworkProxy = false }: { showNetworkProxy
           />
         </SettingsRow>
       </SettingsSection>
-      <LiveIslandSettings disabled={disabled} change={change} />
-      <NetworkProxySettings focus={showNetworkProxy} />
-      <BackgroundLimit />
-      <DataStorageSection disabled={disabled} />
     </SettingsPage>
   );
 }

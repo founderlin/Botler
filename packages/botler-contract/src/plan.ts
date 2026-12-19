@@ -106,6 +106,23 @@ export const PlanMethods = {
     result,
   },
   "botler.work.book": { params: booking, result },
+  "botler.work.feishuAccess": {
+    params: z.strictObject({
+      permissions: z.array(permission).min(1).max(permission.options.length),
+      action: z.enum(["status", "connect", "disconnect"]),
+    }),
+    result: z
+      .array(
+        z.strictObject({
+          permission,
+          status: access,
+          account: id.optional(),
+          name: z.string().max(256).optional(),
+        }),
+      )
+      .min(1)
+      .max(permission.options.length),
+  },
   "botler.work.access": {
     params: z.strictObject({ permission, action: z.enum(["status", "connect", "disconnect"]) }),
     result: z.strictObject({

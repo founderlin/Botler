@@ -83,6 +83,9 @@
       "path": "./packages/external-agents-contract"
     },
     {
+      "path": "./packages/feishu-mcp"
+    },
+    {
       "path": "./packages/i18n"
     },
     {
@@ -105,6 +108,9 @@
     },
     {
       "path": "./packages/memory"
+    },
+    {
+      "path": "./packages/messaging-mcp"
     },
     {
       "path": "./apps/mobile"

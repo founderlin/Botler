@@ -98,7 +98,12 @@ export async function refreshMetadata(this: ChatSession, confirmedBot?: Bot) {
   const version = ++this.metadataVersion;
   const botVersion = this.botVersion;
   const previous = this.state.bot;
-  this.patch({ metadataLoading: true, metadataError: false, metadataRetrying: false });
+  this.patch({
+    metadataLoading: true,
+    metadataError: false,
+    metadataSecretsUnavailable: false,
+    metadataRetrying: false,
+  });
   try {
     // Read the selected catalog for the confirmed save, without replacing it with an older profile.
     const signal = AbortSignal.any([read.signal, this.lifetime.signal]);
@@ -179,9 +184,14 @@ export async function refreshMetadata(this: ChatSession, confirmedBot?: Bot) {
       (previous.modelProvider !== bot?.modelProvider || previous.modelId !== bot?.modelId)
     )
       void this.checkContextHint();
-  } catch {
+  } catch (error) {
     if (!read.signal.aborted && version === this.metadataVersion && botVersion === this.botVersion)
-      this.patch({ metadataError: true, metadataRetrying: false });
+      this.patch({
+        metadataError: true,
+        metadataRetrying: false,
+        metadataSecretsUnavailable:
+          error instanceof RpcError && error.code === RpcErrorCodes.secretsUnavailable,
+      });
   } finally {
     read.abort();
     if (this.metadataRead === read) {

@@ -1,6 +1,6 @@
+import type { CalendarPort } from "@pibot/botler-contract";
+import { midnight } from "@pibot/botler-contract";
 import { z } from "zod";
-import type { CalendarPort } from "./plan-store.ts";
-import { midnight } from "./planner.ts";
 
 type Call = (path: string, method?: "POST" | "PATCH", body?: unknown) => Promise<unknown>;
 const identifier = z.string().min(1).max(512);

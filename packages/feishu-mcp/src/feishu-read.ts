@@ -2,10 +2,10 @@ import {
   type FeishuQuery,
   type FeishuResult,
   FeishuTargetSchema,
+  midnight,
   type WorkPermission,
 } from "@pibot/botler-contract";
 import { z } from "zod";
-import { midnight } from "./planner.ts";
 
 export type Session = {
   authorization: AbortSignal;

@@ -5,6 +5,7 @@ import { abortable, requireImageModel } from "@pibot/brain/kit";
 import {
   type Bot,
   type CustomProvider,
+  isChatGPTPlanProvider,
   MAGPIE_PROVIDER,
   type MethodParams,
   type ModelInfo,
@@ -131,11 +132,13 @@ export class ModelSettings {
         const selected = value.defaultModel;
         let main: Bot | undefined;
         // Botler can finish first launch before a model is chosen. Bind the first
-        // default atomically. Keep a separately configured main Bot independent.
+        // default atomically. Selecting Codex also replaces a legacy main Bot override.
         const pi = initializeMainBot || patch.defaultModel ? bots.getMain() : undefined;
         const followsDefault =
           pi &&
-          (!pi.modelId || (previous?.provider === pi.modelProvider && previous?.id === pi.modelId));
+          (isChatGPTPlanProvider(patch.defaultModel?.provider ?? "") ||
+            !pi.modelId ||
+            (previous?.provider === pi.modelProvider && previous?.id === pi.modelId));
         if (initializeMainBot || (patch.defaultModel && followsDefault)) {
           if (!pi || !selected) throw new RpcError(-32602, "Main Bot or model unavailable");
           main = bots.update(pi.id, {

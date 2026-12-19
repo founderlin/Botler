@@ -1,8 +1,8 @@
 import type { FeishuDraft, FeishuEvent, FeishuResult } from "@pibot/botler-contract";
+import { midnight } from "@pibot/botler-contract";
 import { z } from "zod";
 import { calendarInstant, primaryCalendar } from "./feishu-calendar.ts";
 import type { Session } from "./feishu-read.ts";
-import { midnight } from "./planner.ts";
 
 export type Appointment = Exclude<FeishuDraft, { kind: "send" }>;
 const id = z.string().regex(/^[\w-]{1,512}$/);

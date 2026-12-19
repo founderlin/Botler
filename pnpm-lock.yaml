@@ -342,6 +342,9 @@ importers:
       '@pibot/external-agents-contract':
         specifier: workspace:0.0.0
         version: link:../../packages/external-agents-contract
+      '@pibot/feishu-mcp':
+        specifier: workspace:0.0.0
+        version: link:../../packages/feishu-mcp
       '@pibot/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -363,6 +366,9 @@ importers:
       '@pibot/memory':
         specifier: workspace:*
         version: link:../../packages/memory
+      '@pibot/messaging-mcp':
+        specifier: workspace:0.0.0
+        version: link:../../packages/messaging-mcp
       '@pibot/models':
         specifier: workspace:0.0.0
         version: link:../../packages/models
@@ -924,6 +930,9 @@ importers:
       '@pibot/brain':
         specifier: workspace:0.0.0
         version: link:../brain
+      '@pibot/feishu-mcp':
+        specifier: workspace:0.0.0
+        version: link:../feishu-mcp
       '@pibot/protocol-base':
         specifier: workspace:0.0.0
         version: link:../protocol-base
@@ -1114,6 +1123,9 @@ importers:
       '@pibot/client-core':
         specifier: workspace:0.0.0
         version: link:../client-core
+      '@pibot/feishu-mcp':
+        specifier: workspace:0.0.0
+        version: link:../feishu-mcp
       '@pibot/i18n':
         specifier: workspace:0.0.0
         version: link:../i18n
@@ -1408,8 +1420,23 @@ importers:
         specifier: 4.6.5
         version: 4.6.5
 
+  packages/feishu-mcp:
+    dependencies:
+      '@pibot/botler-contract':
+        specifier: workspace:0.0.0
+        version: link:../botler-contract
+      '@pibot/messaging-mcp':
+        specifier: workspace:0.0.0
+        version: link:../messaging-mcp
+      zod:
+        specifier: 4.6.5
+        version: 4.6.5
+
   packages/i18n:
     dependencies:
+      '@pibot/botler-contract':
+        specifier: workspace:0.0.0
+        version: link:../botler-contract
       '@pibot/browser-contract':
         specifier: workspace:0.0.0
         version: link:../browser-contract
@@ -1588,6 +1615,18 @@ importers:
       '@types/yauzl':
         specifier: 2.10.3
         version: 2.10.3
+
+  packages/messaging-mcp:
+    dependencies:
+      '@modelcontextprotocol/client':
+        specifier: 2.3.1
+        version: 2.3.1
+      '@modelcontextprotocol/server':
+        specifier: 2.3.1
+        version: 2.3.1
+      zod:
+        specifier: 4.6.5
+        version: 4.6.5
 
   packages/models:
     dependencies:

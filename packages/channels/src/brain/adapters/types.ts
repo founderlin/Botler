@@ -194,9 +194,9 @@ export interface ChannelConnection {
   /** Used only after the channel has matched an enabled group to its paired owner. */
   groupHistory?(
     chatId: string,
-    window: import("../feishu-history.ts").HistoryWindow,
+    window: import("@pibot/feishu-mcp").HistoryWindow,
     signal: AbortSignal,
-  ): Promise<import("../feishu-history.ts").HistoryResult>;
+  ): Promise<import("@pibot/feishu-mcp").HistoryResult>;
   readonly platform: ChannelPlatform;
   /** The platform's own name for Pi's bot, e.g. "@pibot_lin_bot". */
   readonly label: string | null;

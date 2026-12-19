@@ -91,6 +91,15 @@ export const botlerMethodCases = {
     ...planResult,
     params: { ...query, id, operationId: id, action: "reserve", fingerprint, confirmed: true },
   },
+  "botler.work.feishuAccess": {
+    params: { permissions: ["groups", "history"], action: "status" },
+    result: [
+      { permission: "groups", status: "offline" },
+      { permission: "history", status: "offline" },
+    ],
+    badParams: { permissions: [], action: "connect" },
+    badResult: [],
+  },
   "botler.work.access": {
     params: { permission: "calendar", action: "status" },
     result: { status: "unpaired" },

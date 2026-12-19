@@ -1,11 +1,8 @@
-/** Saved passwords are the last section of permissions; remote is a capability page. */
-export const SETTINGS_SECTIONS = [
-  "general",
-  "models",
-  "permissions",
-  "computer",
-  "routines",
-  "remote",
-  "browser",
-] as const;
-export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number];
+/** Legacy deep links resolve to one of the three desktop destinations. */
+export const SETTINGS_SECTIONS = ["remote", "models", "general"] as const;
+export type SettingsSectionId =
+  | (typeof SETTINGS_SECTIONS)[number]
+  | "permissions"
+  | "computer"
+  | "routines"
+  | "browser";

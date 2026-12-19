@@ -1,3 +1,4 @@
+import { feishuReadTools, feishuToolGroup } from "@pibot/botler-contract";
 import { agentDelegationToolGroup, agentDelegationTools } from "@pibot/external-agents-contract";
 import { knowledgeToolGroup, knowledgeTools, pluginInstallTools } from "@pibot/plugins-contract";
 import {
@@ -26,6 +27,7 @@ import { videoToolGroup, videoTools } from "@pibot/videos-contract";
  */
 export const capabilityTools = {
   ...appCapabilityTools,
+  ...feishuReadTools,
   ...routineTools,
   ...phoneTools,
   ...runnerTools,
@@ -43,6 +45,7 @@ export const capabilityTools = {
 
 export const capabilityToolGroups = [
   routineToolGroup,
+  feishuToolGroup,
   phoneToolGroup,
   runnerToolGroup,
   knowledgeToolGroup,

@@ -1,57 +1,53 @@
-import type { ChannelAccount, ChannelPlatform } from "@pibot/channels-contract";
+import type { ChannelAccount } from "@pibot/channels-contract";
 import {
   KeychainErrorCard,
   layoutStyles,
-  NavigationContext,
   Overlay,
-  SettingsFold,
   SettingsLine,
   SettingsPage,
   SettingsSection,
   useSettings,
 } from "@pibot/renderer-kit";
 import { Button, Switch } from "@pibot/ui";
-import { useContext, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { ConnectWizard } from "./ConnectWizard.tsx";
 import styles from "./channels.module.css";
-import { NotifySettings } from "./NotifySettings.tsx";
 import { channelPersonName } from "./names.ts";
 import { PeopleAndGroups } from "./PeopleAndGroups.tsx";
-import { PLATFORM_VISUALS } from "./platforms.ts";
 import { useChannels } from "./use-channels.ts";
 
-export function ChannelsSettingsPage() {
-  const { t, language } = useSettings();
-  const navigation = useContext(NavigationContext);
+export function ChannelsSettingsPage({
+  personalAccess,
+  systemAccess,
+}: {
+  personalAccess?: (paired: boolean) => ReactNode;
+  systemAccess?: ReactNode;
+}) {
+  const { t } = useSettings();
   const channels = useChannels();
-  const [wizardPlatform, setWizardPlatform] = useState<ChannelPlatform>();
+  const [connecting, setConnecting] = useState(false);
   const [removingAccount, setRemovingAccount] = useState<ChannelAccount>();
 
   if (channels.loading) {
     return (
       <SettingsPage>
-        <p className={layoutStyles.lead}>{t("channels.lead")}</p>
+        <p className={layoutStyles.lead}>{t("channels.feishu.intro")}</p>
         <SettingsLine role="status">{t("channels.loading")}</SettingsLine>
       </SettingsPage>
     );
   }
 
-  const byPlatform = new Map(channels.accounts.map((a) => [a.platform, a]));
-  const ownerByAccount = new Map(
-    channels.people.filter((p) => p.role === "owner").map((p) => [p.accountId, p]),
+  const { accounts, people, pairings, conversations } = channels;
+  const paired = people.some(
+    (p) => p.role === "owner" && accounts.some((a) => a.id === p.accountId && a.enabled),
   );
-  const connectedCount = channels.accounts.filter(
-    (a) => a.enabled && a.status === "connected",
-  ).length;
-  const platformsTitle =
-    connectedCount > 0
-      ? t("channels.section.platformsConnected", { count: connectedCount })
-      : t("channels.section.platforms");
+  const platformName = t("botler.feishu");
 
   return (
     <SettingsPage>
-      <p className={layoutStyles.lead}>{t("channels.lead")}</p>
+      <p className={layoutStyles.lead}>{t("channels.feishu.intro")}</p>
 
+      {systemAccess}
       {channels.keychainError && (
         <KeychainErrorCard onRetry={() => void channels.reload()} busy={channels.busy} />
       )}
@@ -73,16 +69,13 @@ export function ChannelsSettingsPage() {
         </SettingsLine>
       )}
 
-      <SettingsSection title={platformsTitle}>
-        {PLATFORM_VISUALS.map((visual) => {
-          const account = byPlatform.get(visual.platform);
-          const platformName = t(`channels.platform.${visual.platform}`);
-          const ownerRecord = account ? ownerByAccount.get(account.id) : undefined;
+      <SettingsSection title={t("channels.feishu.bot")}>
+        {(accounts.length ? accounts : [undefined]).map((account) => {
+          const ownerRecord = people.find((p) => p.role === "owner" && p.accountId === account?.id);
           const owner = ownerRecord ? channelPersonName(t, ownerRecord, account) : undefined;
-          const letter = language === "zh" ? visual.letterZh : visual.letterEn;
-
+          const letter = platformName[0];
           const note = !account ? (
-            t(`channels.tagline.${visual.platform}`)
+            t("channels.tagline.feishu")
           ) : !account.enabled ? (
             <span className={styles.statusLine} role="status">
               <i className={styles.statusDot} data-state="off" aria-hidden="true" />
@@ -116,8 +109,8 @@ export function ChannelsSettingsPage() {
           );
 
           return (
-            <div key={visual.platform} className={styles.platformRow}>
-              <span className={styles.platformTile} data-tone={visual.tone} aria-hidden="true">
+            <div key={account?.id ?? "feishu"} className={styles.platformRow}>
+              <span className={styles.platformTile} data-tone="teal" aria-hidden="true">
                 {letter}
               </span>
               <div className={styles.rowText}>
@@ -129,23 +122,12 @@ export function ChannelsSettingsPage() {
                   <Button
                     variant="secondary"
                     disabled={channels.busy}
-                    onClick={() => setWizardPlatform(visual.platform)}
+                    onClick={() => setConnecting(true)}
                   >
                     {t("channels.connect")}
                   </Button>
                 ) : (
                   <>
-                    {account.status === "error" &&
-                      account.failure === "network_unreachable" &&
-                      navigation && (
-                        <Button
-                          variant="secondary"
-                          disabled={channels.busy}
-                          onClick={() => navigation.openSettings("general", "network-proxy")}
-                        >
-                          {t("channels.openProxy")}
-                        </Button>
-                      )}
                     {account.status === "error" &&
                       (account.failure === "credentials_invalid" ||
                         account.failure === "permission_missing" ||
@@ -153,7 +135,7 @@ export function ChannelsSettingsPage() {
                         <Button
                           variant="secondary"
                           disabled={channels.busy}
-                          onClick={() => setWizardPlatform(visual.platform)}
+                          onClick={() => setConnecting(true)}
                         >
                           {t("channels.reconnect")}
                         </Button>
@@ -181,39 +163,38 @@ export function ChannelsSettingsPage() {
         })}
       </SettingsSection>
 
-      <PeopleAndGroups
-        accounts={channels.accounts}
-        pairings={channels.pairings}
-        people={channels.people}
-        conversations={channels.conversations}
-        bots={channels.bots}
-        groups={channels.groups}
-        busy={channels.busy}
-        onResolvePairing={channels.resolvePairing}
-        onUpdatePerson={channels.updatePerson}
-        onRemovePerson={channels.removePerson}
-        onUpdateConversation={channels.updateConversation}
-      />
-
-      <NotifySettings
-        notify={channels.notify}
-        accounts={channels.accounts}
-        people={channels.people}
-        conversations={channels.conversations}
-        busy={channels.busy}
-        onSave={channels.saveNotify}
-      />
-
-      <SettingsFold title={t("channels.privacy.title")}>
-        <SettingsLine>{t("channels.privacy.body")}</SettingsLine>
-      </SettingsFold>
-
-      {wizardPlatform && (
+      {accounts.some((a) => a.enabled) && !paired && !pairings.length && (
+        <SettingsLine>{t("channels.connectedNext", { platform: platformName })}</SettingsLine>
+      )}
+      {personalAccess?.(
+        paired &&
+          accounts.some(
+            (a) =>
+              a.enabled &&
+              a.status === "connected" &&
+              people.some((p) => p.role === "owner" && p.accountId === a.id),
+          ),
+      )}
+      {!!accounts.length && (
+        <PeopleAndGroups
+          accounts={accounts}
+          pairings={pairings}
+          people={people}
+          conversations={conversations}
+          bots={channels.bots}
+          groups={channels.groups}
+          busy={channels.busy}
+          onResolvePairing={channels.resolvePairing}
+          onUpdatePerson={channels.updatePerson}
+          onRemovePerson={channels.removePerson}
+          onUpdateConversation={channels.updateConversation}
+        />
+      )}
+      {connecting && (
         <ConnectWizard
-          platform={wizardPlatform}
           busy={channels.busy}
           onConnect={channels.connect}
-          onClose={() => setWizardPlatform(undefined)}
+          onClose={() => setConnecting(false)}
         />
       )}
 

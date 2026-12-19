@@ -1,9 +1,11 @@
 import type { WorkMutation } from "@pibot/botler-contract";
 import type { BrainCapability } from "@pibot/brain/kit";
+import { FeishuMcp } from "@pibot/feishu-mcp";
+import { isChatGPTPlanProvider } from "@pibot/protocol-base/provider-catalog";
 import { AuditRepo, BotsRepo, SettingsRepo } from "@pibot/storage";
 import { z } from "zod";
 import { demoWork } from "./demo.ts";
-import { FeishuWork } from "./feishu.ts";
+import { registerFeishuReads } from "./feishu-tools.ts";
 import { PlanStore } from "./plan-store.ts";
 import { workProposalPrompts } from "./prompts/work-proposal.ts";
 import { proposeWork } from "./propose.ts";
@@ -23,11 +25,15 @@ export function botlerCapability(
     register(ctx) {
       const store = new WorkStore(ctx.db);
       const settings = new SettingsRepo(ctx.db);
+      const codexModel = () => {
+        const model = settings.get().defaultModel;
+        return model && isChatGPTPlanProvider(model.provider) ? model : undefined;
+      };
       let timer: ReturnType<typeof setTimeout> | undefined;
       let running = false;
       const notify = (id?: string) => ctx.peer.emit("botler.work.changed", id ? { id } : {});
       const audit = new AuditRepo(ctx.db, ctx.redactor);
-      const feishu = new FeishuWork(
+      const feishu = new FeishuMcp(
         relay,
         ctx.fetch,
         ctx.host.openExternal
@@ -46,6 +52,7 @@ export function botlerCapability(
         },
         notify,
       );
+      const releaseTools = registerFeishuReads(ctx, feishu);
       const plan = new PlanStore(ctx.db, (signal) => feishu.calendar(signal));
       const reminders = new ReminderQueue(
         ctx.db,
@@ -119,6 +126,11 @@ export function botlerCapability(
       const desktop = () => {
         if (remote()) throw Error("desktop_only");
       };
+      handle("botler.work.feishuAccess", ({ permissions, action }) => {
+        desktop();
+        if (action === "connect") ctx.sleep.interrupt();
+        return feishu.accessMany(permissions, action);
+      });
       handle("botler.work.access", ({ permission, action }) => {
         desktop();
         if (action === "connect") ctx.sleep.interrupt();
@@ -126,11 +138,11 @@ export function botlerCapability(
       });
       handle("botler.work.feishuRead", ({ account, query }, { signal }) => {
         desktop();
-        return feishu.desk.read(account, query, signal);
+        return feishu.read(account, query, signal);
       });
       handle("botler.work.feishuReview", ({ account, draft }, { signal }) => {
         desktop();
-        return feishu.desk.review(account, draft, signal);
+        return feishu.review(account, draft, signal);
       });
       handle("botler.work.feishuConfirm", async ({ account, ticket }, { signal }) => {
         desktop();
@@ -141,7 +153,7 @@ export function botlerCapability(
       });
       handle("botler.work.transcript", ({ source }, { signal }) => {
         desktop();
-        return feishu.transcript(source, signal);
+        return feishu.previewTranscript(source, signal);
       });
       handle("botler.work.day", (input, { signal }) => {
         desktop();
@@ -168,8 +180,7 @@ export function botlerCapability(
       });
       handle("botler.work.propose", ({ text, manual }, { signal }) => {
         if (manual) return { status: "manual" };
-        const { defaultModel, auxiliaryModel } = settings.get();
-        const model = auxiliaryModel ?? defaultModel;
+        const model = codexModel();
         const draft = ctx.agent.draftStructured?.bind(ctx.agent);
         return proposeWork(
           text,
@@ -199,8 +210,7 @@ export function botlerCapability(
       handle("botler.work.act", (input) => publish(store.act(input)));
       handle("botler.work.revoke", (input) => publish(store.revoke(input)));
       handle("botler.work.plan", async (input, { signal }) => {
-        const { defaultModel, auxiliaryModel } = settings.get();
-        const model = defaultModel ?? auxiliaryModel;
+        const model = codexModel();
         if (!model || !ctx.agent.draftStructured) throw new Error("botler_model_unavailable");
         // The one-shot completion adapter has no tools, scheduler, or session writes.
         return z.strictObject({ answer: z.string().trim().min(1).max(12000) }).parse(
@@ -242,6 +252,7 @@ export function botlerCapability(
           unsubscribe?.();
           relay.confirm = undefined;
           relay.connected = undefined;
+          releaseTools();
           feishu.stop();
           reminders.dispose();
           await pause();

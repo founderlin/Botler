@@ -18,6 +18,7 @@
     "@pibot/brain": "workspace:0.0.0",
     "@pibot/channels-contract": "workspace:0.0.0",
     "@pibot/client-core": "workspace:0.0.0",
+    "@pibot/feishu-mcp": "workspace:0.0.0",
     "@pibot/i18n": "workspace:0.0.0",
     "@pibot/protocol": "workspace:0.0.0",
     "@pibot/protocol-base": "workspace:0.0.0",

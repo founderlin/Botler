@@ -1,7 +1,7 @@
 import { botlerCapability, OwnerRelay } from "@pibot/botler/brain";
 import { type BrainCapability, startBrain as startKernel } from "@pibot/brain";
 import { browserCapability } from "@pibot/browser/brain";
-import { type ChannelKernelPort, channelsCapability } from "@pibot/channels/brain";
+import { type ChannelKernelPort, channelsCapability, feishuAdapter } from "@pibot/channels/brain";
 import { computerUseCapability } from "@pibot/computer-use/brain";
 import { credentialsCapability } from "@pibot/credentials/brain";
 import { externalAgentsCapability } from "@pibot/external-agents/brain";
@@ -20,6 +20,7 @@ import {
   Events,
   endpointCapabilityCatalog,
   InboxItemSchema,
+  isChatGPTPlanProvider,
   Methods,
 } from "@pibot/protocol";
 import {
@@ -133,6 +134,8 @@ export function capabilities(
     endpointCapability(endpointCapabilityCatalog, opts.isPhoneRequest ?? (() => false)),
     remoteCapability({ ...opts.remote, kernel: opts.remoteKernel }),
     channelsCapability({
+      adapters: [feishuAdapter()],
+      allowModel: isChatGPTPlanProvider,
       kernel: opts.channelsKernel,
       ownerWork: {
         connect: (port) => {

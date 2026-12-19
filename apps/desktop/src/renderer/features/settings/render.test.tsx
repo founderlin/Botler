@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 // Checks the desktop welcome and settings surfaces in both UI languages.
 import { createTranslator, type Language } from "@pibot/i18n";
 import { ProviderForm, type Task } from "@pibot/models/ui";
@@ -5,10 +6,14 @@ import type { ModelInfo, Provider, Settings, ThinkingLevel } from "@pibot/protoc
 import { ThemeProvider } from "@pibot/ui";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Composer, meetingFile } from "../botler/Composer.tsx";
+import { asksForBotGroups } from "../botler/Workbench.tsx";
 import { WelcomeFlow } from "../welcome/index.tsx";
 import { ModelFields } from "../workspace/profile/ModelFields.tsx";
 import { AppearanceControls } from "./appearance.tsx";
+import { codexAccount, codexModels } from "./CodexSettings.tsx";
 import { SettingsScreen } from "./index.tsx";
+import { FeishuPermissions, feishuManifest, standardPermissions } from "./Plugins.tsx";
 
 // Vitest's default CSS stub is empty, including raw CSS imports. Use the actual
 // UI palette here so the preview scoping is checked against the shared source.
@@ -114,20 +119,113 @@ describe("welcome and settings static rendering", () => {
       const t = createTranslator(language);
       const html = render(<SettingsScreen section="general" onClose={() => {}} />);
       const nav = html.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
-      expect(nav.match(/<button/g)).toHaveLength(7);
+      expect(nav.match(/<button/g)).toHaveLength(3);
       expect(html).toContain("Botler");
       expect(html).not.toMatch(/pi[ -]?bot/i);
       for (const logo of ["hat", "bull", "horse"] as const) {
         expect(html.split(`title="${t(`botler.${logo}`)}"`)).toHaveLength(2);
       }
-      expect(nav).toContain(t("settings.browser"));
+      expect(nav).toContain(t("botler.plugins"));
+      for (const removed of [
+        "browser",
+        "permissions",
+        "computer",
+        "routines",
+        "remote",
+        "models",
+      ] as const) {
+        expect(nav).not.toContain(t(`settings.${removed}`).replaceAll("&", "&amp;"));
+      }
       expect(nav).toContain(t("settings.general"));
-      expect(nav).toContain(t("settings.models").replaceAll("&", "&amp;"));
+      expect(nav).toContain("Codex");
       expect(html).toContain(t("setup.close"));
-      // 登录这台电脑时 is a segmented choice; the live island, tray and proxy switches remain.
-      expect(html.match(/role="switch"/g)).toHaveLength(3);
+      // Only the tray switch remains.
+      expect(html.match(/role="switch"/g)).toHaveLength(1);
+      const legacy = render(<SettingsScreen section="permissions" onClose={() => {}} />);
+      expect(legacy).toMatch(/data-section="general"[^>]*aria-current="page"/);
+      const plugins = render(<SettingsScreen section="remote" onClose={() => {}} />);
+      expect(plugins).toContain(t("botler.plugins.connectors"));
+      expect(plugins).toContain(t("botler.feishu"));
+      const feishu = render(
+        <SettingsScreen section="remote" target="messaging" onClose={() => {}} />,
+      );
+      expect(feishu).toContain(t("channels.feishu.intro"));
+      const permissions = render(<FeishuPermissions paired={false} />);
+      expect(permissions).toContain(t("botler.plugins.authorize", { count: 7 }));
+      expect(permissions).toContain(t("botler.plugins.copy"));
+      expect(permissions.match(/type="checkbox"/g)).toHaveLength(11);
+      expect(feishu).not.toMatch(/Telegram|Slack|WeCom|钉钉|企业微信|Discord/);
     },
   );
+  it.each(["zh", "en"] as const)(
+    "keeps the composer focused on attachments and planning in %s",
+    (language) => {
+      context.language = language;
+      const t = createTranslator(language);
+      const props = {
+        input: { current: null },
+        text: "",
+        setText: vi.fn(),
+        placeholder: "",
+        busy: false,
+        send: vi.fn(),
+        demo: false,
+        planning: false,
+        setMode: vi.fn(),
+        meetings: [],
+      };
+      const html = render(<Composer {...props} />);
+      expect(html).toContain('aria-haspopup="menu"');
+      expect(html).toContain('type="file"');
+      expect(html).toContain(t("botler.onlyPlan"));
+      expect(html).not.toMatch(/Codex|MCP|gpt-/);
+      const plan = render(<Composer {...props} planning />);
+      expect(plan).not.toContain('type="file"');
+      expect(plan).toContain('aria-pressed="true"');
+      expect(plan).toContain(t("botler.planHint"));
+    },
+  );
+  it("attaches just the requested meeting as a portable text file", async () => {
+    const file = meetingFile({
+      id: "meeting",
+      kind: "meeting",
+      title: "Review/1:2",
+      body: "Notes",
+      createdAt: "2026-12-19T00:00:00Z",
+    });
+    expect(file.name).toBe("Review_1_2.txt");
+    expect(await file.text()).toBe("Notes");
+  });
+  it("keeps an existing ChatGPT Codex session without offering unrelated providers", () => {
+    const plan = {
+      ...provider,
+      id: "openai-chatgpt",
+      chatgpt: { state: "connected", available: true },
+    } as Provider;
+    const codex = { ...plan, id: "chatgpt-codex" };
+    expect(codexAccount([provider, plan])).toBe(plan);
+    expect(codexAccount([plan, codex], "chatgpt-codex")).toBe(codex);
+    expect(codexAccount([provider])).toBeUndefined();
+  });
+  it("keeps only Codex text models, even with older providers saved", () => {
+    const model: ModelInfo = {
+      provider: "chatgpt-codex",
+      id: "same",
+      name: "test",
+      input: ["text"],
+      reasoning: false,
+      contextWindow: 1024,
+      cost: { input: null, output: null, cacheRead: null, cacheWrite: null },
+    };
+    expect(
+      codexModels([
+        model,
+        { ...model, provider: "openai" },
+        { ...model, provider: "chatgpt" },
+        { ...model, input: ["image"] },
+      ]),
+    ).toEqual([model]);
+  });
   it.each(["zh", "en"] as const)("renders long thinking lists as a picker in %s", (language) => {
     context.language = language;
     const renderLevels = (thinkingLevels: ThinkingLevel[], thinking: ThinkingLevel) => {
@@ -250,4 +348,26 @@ describe("welcome and settings static rendering", () => {
     expect(html).toContain("不发送思考强度参数");
     expect(html).toContain("清空已保存请求头");
   });
+});
+
+it("matches the reviewed console defaults and excludes unselected or unknown scopes", () => {
+  const expected = JSON.parse(
+    readFileSync(
+      new URL("../../../../../../docs/guide/zh/Botler-feishu/scopes.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  expect(feishuManifest(standardPermissions, [])).toEqual(expected);
+  expect(feishuManifest(["groups"], ["im:resource", "other"]).scopes.user).toEqual([
+    "im:chat.members:read",
+    "im:chat:read",
+  ]);
+  expect(feishuManifest([], ["other"]).scopes.tenant).toEqual(expected.scopes.tenant);
+});
+
+it("keeps the owner's personal groups and arbitrary prompts out of the local bot group lookup", () => {
+  expect(asksForBotGroups("列出你所在的群")).toBe(true);
+  expect(asksForBotGroups("List your Feishu groups.")).toBe(true);
+  expect(asksForBotGroups("列出我加入的群")).toBe(false);
+  expect(asksForBotGroups("列出你所在的群并发消息")).toBe(false);
 });

@@ -1,6 +1,6 @@
 import { FeishuJoinedAt } from "@pibot/channels-contract";
+import { botGroupHistory, historyWindow, joinTime } from "@pibot/feishu-mcp";
 import { describe, expect, it, vi } from "vitest";
-import { historyWindow, joinTime, loadHistory } from "../src/brain/feishu-history.ts";
 
 const joined = "2026-12-19T14:55";
 const end = joinTime(joined);
@@ -86,7 +86,7 @@ describe("Feishu group history", () => {
           has_more: false,
         },
       });
-    const history = await loadHistory(
+    const history = await botGroupHistory(
       get,
       extract,
       "ou_bot",
@@ -104,7 +104,7 @@ describe("Feishu group history", () => {
   });
   it("bounds input and rejects invalid pages and unrelated chats", async () => {
     const load = (data: unknown) =>
-      loadHistory(
+      botGroupHistory(
         async () => ({ code: 0, data }),
         extract,
         undefined,
@@ -118,7 +118,7 @@ describe("Feishu group history", () => {
         has_more: false,
         items: [{ ...entry("a", end - 20, "secret"), chat_id: "oc_other" }],
       }),
-    ).rejects.toThrow("wrong_group");
+    ).rejects.toThrow("messaging_request_failed");
     const clipped = await load({ has_more: false, items: [entry("a", end - 1, "x".repeat(4000))] });
     expect(clipped.limited).toBe(true);
     expect(clipped.rows[0]?.text).toHaveLength(1500);

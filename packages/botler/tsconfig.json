@@ -21,6 +21,9 @@
       "path": "../brain"
     },
     {
+      "path": "../feishu-mcp"
+    },
+    {
       "path": "../protocol-base"
     },
     {

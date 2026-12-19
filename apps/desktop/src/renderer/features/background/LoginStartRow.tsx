@@ -14,7 +14,13 @@ type Choice = "off" | "window" | "background";
  * "window" leaves the background item as it is (both on starts the same way at sign-in), so no
  * extra write can fail on the way. Neither setting's storage or protocol changes.
  */
-export function LoginStartRow({ disabled: outerDisabled }: { disabled: boolean }) {
+export function LoginStartRow({
+  disabled: outerDisabled,
+  keychainOnly = false,
+}: {
+  disabled: boolean;
+  keychainOnly?: boolean;
+}) {
   const { peer } = useRpc();
   const { t, settings, update } = useSettings();
   const task = useTask();
@@ -107,33 +113,37 @@ export function LoginStartRow({ disabled: outerDisabled }: { disabled: boolean }
           ? (`background.reason.${reason}` as const)
           : undefined
       : undefined;
+  if (keychainOnly && (!keychain || keychain === "ready") && !task.error && !snapshot.failed)
+    return null;
   return (
     <>
-      <SettingsRow
-        icon="power"
-        tone="green"
-        label={t("startup.loginStart")}
-        note={t(`startup.loginStart.${value}Note`)}
-        info={value === "background" ? t("background.loginNote") : undefined}
-      >
-        <SegmentedControl<Choice>
+      {!keychainOnly && (
+        <SettingsRow
+          icon="power"
+          tone="green"
           label={t("startup.loginStart")}
-          disabled={locked}
-          value={value}
-          options={[
-            { value: "off", label: t("startup.loginStart.off") },
-            { value: "window", label: t("startup.loginStart.window") },
-            {
-              value: "background",
-              label: t("startup.loginStart.background"),
-              disabled: !backgroundEditable && !background,
-              title: reasonKey ? t(reasonKey) : undefined,
-            },
-          ]}
-          onValueChange={choose}
-        />
-      </SettingsRow>
-      {reasonKey && <SettingsLine>{t(reasonKey)}</SettingsLine>}
+          note={t(`startup.loginStart.${value}Note`)}
+          info={value === "background" ? t("background.loginNote") : undefined}
+        >
+          <SegmentedControl<Choice>
+            label={t("startup.loginStart")}
+            disabled={locked}
+            value={value}
+            options={[
+              { value: "off", label: t("startup.loginStart.off") },
+              { value: "window", label: t("startup.loginStart.window") },
+              {
+                value: "background",
+                label: t("startup.loginStart.background"),
+                disabled: !backgroundEditable && !background,
+                title: reasonKey ? t(reasonKey) : undefined,
+              },
+            ]}
+            onValueChange={choose}
+          />
+        </SettingsRow>
+      )}
+      {!keychainOnly && reasonKey && <SettingsLine>{t(reasonKey)}</SettingsLine>}
       {keychain && (
         <SettingsRow
           icon="key"

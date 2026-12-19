@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { channelsEn, channelsZh } from "@pibot/channels-contract/i18n";
+import { botGroupHistory } from "@pibot/feishu-mcp";
 import { z } from "zod";
-import { loadHistory } from "../feishu-history.ts";
 import { filenameFromContentDisposition, readBoundedBytes } from "./download-bytes.ts";
 import { buildFeishuCard } from "./feishu-cards.ts";
 import {
@@ -1221,7 +1221,7 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
       const result: ChannelConnection = {
         platform: "feishu",
         groupHistory(chatId, window, requestSignal) {
-          return loadHistory(
+          return botGroupHistory(
             (path, deadline) =>
               callApi("GET", path, undefined, deadline, false, REQUEST_TIMEOUT_MS, signal),
             extractMessageText,

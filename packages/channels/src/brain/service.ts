@@ -8,6 +8,7 @@ import {
   type ChannelPlatform,
 } from "@pibot/channels-contract";
 import { channelsEn, channelsZh } from "@pibot/channels-contract/i18n";
+import { joinTime } from "@pibot/feishu-mcp";
 import { RpcError, RpcErrorCodes } from "@pibot/protocol-base";
 import {
   type ChannelAccountRecord,
@@ -27,7 +28,6 @@ import { ApprovalCards } from "./approvals.ts";
 import type { ChannelChatPort, ChannelKernelPort, ChannelLog, ChannelRepos } from "./context.ts";
 import { ReplyDelivery, type ReplyFile } from "./delivery.ts";
 import { ChannelDirectory } from "./directory.ts";
-import { joinTime } from "./feishu-history.ts";
 import { InboundHandler } from "./inbound.ts";
 import { Notices } from "./notices.ts";
 import { OnboardingCards } from "./onboarding.ts";
@@ -476,7 +476,7 @@ export class ChannelsService {
     });
     this.d.repos.conversations.pruneMessages();
     for (const account of this.d.repos.accounts.list())
-      if (account.enabled) void this.open(account);
+      if (account.enabled && this.registry.has(account.platform)) void this.open(account);
   }
   async stop() {
     this.off?.();
@@ -508,7 +508,12 @@ export class ChannelsService {
     };
   }
   list() {
-    return { accounts: this.d.repos.accounts.list().map((a) => this.view(a)) };
+    return {
+      accounts: this.d.repos.accounts
+        .list()
+        .filter((a) => this.registry.has(a.platform))
+        .map((a) => this.view(a)),
+    };
   }
 
   private rememberPersonName(account: ChannelAccountRecord, sender: { id: string; name: string }) {
@@ -655,6 +660,7 @@ export class ChannelsService {
   async setEnabled(id: string, enabled: boolean) {
     return this.changeAccount(this.require(id).platform, async () => {
       const account = this.require(id);
+      if (enabled) this.adapter(account.platform);
       this.d.repos.accounts.setEnabled(id, enabled);
       if (enabled) void this.open({ ...account, enabled });
       else await this.close(id);

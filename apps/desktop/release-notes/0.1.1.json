@@ -1,18 +1,12 @@
 {
   "zh": [
-    "本机 Magpie 网关新增图片和视频模型支持：自动按模型类型分离对话、生图与生视频列表，避免图片/视频模型误走对话接口或因不兼容参数触发 400 错误，并绕过系统代理直连本机网关。",
-    "放宽技能迁移与导入的大小上限（单文件 1 GB、整包 2 GB、5 万文件），并在「连接 › 技能」支持一键切换「所有 Bot」及直接编辑非内置技能。",
-    "修复 Windows 桌面灵动岛点击后无法可靠切回并聚焦主窗口的问题，改善点击灵动岛跳转话题与多实例激活体验。",
-    "修复 Windows 浏览器扩展原生桥接无法正常完成握手的问题，改为随包控制台 Node 运行，解决 Edge/Chrome 显示已连接但 Pi Bot 设置仍显示未检测到扩展的问题。",
-    "优化「设置 › 模型与密钥」中的视频模型与联网搜索布局，移至默认/辅助模型下方并统一为二级页面多选/选择交互。",
-    "新增 Keenable 可选网页搜索服务商，可在设置中填写 API Key 后启用。"
+    "Botler 聚焦飞书与 Codex。设置简化为飞书、Codex 和通用三项，旧版 ChatGPT 登录可继续使用。",
+    "飞书连接独立为平台 MCP 模块，统一办公聊天接口为后续平台接入提供基础。",
+    "输入框「+」精简为添加文件或图片、引用会议记录；规划模式移入输入栏，引用的会议文字作为可移除附件发送。"
   ],
   "en": [
-    "Local Magpie gateway now supports image and video models: separates chat, image, and video catalogs so media models never route to chat completions or fail with HTTP 400 on incompatible parameters, connecting directly to localhost without routing through a proxy.",
-    "Raises skill migration and import limits (1 GB per file, 2 GB per package, 50,000 files) and adds an All Bots toggle plus direct editing for non-builtin skills in Connections › Skills.",
-    "Fixes Windows desktop Live Island activation so clicking the island reliably brings the main window to the foreground and jumps to the target conversation.",
-    "Fixes Windows browser extension native-messaging handshakes by running the host bridge on the bundled console Node runtime, resolving Edge/Chrome showing connected while Pi Bot Settings reported not detected.",
-    "Refines Settings › Models & API keys by moving Video models and Web search beneath Default/Auxiliary models as second-level pages matching the rest of Settings.",
-    "Adds Keenable as an optional keyed web search provider in Settings."
+    "Botler focuses on Feishu and Codex, with simplified Feishu, Codex and General settings. Existing ChatGPT sign-in remains available.",
+    "Feishu now runs as an independent platform MCP module behind a shared office messaging interface.",
+    "The composer plus menu now adds files or images and references meeting notes. Plan mode lives beside the input, and selected notes can be removed before sending."
   ]
 }

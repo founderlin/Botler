@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
-import { FeishuMethods, FeishuScopes, PlanMethods } from "@pibot/botler-contract";
-import { expect, it } from "vitest";
+import { FeishuMethods, FeishuScopes, feishuReadTools, PlanMethods } from "@pibot/botler-contract";
+import { FeishuMcp } from "@pibot/feishu-mcp";
+import { expect, it, vi } from "vitest";
 import { z } from "zod";
 
 const read = (file: string) =>
@@ -16,7 +17,7 @@ const snapshot = z
 const manifest = z
   .strictObject({
     schemaVersion: z.literal(1),
-    status: z.literal("proposal"),
+    status: z.literal("embedded"),
     consoleCheckedOn: z.iso.date(),
     grants: z.strictObject({ tenant: groups, user: groups }),
     tools: z.record(
@@ -106,4 +107,24 @@ it("separates the two history identities and requires confirmation for every wri
     operation: "confirm_read",
     requires: ["minutes"],
   });
+});
+
+it("publishes exactly the declared personal operations and only offers approved reads to Codex", () => {
+  const service = new FeishuMcp({}, vi.fn(), undefined, vi.fn(), vi.fn());
+  const tools = service.userModule("fixture").tools;
+  const entries = Object.entries(manifest.tools).filter(([, spec]) => spec.identity === "user");
+  expect(tools.map((t) => t.name).sort()).toEqual(entries.map(([name]) => name).sort());
+  for (const [name, spec] of entries) {
+    const tool = tools.find((t) => t.name === name);
+    expect(tool?.operation).toBe(spec.operation);
+    expect(Object.hasOwn(feishuReadTools, name)).toBe(spec.operation !== "confirm_write");
+    if (spec.operation !== "confirm_write")
+      expect(feishuReadTools[name as keyof typeof feishuReadTools]).toMatchObject({
+        binding: spec.binding,
+        permission: spec.requires[0],
+        mainBotOnly: true,
+        policy: { category: "connector", confirmationMode: "always_ask" },
+      });
+  }
+  service.stop();
 });

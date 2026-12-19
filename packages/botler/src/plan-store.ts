@@ -1,6 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import {
+  type CalendarPort,
+  CalendarRejected,
+  type Intent,
   type PlanBooking,
   type PlanDay,
   type PlanResult,
@@ -11,31 +14,8 @@ import {
 import { transaction } from "@pibot/storage";
 import { allocate, type Range, type Task } from "./planner.ts";
 
-// Only an explicit refusal can unlock an attempted write without verifying an event.
-export class CalendarRejected extends Error {}
-export interface CalendarPort {
-  owner: string;
-  calendar: string;
-  busy(day: string, signal: AbortSignal): Promise<(Range & { id: string })[]>;
-  inspect(
-    id: string,
-    marker: string,
-    signal: AbortSignal,
-  ): Promise<{ day: string; start: number; end: number } | null>;
-  write(job: Intent, signal: AbortSignal): Promise<string>;
-  find(job: Intent, signal: AbortSignal): Promise<string | null>;
-}
-export type Intent = {
-  id: string;
-  work_id: string;
-  day: string;
-  start_min: number;
-  end_min: number;
-  owner_key: string;
-  calendar_id: string;
-  marker: string;
-  event_id: string | null;
-};
+export { type CalendarPort, CalendarRejected, type Intent } from "@pibot/botler-contract";
+
 type Block = Omit<Intent, "id"> & { mode: "manual" | "calendar" };
 type DayQuery = WorkParams<"botler.work.day">;
 const sample = [

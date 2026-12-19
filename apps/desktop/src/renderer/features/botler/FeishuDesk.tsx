@@ -18,11 +18,10 @@ const permissions = Object.keys(FeishuScopes) as WorkPermission[];
 type Access = Partial<
   Record<WorkPermission, { status: WorkAccess; account?: string; name?: string }>
 >;
-export function FeishuDesk({ locked }: { locked: boolean }) {
+export function useFeishuAccess() {
+  const { openSettings } = useNavigation();
   const { peer } = useRpc();
   const { t } = useSettings();
-  const { openSettings } = useNavigation();
-  const [tab, setTab] = useState<"agenda" | "chats" | "permissions">("agenda");
   const [access, setAccess] = useState<Access>({});
   const recheck = useRef<() => void>(() => {});
   const [working, setWorking] = useState(false);
@@ -30,13 +29,9 @@ export function FeishuDesk({ locked }: { locked: boolean }) {
     useState<
       Exclude<FeishuResult["status"], "agenda" | "targets" | "history" | "availability" | "review">
     >();
-  const [review, setReview] = useState<Extract<FeishuResult, { status: "review" }>>();
-  const [refresh, setRefresh] = useState(0);
-  const request = useRef<AbortController | null>(null);
-  const complete = useRef<(() => void) | undefined>(undefined);
   const connected = Object.values(access).find((g) => g?.account);
   const account = connected?.account ?? "";
-  const connecting = Object.values(access).some((g) => g?.status === "connecting");
+
   useEffect(() => {
     if (!peer) return;
     const controller = new AbortController();
@@ -48,18 +43,17 @@ export function FeishuDesk({ locked }: { locked: boolean }) {
       const turn = ++revision;
       clearTimeout(timer);
       try {
-        const states = await Promise.all(
-          permissions.map(
-            async (permission) =>
-              [
-                permission,
-                await peer.call("botler.work.access", { permission, action: "status" }, { signal }),
-              ] as const,
-          ),
+        const states = await peer.call(
+          "botler.work.feishuAccess",
+          { permissions, action: "status" },
+          { signal },
         );
         if (signal.aborted || turn !== revision) return;
-        setAccess(Object.fromEntries(states));
-        timer = setTimeout(check, states.some(([, g]) => g.status === "connecting") ? 2000 : 30000);
+        setNotice((previous) => (previous === "failed" ? undefined : previous));
+        setAccess(
+          Object.fromEntries(states.map(({ permission, ...grant }) => [permission, grant])),
+        );
+        timer = setTimeout(check, states.some((g) => g.status === "connecting") ? 2000 : 30000);
       } catch {
         if (!signal.aborted && turn === revision) {
           setAccess({});
@@ -79,20 +73,16 @@ export function FeishuDesk({ locked }: { locked: boolean }) {
       offChannel();
     };
   }, [peer]);
-  useEffect(() => {
-    if (locked || !account) setReview(undefined);
-    return () => request.current?.abort();
-  }, [locked, account]);
-  const toggle = async (permission: WorkPermission, active: boolean) => {
-    if (!peer || working) return;
+  const updateAccess = async (selected: WorkPermission[], action: "connect" | "disconnect") => {
+    if (!peer || working || !selected.length) return;
     setWorking(true);
     setNotice(undefined);
     try {
-      const grant = await peer.call("botler.work.access", {
-        permission,
-        action: active ? "disconnect" : "connect",
-      });
-      setAccess((previous) => ({ ...previous, [permission]: grant }));
+      const grants = await peer.call("botler.work.feishuAccess", { permissions: selected, action });
+      setAccess((previous) => ({
+        ...previous,
+        ...Object.fromEntries(grants.map(({ permission, ...g }) => [permission, g])),
+      }));
       recheck.current();
     } catch {
       setNotice("failed");
@@ -100,29 +90,54 @@ export function FeishuDesk({ locked }: { locked: boolean }) {
       setWorking(false);
     }
   };
-  const permission = (p: WorkPermission, detail = false) => {
-    const state = access[p]?.status ?? "offline";
-    const active = state === "connecting" || state === "connected";
-    return (
-      <div className={styles.stack} key={p}>
-        <div className={styles.between}>
-          <strong>{t(`botler.fs.perm.${p}`)}</strong>
-          <Button
-            variant="secondary"
-            disabled={working || (!active && connecting)}
-            onClick={() => void toggle(p, active)}
-          >
-            {t(active ? "botler.feishu.disconnect" : "botler.fs.authorize")}
-          </Button>
-        </div>
-        <small>{t(`botler.feishu.scope.${p}`)}</small>
-        {state !== "offline" && <small role="status">{t(`botler.feishu.state.${state}`)}</small>}
-        {(detail || state === "denied" || state === "failed") && (
-          <code className={ui.scope}>{FeishuScopes[p]}</code>
-        )}
-      </div>
-    );
+  const permission = (p: WorkPermission) => (
+    <div className={styles.between}>
+      <small>{t(`botler.feishu.scope.${p}`)}</small>
+      <Button variant="secondary" onClick={() => openSettings("remote", "messaging")}>
+        {t("botler.plugins.open")}
+      </Button>
+    </div>
+  );
+  return {
+    peer,
+    t,
+    working,
+    setWorking,
+    notice,
+    setNotice,
+    connected,
+    account,
+    access,
+    recheck,
+    updateAccess,
+    permission,
   };
+}
+
+export function FeishuDesk({ locked }: { locked: boolean }) {
+  const { openSettings } = useNavigation();
+  const [tab, setTab] = useState<"agenda" | "chats">("agenda");
+  const {
+    peer,
+    t,
+    working,
+    setWorking,
+    notice,
+    setNotice,
+    connected,
+    account,
+    access,
+    recheck,
+    permission,
+  } = useFeishuAccess();
+  const [review, setReview] = useState<Extract<FeishuResult, { status: "review" }>>();
+  const [refresh, setRefresh] = useState(0);
+  const request = useRef<AbortController | null>(null);
+  const complete = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => {
+    if (locked || !account) setReview(undefined);
+    return () => request.current?.abort();
+  }, [locked, account]);
   const run = useCallback(
     async (input: FeishuDraft | string, done?: () => void) => {
       if (!peer || locked || !account || request.current) return;
@@ -167,7 +182,7 @@ export function FeishuDesk({ locked }: { locked: boolean }) {
         setWorking(false);
       }
     },
-    [peer, locked, account],
+    [peer, locked, account, recheck, setWorking, setNotice],
   );
   const desk: Desk = {
     account,
@@ -192,11 +207,11 @@ export function FeishuDesk({ locked }: { locked: boolean }) {
           disabled={working}
           onClick={() => openSettings("remote", "messaging")}
         >
-          {t("botler.fs.pair")}
+          {t(connected ? "botler.fs.permissions" : "botler.fs.pair")}
         </Button>
       </header>
       <div className={ui.tabs}>
-        {(["agenda", "chats", "permissions"] as const).map((k) => (
+        {(["agenda", "chats"] as const).map((k) => (
           <button
             key={k}
             type="button"
@@ -224,17 +239,8 @@ export function FeishuDesk({ locked }: { locked: boolean }) {
           ) : (
             <div className={styles.box}>{permission("calendar")}</div>
           )
-        ) : tab === "chats" ? (
-          <FeishuChats desk={desk} />
         ) : (
-          <div className={styles.stack}>
-            <p>{t("botler.fs.privacy")}</p>
-            {permissions.map((p) => (
-              <div className={styles.box} key={p}>
-                {permission(p, true)}
-              </div>
-            ))}
-          </div>
+          <FeishuChats desk={desk} />
         )}
       </div>
       {review && !locked && (

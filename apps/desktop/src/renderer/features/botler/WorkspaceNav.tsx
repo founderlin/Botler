@@ -1,4 +1,4 @@
-import { hostPlatform, useSettings } from "@pibot/renderer-kit";
+import { hostPlatform, useNavigation, useSettings } from "@pibot/renderer-kit";
 import { Icon, type IconName } from "@pibot/ui";
 import { useState } from "react";
 import type { Topic } from "./use-workspace.tsx";
@@ -17,12 +17,12 @@ export type Page =
   | "archive"
   | "search";
 const links = [
+  ["feishu", "message"],
   ["work", "inbox"],
   ["routines", "clock"],
   ["records", "audit"],
   ["meetings", "users"],
   ["plan", "calendar"],
-  ["feishu", "message"],
   ["memory", "memoryGraph"],
 ] as const;
 export function Toggle({ click }: { click(): void }) {
@@ -79,6 +79,7 @@ export function WorkspaceNav({
   preferences(): void;
 }) {
   const { t } = useSettings();
+  const { openSettings } = useNavigation();
   const [closed, setClosed] = useState<string[]>([]);
   const group = (key: "workspace" | "projects" | "recent") => (
     <div className={styles.group}>
@@ -152,6 +153,11 @@ export function WorkspaceNav({
             hostPlatform() === "darwin" ? "⌘ K" : "Ctrl K",
           )}
           {row("home", t("botler.home"), () => go("home"), page === "home")}
+          {!demo &&
+            row("puzzle", t("botler.plugins"), () => {
+              if (window.innerWidth <= 740) close();
+              openSettings("remote");
+            })}
           {group("workspace")}
           {!closed.includes("workspace") &&
             links

@@ -1,15 +1,23 @@
+import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import type { WorkAccess, WorkPermission } from "@pibot/botler-contract";
-import { FeishuScopes as scopes } from "@pibot/botler-contract";
+import { CalendarRejected, FeishuScopes as scopes } from "@pibot/botler-contract";
 import { z } from "zod";
 import { workCalendar } from "./feishu-calendar.ts";
 import { FeishuDesk, FeishuRejected } from "./feishu-desk.ts";
-import { CalendarRejected } from "./plan-store.ts";
-import type { OwnerRelay } from "./relay.ts";
+export interface FeishuIdentity {
+  port?: {
+    identity?(): Promise<
+      { appId: string; appSecret: string; openId: string; account: string } | undefined
+    >;
+    active?(account: string): boolean;
+  };
+}
 
 const accounts = "https://accounts.feishu.cn/oauth/";
 const api = "https://open.feishu.cn/open-apis/";
 type Grant = {
+  id: string;
   status: WorkAccess;
   control: AbortController;
   owner?: string;
@@ -69,7 +77,7 @@ export class FeishuWork {
     (action) => this.audit(action),
   );
   constructor(
-    private relay: OwnerRelay,
+    private relay: FeishuIdentity,
     private fetchImpl: typeof fetch,
     private open: ((url: string, signal: AbortSignal) => Promise<unknown>) | undefined,
     private audit: (action: string) => void,
@@ -94,6 +102,11 @@ export class FeishuWork {
     if (g.status === "connected" && g.expires && g.expires <= Date.now()) this.end(g, "expired");
     return !g.control.signal.aborted;
   }
+  grant(permission: WorkPermission) {
+    const value = this.grants.get(permission);
+    if (!value?.owner || this.status(permission) !== "connected") return;
+    return { id: value.id, account: value.owner };
+  }
   status(p: WorkPermission): WorkAccess {
     const g = this.grants.get(p);
     if (g) {
@@ -102,24 +115,39 @@ export class FeishuWork {
     }
     return "offline";
   }
-  access(p: WorkPermission, action: "status" | "connect" | "disconnect") {
+  accessMany(permissions: WorkPermission[], action: "status" | "connect" | "disconnect") {
+    const selected = [...new Set(permissions)];
     if (action === "disconnect") {
-      const old = this.grants.get(p);
-      if (old) this.end(old, "offline");
-      this.grants.delete(p);
+      for (const p of selected) {
+        const old = this.grants.get(p);
+        if (old) this.end(old, "offline");
+        this.grants.delete(p);
+      }
       this.changed();
     }
-    if (action === "connect" && !["connected", "connecting"].includes(this.status(p))) {
-      const g: Grant = { status: "connecting", control: new AbortController() };
-      this.grants.set(p, g);
-      void this.authorize(p, g)
-        .catch(() => {
-          if (!g.control.signal.aborted) this.end(g, "failed");
-        })
-        .finally(() => {
-          if (this.grants.get(p) === g) this.changed();
-        });
+    if (action === "connect" && ![...this.grants.values()].some((g) => g.status === "connecting")) {
+      const missing = selected.filter((p) => this.status(p) !== "connected");
+      if (missing.length) {
+        // A single device challenge can be cancelled as a unit. Once verified, each capability
+        // gets its own lifetime so disconnecting one also aborts just its in-flight requests.
+        const g: Grant = { id: randomUUID(), status: "connecting", control: new AbortController() };
+        for (const p of missing) this.grants.set(p, g);
+        void this.authorize(missing, g)
+          .catch(() => {
+            if (!g.control.signal.aborted) this.end(g, "failed");
+          })
+          .finally(() => {
+            if (missing.some((p) => this.grants.has(p))) this.changed();
+          });
+      }
     }
+    return selected.map((permission) => ({ permission, ...this.describe(permission) }));
+  }
+  access(p: WorkPermission, action: "status" | "connect" | "disconnect") {
+    this.accessMany([p], action);
+    return this.describe(p);
+  }
+  private describe(p: WorkPermission) {
     const status = this.status(p);
     const grant = this.grants.get(p);
     return status === "connected"
@@ -144,7 +172,9 @@ export class FeishuWork {
     if (!this.active(g)) throw Error("revoked");
     return response;
   }
-  private async authorize(p: WorkPermission, g: Grant) {
+  private async authorize(permissions: WorkPermission[], g: Grant) {
+    const requested = [...new Set(permissions.flatMap((p) => scopes[p].split(" ")))].join(" ");
+    const auditName = permissions.join("_");
     if (!this.open) return this.end(g, "unsupported");
     const client = await this.relay.port?.identity?.();
     if (!client) return this.end(g, "unpaired");
@@ -157,12 +187,12 @@ export class FeishuWork {
     };
     const challenge = await this.request(
       g,
-      "authorize_" + p,
+      "authorize_" + auditName,
       accounts + "v1/device_authorization",
       {
         method: "POST",
         headers,
-        body: new URLSearchParams({ client_id: client.appId, scope: scopes[p] }),
+        body: new URLSearchParams({ client_id: client.appId, scope: requested }),
       },
       signal,
     );
@@ -186,7 +216,7 @@ export class FeishuWork {
       });
       const result = await this.request(
         g,
-        "check_" + p,
+        "check_" + auditName,
         accounts + "v3/token",
         { method: "POST", body },
         signal,
@@ -200,8 +230,7 @@ export class FeishuWork {
       }
       if (error || !result.ok) return this.end(g, "denied");
       const issued = token.parse(value);
-      if (issued.scope && !scopes[p].split(" ").every((s) => issued.scope?.split(" ").includes(s)))
-        return this.end(g, "denied");
+      const granted = new Set((issued.scope ?? requested).split(/\s+/));
       g.token = issued.access_token;
       g.expires = Date.now() + issued.expires_in * 1000;
       const user = z
@@ -209,8 +238,26 @@ export class FeishuWork {
         .parse(await this.call(g, signal, "authen/v1/user_info"));
       if (user.open_id !== client.openId) return this.end(g, "denied");
       g.name = user.name;
-      if (p === "calendar") await this.port(g, signal);
-      if (this.active(g)) g.status = "connected";
+      if (!this.active(g)) return;
+      for (const p of permissions) {
+        if (this.grants.get(p) !== g) continue;
+        const individual: Grant = { ...g, id: randomUUID(), control: new AbortController() };
+        this.grants.set(p, individual);
+        if (!scopes[p].split(" ").every((scope) => granted.has(scope))) {
+          this.end(individual, "denied");
+        } else if (p !== "calendar") {
+          individual.status = "connected";
+        }
+      }
+      const calendar = permissions.includes("calendar") && this.grants.get("calendar");
+      if (calendar && calendar.status === "connecting") {
+        try {
+          await this.port(calendar, calendar.control.signal);
+          if (this.active(calendar)) calendar.status = "connected";
+        } catch {
+          if (!calendar.control.signal.aborted) this.end(calendar, "failed");
+        }
+      }
       return;
     }
     this.end(g, "expired");

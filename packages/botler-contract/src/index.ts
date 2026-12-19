@@ -1,3 +1,6 @@
+export * from "./calendar.ts";
+export * from "./feishu-tools.ts";
+
 import { FeishuMethods } from "./feishu.ts";
 import { PlanMethods } from "./plan.ts";
 

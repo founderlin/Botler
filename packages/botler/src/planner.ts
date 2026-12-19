@@ -12,7 +12,11 @@ export type Task = {
   block: PlanEntry["block"];
   pending: PlanEntry["pending"];
 };
-export const midnight = (day: string) => Date.parse(day + "T00:00:00+08:00");
+
+import { midnight } from "@pibot/botler-contract";
+
+export { midnight } from "@pibot/botler-contract";
+
 const overlaps = (a: Range, b: Range) => a.start < b.end && a.end > b.start;
 
 export function union(ranges: Range[]): Range[] {

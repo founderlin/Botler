@@ -353,8 +353,9 @@ for (const dep of Object.keys({
 }))
   if (!pluginSdkDependencies.has(dep)) problems.push(`sdk/plugin-sdk: forbidden dependency ${dep}`);
 
-// The MCP server implementation is an SDK implementation detail. In particular, plugin packages and
-// CLI entrypoints cannot grow a second server adapter; the client remains isolated in agent.
+// External MCP transports stay inside plugin-sdk and agent. The in-process office messaging
+// bridge owns both ends of one linked pair. Platform modules cannot import the SDK directly.
+const messagingBridge = join(repo, "packages/messaging-mcp/src/transport.ts");
 for (const parent of ["packages", "apps", "sdk"])
   for (const name of readdirSync(join(repo, parent))) {
     const src = join(repo, parent, name, "src");
@@ -366,13 +367,30 @@ for (const parent of ["packages", "apps", "sdk"])
     for (const file of files(src)) {
       if (file.startsWith(`${pluginSdkRoot}${sep}`)) continue;
       const source = readFileSync(file, "utf8");
+      if (file === messagingBridge) {
+        const allowed = new Set([
+          "@modelcontextprotocol/server",
+          "@modelcontextprotocol/client",
+          "zod",
+          "./index.ts",
+        ]);
+        for (const [, spec] of source.matchAll(/(?:from\s+|import\s*\(?)["']([^"']+)["']/g)) {
+          if (spec && !allowed.has(spec))
+            problems.push(`${relative(repo, file)}: in-memory bridge cannot import ${spec}`);
+        }
+        continue;
+      }
       if (/from\s+["']@modelcontextprotocol\/server(?:\/[^"']*)?["']/.test(source))
-        problems.push(`${relative(repo, file)}: MCP server SDK is only allowed in sdk/plugin-sdk`);
+        problems.push(
+          `${relative(repo, file)}: MCP server SDK is only allowed in sdk/plugin-sdk or the in-memory messaging bridge`,
+        );
       if (
         /from\s+["']@modelcontextprotocol\/client(?:\/[^"']*)?["']/.test(source) &&
         !file.startsWith(`${join(repo, "packages/agent")}${sep}`)
       )
-        problems.push(`${relative(repo, file)}: MCP client SDK is only allowed in packages/agent`);
+        problems.push(
+          `${relative(repo, file)}: MCP client SDK is only allowed in packages/agent or the in-memory messaging bridge`,
+        );
     }
   }
 

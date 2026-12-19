@@ -27,7 +27,7 @@ export function BotChannelsSection({ bot }: { bot: Bot }) {
         peer.call("channels.list", {}),
         peer.call("channels.aliases.list", {}),
       ]);
-      setAccounts(acctRes.accounts.filter((a) => a.enabled));
+      setAccounts(acctRes.accounts.filter((a) => a.enabled && a.platform === "feishu"));
       const found = aliasRes.aliases.find(
         (a: ChannelAlias) => a.target.kind === "bot" && a.target.botId === bot.id,
       );

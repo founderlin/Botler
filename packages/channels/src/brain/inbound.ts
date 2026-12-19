@@ -1,5 +1,6 @@
 import type { ChannelTarget } from "@pibot/channels-contract";
 import { channelsEn, channelsZh } from "@pibot/channels-contract/i18n";
+import { type HistoryResult, historyWindow } from "@pibot/feishu-mcp";
 import { z } from "zod";
 import {
   type ChannelAccountRecord,
@@ -13,7 +14,6 @@ import { ChannelError } from "./adapters/types.ts";
 import type { ChannelChatPort, ChannelKernelPort, ChannelLog, ChannelRepos } from "./context.ts";
 import type { ReplyDelivery } from "./delivery.ts";
 import type { ChannelDirectory } from "./directory.ts";
-import { type HistoryResult, historyWindow } from "./feishu-history.ts";
 import { attachmentSendErrorNotice, prepareInboundAttachments } from "./inbound-files.ts";
 import type { OnboardingCards } from "./onboarding.ts";
 import type { OutboundQueue } from "./outbound.ts";
@@ -890,6 +890,10 @@ export class InboundHandler {
     try {
       track(await dispatch(text, attachments));
     } catch (error) {
+      if (error instanceof Error && error.message === "channel_model_unavailable") {
+        this.reply(account, m, t["channels.im.setupModel"]);
+        return;
+      }
       const code = (error as { code?: unknown }).code;
       const attachmentNotice = attachments.length
         ? attachmentSendErrorNotice(code, name, t)

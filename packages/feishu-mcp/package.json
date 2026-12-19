@@ -1,0 +1,20 @@
+{
+  "name": "@pibot/feishu-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "pibot": {
+    "layer": "L2"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pibot/botler-contract": "workspace:0.0.0",
+    "@pibot/messaging-mcp": "workspace:0.0.0",
+    "zod": "4.6.5"
+  }
+}

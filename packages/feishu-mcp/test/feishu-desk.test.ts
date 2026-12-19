@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { type FeishuDraft, FeishuMethods } from "@pibot/botler-contract";
+import { type FeishuDraft, FeishuMethods, midnight } from "@pibot/botler-contract";
 import { describe, expect, it, vi } from "vitest";
 import { FeishuDesk, FeishuRejected } from "../src/feishu-desk.ts";
 import type { Session } from "../src/feishu-read.ts";
-import { midnight } from "../src/planner.ts";
 
 const owner = randomUUID();
 const signal = new AbortController().signal;

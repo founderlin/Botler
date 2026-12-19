@@ -15,6 +15,13 @@ export function mainDirectRun(local: LocalService, context: ToolRunContext): boo
   );
 }
 
+/** Personal office data can only be requested in a local, owner-typed conversation. */
+export function mainDesktopRun(local: LocalService, context: ToolRunContext): boolean {
+  return (
+    mainDirectTopic(local, context) && ownUserTurnUsage(local, context)?.inputOrigin === "user"
+  );
+}
+
 export function isAcpCreationTool(tool: string): boolean {
   return tool === "bot_manage" || tool === "group_manage";
 }

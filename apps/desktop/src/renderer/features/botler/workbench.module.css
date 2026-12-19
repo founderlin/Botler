@@ -281,13 +281,12 @@
 .rail button,
 .header button,
 .pop button,
-.pill button,
+.pill button:where(:not([role="menuitem"])),
 .emptyActions button,
 .tile button,
 .result,
 .brief,
 .mascot,
-.planHint,
 .stop,
 .toast button,
 .scrim {
@@ -357,12 +356,13 @@
 }
 .header button:hover,
 .rail button:hover,
-.pill .add:hover,
+.pill button[aria-haspopup="menu"]:hover,
+.pill button[aria-expanded="true"],
 .emptyActions button:hover,
 .pop button:hover,
 .result:hover,
 .brief:hover,
-.planHint:hover,
+.pill .planMode:hover,
 .stop:hover,
 .toast button:hover,
 .tile .tileMore:hover {
@@ -611,7 +611,11 @@
   position: relative;
   flex: none;
 }
+.inputWrap > section {
+  margin-bottom: 8px;
+}
 .pill {
+  position: relative;
   width: 100%;
   min-height: 54px;
   padding: 8px 9px;
@@ -628,13 +632,14 @@
 .pill:focus-within {
   border-color: var(--paper-focus);
 }
-.pill button {
+.pill button:where(:not([role="menuitem"])) {
   width: 36px;
   height: 36px;
   border-radius: 50%;
   flex: none;
 }
 .pill > div {
+  position: static;
   display: flex;
 }
 .pill textarea {
@@ -678,11 +683,73 @@
   color: var(--paper-muted);
   opacity: 0.85;
 }
-.planHint {
-  padding: 4px 10px;
-  margin-bottom: 7px;
+.pill button.planMode:not([role="menuitem"]) {
+  width: auto;
+  height: 30px;
+  padding-inline: 8px;
+  gap: 4px;
+  border-radius: 15px;
+  color: var(--paper-muted);
+  white-space: nowrap;
   font-size: 12px;
+}
+.pill .planMode[aria-pressed="true"]:not([role="menuitem"]) {
   background: var(--paper-soft);
+  color: var(--paper-ink);
+}
+.pill [role="menu"] {
+  bottom: calc(100% + 8px);
+  left: 0;
+  min-width: min(188px, 76vw);
+  background: var(--paper-card);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-edge);
+  box-shadow: var(--paper-floating);
+  border-radius: 12px;
+}
+.pill [role="menuitem"] {
+  color: inherit;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.meetingList {
+  display: grid;
+  margin-top: 8px;
+  max-height: min(360px, 50vh);
+  overflow: auto;
+}
+.meetingList button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  color: inherit;
+  gap: 12px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  text-align: left;
+  padding: 10px;
+}
+.meetingList span {
+  overflow-wrap: anywhere;
+}
+.meetingList small {
+  flex: none;
+  color: var(--text2);
+}
+.meetingList button:hover {
+  background: var(--hover);
+}
+@media (max-width: 480px) {
+  .pill {
+    gap: 4px;
+  }
+  .pill .planMode[aria-pressed="false"] span {
+    display: none;
+  }
 }
 .pop {
   display: flex;
@@ -719,14 +786,7 @@
   right: 6px;
   width: 155px;
 }
-.pill .pop {
-  left: 2px;
-  bottom: calc(100% + 6px);
-  top: auto;
-  max-height: min(410px, 51vh);
-}
 .pop > button,
-.pill .pop > button,
 .tile .pop > button {
   width: 100%;
   height: auto;
@@ -743,7 +803,6 @@
   padding: 6px 9px;
   overflow-wrap: anywhere;
 }
-.pop select,
 .search {
   color: inherit;
   background: var(--paper);
@@ -754,7 +813,6 @@
   max-width: 100%;
   font: inherit;
 }
-.pop > button[aria-pressed="true"],
 .logos button[aria-pressed="true"] {
   background: var(--paper-soft);
 }
@@ -881,9 +939,6 @@
 @media (max-height: 750px) {
   .landing {
     padding-bottom: 74px;
-  }
-  .pill .pop {
-    max-height: 47vh;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,7 @@ import {
   RpcErrorCodes,
   resolveThinkingLevel,
 } from "@pibot/protocol-base";
+import { isChatGPTPlanProvider } from "@pibot/protocol-base/provider-catalog";
 import { type Conversation, ConversationsRepo } from "@pibot/storage";
 import { abortable } from "../../core/abort.ts";
 import { requireImageModel } from "../media/image-preflight.ts";
@@ -19,8 +20,15 @@ export interface RunModelScope {
   taskId?: string | null;
 }
 
+// Botler has one Codex selection for the main chat. Keep old topic preferences on disk
+// without allowing a hidden override to send a new message to another provider.
+function followsMainModel(bot: Bot) {
+  return bot.isMain && isChatGPTPlanProvider(bot.modelProvider ?? "") && !!bot.modelId;
+}
+
 export function runModelOverride(db: DatabaseSync, bot: Bot, scope: RunModelScope) {
-  if (bot.kind === "agent") return undefined;
+  if (bot.kind === "agent" || (!scope.groupId && !scope.taskId && followsMainModel(bot)))
+    return undefined;
   return new ConversationsRepo(db).runModelOverride({ ...scope, botId: bot.id });
 }
 
@@ -83,5 +91,10 @@ export async function validateModelOverride(
 
 /** Shared by admission checks that must agree with the next session's model. */
 export function topicModel(bot: Bot, topic: Conversation) {
-  return withModelOverride(bot, bot.kind === "agent" ? undefined : topic.modelOverride);
+  return withModelOverride(
+    bot,
+    bot.kind === "agent" || (topic.kind === "dm" && followsMainModel(bot))
+      ? undefined
+      : topic.modelOverride,
+  );
 }
