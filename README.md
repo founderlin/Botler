@@ -1,4 +1,4 @@
-# Botler
+# Botler v0.2.0
 
 飞书 + Codex · 桌面开发版
 
@@ -16,7 +16,7 @@ Botler 基于上游的 `ab5b2f18`，以独立 macOS 桌面应用运行。安装�
 
 在群内 @Botler 请求总结时，Botler 会按需读取当前群可见的文字，交给 Codex。群成员能看到回复。本人账号的日程、群历史和消息发送可一次授权，发送前需确认。
 
-[飞书个人账号使用说明](docs/guide/zh/Botler-飞书个人账号.md) · [权限清单与 MCP 映射](docs/guide/zh/Botler-飞书权限清单.md) · [版本说明](apps/desktop/release-notes/0.1.2.json)
+[飞书个人账号使用说明](docs/guide/zh/Botler-飞书个人账号.md) · [权限清单与 MCP 映射](docs/guide/zh/Botler-飞书权限清单.md) · [版本说明](apps/desktop/release-notes/0.2.0.json)
 
 在输入框点「+」附上文件、图片或会议记录。需要手动登记工作时，打开「待办 → 新建委托」。点「体验示例」可演练 A 样机和二号线 OCR 排期。两组数据分开保存。点左上角的示例标记返回自己的工作。
 

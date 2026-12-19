@@ -1,6 +1,6 @@
 # Botler 中文使用指南
 
-**飞书 + Codex 桌面开发版** · [项目首页](README.md) · [飞书个人账号](docs/guide/zh/Botler-飞书个人账号.md) · [飞书权限清单](docs/guide/zh/Botler-飞书权限清单.md) · [版本说明](apps/desktop/release-notes/0.1.2.json)
+**飞书 + Codex 桌面开发版** · [项目首页](README.md) · [飞书个人账号](docs/guide/zh/Botler-飞书个人账号.md) · [飞书权限清单](docs/guide/zh/Botler-飞书权限清单.md) · [版本说明](apps/desktop/release-notes/0.2.0.json)
 
 周五要给客户演示，机械组还没确认支架尺寸，群里又接着聊了几十条。打开 Botler，你可以先回顾昨天的讨论，再把「等机械组确认尺寸」记进今日简报。等到需要你拍板或跟进时，再展开这项工作。
 
