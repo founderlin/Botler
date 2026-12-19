@@ -14,6 +14,7 @@ import {
   FrameChunkAssembler,
   frameHeader,
 } from "./feishu-proto.ts";
+import { teamCard, teamMembers } from "./feishu-team.ts";
 import { personNameResolver } from "./person-names.ts";
 import {
   type ChannelAdapter,
@@ -137,6 +138,7 @@ const EventEnvelopeSchema = z.object({
   schema: z.string().optional(),
   header: z
     .object({
+      app_id: z.string().optional(),
       event_id: z.string().optional(),
       event_type: z.string(),
     })
@@ -626,7 +628,7 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
         chatId: string,
         msgType: "interactive" | "image" | "file",
         payload: Record<string, unknown>,
-        route: { replyTo?: string; topic?: string },
+        route: { replyTo?: string; topic?: string; uuid?: string },
         sendSignal: AbortSignal,
       ): Promise<string> => {
         const content = JSON.stringify(payload);
@@ -651,7 +653,12 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
           raw = await callApi(
             "POST",
             `/open-apis/im/v1/messages?receive_id_type=${idType}`,
-            { receive_id: chatId, msg_type: msgType, content },
+            {
+              receive_id: chatId,
+              msg_type: msgType,
+              content,
+              ...(route.uuid ? { uuid: route.uuid } : {}),
+            },
             sendSignal,
           );
         }
@@ -897,6 +904,11 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
               sender: { id: senderId, name: senderName, isBot: false },
               text,
               addressed,
+              teamMention:
+                sender.sender_type === "user" &&
+                !!sender.sender_id?.open_id &&
+                (dm ||
+                  (!!botOpenId && !!message.mentions?.some((m) => m.id?.open_id === botOpenId))),
               ...(message.parent_id ? { replyTo: message.parent_id } : {}),
               ...(mentionNames.length ? { mentionNames } : {}),
               ...(attachments.length ? { attachments } : {}),
@@ -950,6 +962,7 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
       const handleCardAction = async (
         event: Record<string, unknown>,
         eventId?: string,
+        teamEvent = false,
       ): Promise<Record<string, unknown> | undefined> => {
         const parsed = CardActionEventSchema.safeParse(event);
         if (!parsed.success) return undefined;
@@ -1006,7 +1019,12 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
 
         const actionData = typeof value.pibot_action === "string" ? value.pibot_action : undefined;
         if (!actionData) return undefined;
-        const name = (await resolvePersonName(operatorId, signal)) ?? operatorId;
+        const team = actionData.startsWith("team:");
+        if (team && (!teamEvent || !parsed.data.operator?.open_id || !messageId || !eventId))
+          return;
+        const name = team
+          ? operatorId
+          : ((await resolvePersonName(operatorId, signal)) ?? operatorId);
         if (signal.aborted) return undefined;
 
         let ackResolve: ((text?: string) => void) | undefined;
@@ -1057,6 +1075,10 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
           return;
         }
 
+        if (parsed.data.header.app_id && parsed.data.header.app_id !== appId) {
+          socket.sendBinary(buildAckFrame(frame, startedAt, { code: 200 }));
+          return;
+        }
         const eventId = parsed.data.header.event_id;
         if (eventId) {
           if (seenEventIds.has(eventId)) {
@@ -1072,7 +1094,11 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
         if (type === "card" || eventType === "card.action.trigger") {
           let cardResponse: Record<string, unknown> | undefined;
           try {
-            cardResponse = await handleCardAction(eventBody, eventId);
+            cardResponse = await handleCardAction(
+              eventBody,
+              eventId,
+              eventType === "card.action.trigger" && parsed.data.header.app_id === appId,
+            );
           } catch {
             // Card callback errors still ACK cleanly so Feishu does not show a transport error.
           }
@@ -1220,6 +1246,28 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
 
       const result: ChannelConnection = {
         platform: "feishu",
+        teamMembers(group, requestSignal) {
+          return teamMembers(group, (path) =>
+            callApi(
+              "GET",
+              path,
+              undefined,
+              AbortSignal.any([signal, requestSignal]),
+              false,
+              REQUEST_TIMEOUT_MS,
+              signal,
+            ),
+          );
+        },
+        teamSend(chat, card, key, requestSignal) {
+          return sendRaw(
+            chat,
+            "interactive",
+            teamCard(card),
+            { uuid: key },
+            AbortSignal.any([signal, requestSignal]),
+          );
+        },
         groupHistory(chatId, window, requestSignal) {
           return botGroupHistory(
             (path, deadline) =>

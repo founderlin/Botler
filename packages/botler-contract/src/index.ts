@@ -166,7 +166,13 @@ export const WorkActionSchema = z.enum([
 ]);
 
 const page = z.number().int().positive().optional();
+
+import { teamMethods } from "./team.ts";
+
+export * from "./team.ts";
+
 export const BotlerMethods = {
+  ...teamMethods,
   ...FeishuMethods,
   ...PlanMethods,
   "botler.work.review": {

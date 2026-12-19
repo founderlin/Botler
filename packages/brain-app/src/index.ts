@@ -138,6 +138,8 @@ export function capabilities(
       allowModel: isChatGPTPlanProvider,
       kernel: opts.channelsKernel,
       ownerWork: {
+        teamScope: () => relay.teamScope?.() ?? null,
+        team: async (...args) => relay.team?.(...args),
         connect: (port) => {
           relay.port = port;
         },

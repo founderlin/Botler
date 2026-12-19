@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ui.json"
   },
   "dependencies": {
+    "@pibot/botler-contract": "workspace:0.0.0",
     "@pibot/brain": "workspace:0.0.0",
     "@pibot/channels-contract": "workspace:0.0.0",
     "@pibot/client-core": "workspace:0.0.0",

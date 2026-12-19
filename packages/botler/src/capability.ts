@@ -14,6 +14,8 @@ import { OwnerRelay, ReminderQueue } from "./relay.ts";
 export { OwnerRelay } from "./relay.ts";
 
 import { WorkStore } from "./store.ts";
+import { TeamService } from "./team.ts";
+import { TeamStore } from "./team-store.ts";
 
 export function botlerCapability(
   onSystemResume?: (check: () => void) => () => void,
@@ -52,6 +54,34 @@ export function botlerCapability(
         },
         notify,
       );
+      const team = new TeamService(new TeamStore(ctx.db), {
+        groups: () => relay.port?.groups?.() ?? [],
+        model: () => {
+          const m = codexModel();
+          return m ? m.provider + " / " + m.id : "";
+        },
+        english: () => ctx.chat.currentLanguage() === "en",
+        analyze: async (instruction, text, signal) => {
+          const model = codexModel();
+          if (!model || !ctx.agent.draftStructured) throw Error("no_model");
+          return ctx.agent.draftStructured({ model, instruction, text, signal });
+        },
+        minutes: async (source, signal) => (await feishu.previewTranscript(source, signal)).body,
+        audit: (action) => {
+          const botId = new BotsRepo(ctx.db).getMain()?.id;
+          if (!botId) throw Error("missing_bot");
+          audit.append({
+            botId,
+            kind: "channel.changed",
+            summary: "Botler · Team",
+            detail: { actor: "user", target: "botler.team." + action },
+          });
+        },
+        changed: () => notify(),
+        warn: () => ctx.logger.warn("Botler team request failed"),
+      });
+      relay.teamScope = () => team.store.config().group;
+      relay.team = (...args) => team.handle(...args);
       const releaseTools = registerFeishuReads(ctx, feishu);
       const plan = new PlanStore(ctx.db, (signal) => feishu.calendar(signal));
       const reminders = new ReminderQueue(
@@ -120,12 +150,20 @@ export function botlerCapability(
         return { ...result, detail: store.detail(id) };
       };
       ctx.sleep.checkDeadline(() => store.nextWake());
-      ctx.sleep.participate({ idle: () => reminders.idle() && feishu.idle(), pause, resume });
+      ctx.sleep.participate({
+        idle: () => team.idle() && reminders.idle() && feishu.idle(),
+        pause,
+        resume,
+      });
       ctx.rpc.background("botler.work.");
       const handle = ctx.rpc.handle;
       const desktop = () => {
         if (remote()) throw Error("desktop_only");
       };
+      handle("botler.work.team", ({ save, page }) => {
+        desktop();
+        return team.view(save, page);
+      });
       handle("botler.work.feishuAccess", ({ permissions, action }) => {
         desktop();
         if (action === "connect") ctx.sleep.interrupt();
@@ -250,6 +288,9 @@ export function botlerCapability(
         },
         async stop() {
           unsubscribe?.();
+          team.stop();
+          relay.team = undefined;
+          relay.teamScope = undefined;
           relay.confirm = undefined;
           relay.connected = undefined;
           releaseTools();

@@ -7,7 +7,10 @@ import { type ChannelChatPort, channelRepos } from "../src/brain/context.ts";
 import type { OwnerWork } from "../src/brain/owner-work.ts";
 import { ChannelsService } from "../src/brain/service.ts";
 
-async function pairedFeishu({ onTestFinished }: TestContext) {
+async function pairedFeishu(
+  { onTestFinished }: TestContext,
+  team?: Pick<OwnerWork, "team" | "teamScope">,
+) {
   const db = new DatabaseSync(":memory:");
   runMigrations(db);
   const repos = channelRepos(db);
@@ -65,6 +68,11 @@ async function pairedFeishu({ onTestFinished }: TestContext) {
             maxText: 2048,
             platformAccountId: "app-test",
             groupHistory,
+            teamMembers: async () => [{ id: "member", name: "test" }],
+            teamSend: async (chatId) => {
+              sent.push(chatId);
+              return "team-receipt";
+            },
             close: async () => {},
             send: async (chatId) => {
               sent.push(chatId);
@@ -97,6 +105,7 @@ async function pairedFeishu({ onTestFinished }: TestContext) {
       remove: () => true,
     },
     ownerWork: {
+      ...team,
       connect: (p) => {
         port = p;
       },
@@ -235,4 +244,64 @@ it("checks only metadata locally and supplies untrusted group history only on th
   expect(groupHistory).toHaveBeenCalledTimes(2);
   expect(toBot).toHaveBeenCalledTimes(1);
   expect(sent).toEqual([]);
+}, 30000);
+
+it("team mode admits only direct mentions in the selected group or the owner DM, never general agent runs", async (ctx) => {
+  let scope: string | null = null;
+  const team = vi.fn<NonNullable<OwnerWork["team"]>>(async (event, route, signal) => {
+    if (event.actor === "member") await route.send(route.group, { body: "safe" }, "key", signal);
+    return "ok";
+  });
+  const f = await pairedFeishu(ctx, { team, teamScope: () => scope });
+  const g = f.repos.conversations.ensure({
+    accountId: f.account.id,
+    platformChatId: "oc_selected",
+    kind: "group",
+    title: "selected",
+    personId: null,
+  });
+  f.repos.conversations.update(g.id, { status: "active", target: { kind: "bot", botId: f.botId } });
+  scope = f.port.groups?.()[0]?.id ?? null;
+  expect(scope).toBeTruthy();
+  const message = (chatId: string, id: string, teamMention = true) =>
+    f.inbound.message({
+      chatId,
+      chatKind: chatId.startsWith("dm-") ? "dm" : "group",
+      chatTitle: "fixture",
+      messageId: id + chatId,
+      topic: "",
+      addressed: true,
+      teamMention,
+      sender: { id, name: id, isBot: false },
+      text: "任务进展",
+    });
+  await message("oc_wrong", "owner");
+  await message("dm-guest", "guest");
+  await message("oc_selected", "owner", false);
+  expect(team).not.toHaveBeenCalled();
+  await message("oc_selected", "member");
+  await message("dm-owner", "owner");
+  expect(team).toHaveBeenCalledTimes(2);
+  expect(f.sent).toEqual(["oc_selected"]);
+  const ack = vi.fn(async () => {});
+  await f.inbound.action({
+    chatId: "oc_selected",
+    chatKind: "group",
+    messageId: "card",
+    eventId: "click",
+    sender: { id: "member", name: "member" },
+    data: "team:aaaaaaaaaaaa:1:claim",
+    ack,
+  });
+  expect(ack).toHaveBeenCalledWith("ok");
+  expect(team.mock.calls[2]?.[0]).toMatchObject({
+    actor: "member",
+    eventId: "click",
+    message: "card",
+  });
+  f.repos.conversations.update(g.id, { status: "blocked" });
+  expect(team.mock.calls[0]?.[1].current()).toBe(false);
+  await message("oc_selected", "owner");
+  expect(team).toHaveBeenCalledTimes(3);
+  expect(f.toBot).not.toHaveBeenCalled();
 }, 30000);

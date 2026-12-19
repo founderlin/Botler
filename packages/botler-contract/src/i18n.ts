@@ -1,3 +1,4 @@
+export { teamEn, teamZh } from "./team-i18n.ts";
 export const approvalZh = {
   "botler.approval.feishu_groups_list": "查看我的飞书群",
   "botler.approval.feishu_group_members": "查看飞书群成员",

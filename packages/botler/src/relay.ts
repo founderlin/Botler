@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
 export interface OwnerPort {
+  groups?(): import("@pibot/botler-contract").TeamGroup[];
   identity?(): Promise<
     { appId: string; appSecret: string; openId: string; account: string } | undefined
   >;
@@ -16,6 +17,8 @@ export interface OwnerPort {
 
 // Created for each Brain instance. Channels owns identity resolution and transport.
 export class OwnerRelay {
+  teamScope?: () => string | null;
+  team?: import("@pibot/botler-contract").TeamHandler;
   port?: OwnerPort;
   confirm?: (target: string, code: string, release: boolean) => boolean;
   connected?: () => void;

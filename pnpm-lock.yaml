@@ -1114,6 +1114,9 @@ importers:
 
   packages/channels:
     dependencies:
+      '@pibot/botler-contract':
+        specifier: workspace:0.0.0
+        version: link:../botler-contract
       '@pibot/brain':
         specifier: workspace:0.0.0
         version: link:../brain

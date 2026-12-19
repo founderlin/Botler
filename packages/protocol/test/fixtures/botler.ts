@@ -47,6 +47,20 @@ const query = { day: "2026-12-17", demo: true, calendar: false };
 const fingerprint = "a".repeat(64);
 const planResult = { result: { status: "ok" as const }, badParams: {}, badResult: {} };
 export const botlerMethodCases = {
+  "botler.work.team": {
+    params: {},
+    result: {
+      config: { group: null, messages: 40, daily: 10 },
+      used: 0,
+      model: "",
+      groups: [],
+      tasks: [],
+      decisions: [],
+      more: false,
+    },
+    badParams: { save: {} },
+    badResult: {},
+  },
   "botler.work.feishuRead": {
     params: { account: id, query: { kind: "agenda", day: query.day } },
     result: { status: "agenda", events: [] },

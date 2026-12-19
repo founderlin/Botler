@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import type { ChannelAccountRecord, ChannelConversationRecord } from "../store/index.ts";
 
 export interface OwnerWork {
+  teamScope?(): string | null;
+  team?: import("@pibot/botler-contract").TeamHandler;
   connect(port: {
+    groups?(): import("@pibot/botler-contract").TeamGroup[];
     identity?(): Promise<
       { appId: string; appSecret: string; openId: string; account: string } | undefined
     >;

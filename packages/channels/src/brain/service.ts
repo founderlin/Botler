@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { TeamEvent, TeamRoute } from "@pibot/botler-contract";
 import {
   type ChannelAccount,
   type ChannelCredentials,
@@ -258,6 +259,7 @@ export class ChannelsService {
       d.ownerWork,
     );
     d.ownerWork?.connect({
+      groups: () => this.teamGroups().map(({ id, label }) => ({ id, label })),
       identity: async () => {
         // An ambiguous owner must not silently pick a different organization.
         const targets = this.workTargets();
@@ -408,6 +410,90 @@ export class ChannelsService {
         },
       ];
     });
+  }
+
+  private teamGroups() {
+    const targets = this.workTargets();
+    const target = targets[0];
+    if (!target || targets.length !== 1) return [];
+    const { accountId } = target.chat;
+    return this.d.repos.conversations.page(accountId, undefined, 500).items.flatMap((chat) => {
+      if (
+        chat.status !== "active" ||
+        chat.kind !== "group" ||
+        !/^oc_[\w-]+$/.test(chat.platformChatId)
+      )
+        return [];
+      return [
+        {
+          id: target.id + ":" + chat.id,
+          label:
+            chat.title === chat.platformChatId
+              ? chat.title
+              : chat.title + " · " + chat.platformChatId,
+          target,
+          chat,
+        },
+      ];
+    });
+  }
+
+  // Admission precedes normal chat and pairing. Group members need no desktop
+  // credentials and cannot fall through into a tool-capable conversation.
+  private async dispatchTeam(accountId: string, event: TeamEvent) {
+    const work = this.d.ownerWork;
+    const scope = work?.teamScope?.();
+    if (!scope || !work?.team) return;
+    const selected = this.teamGroups().find((g) => g.id === scope);
+    const live = this.live.get(accountId);
+    const conn = live?.connection;
+    const owner = this.d.repos.people.owner(accountId)?.platformUserId;
+    if (
+      !selected ||
+      selected.chat.accountId !== accountId ||
+      !owner ||
+      !conn?.teamMembers ||
+      !conn.teamSend ||
+      !conn.groupHistory ||
+      !live
+    )
+      return;
+    const group = selected.chat.platformChatId,
+      dm = selected.target.chat.platformChatId;
+    if (event.chat !== group && (event.chat !== dm || event.actor !== owner)) return;
+    const current = () =>
+      !live.abort.signal.aborted &&
+      this.live.get(accountId)?.connection === conn &&
+      work.teamScope?.() === scope &&
+      this.teamGroups().some((g) => g.id === scope && g.target.connected);
+    const members = conn.teamMembers.bind(conn),
+      history = conn.groupHistory.bind(conn),
+      send = conn.teamSend.bind(conn);
+    const route: TeamRoute = {
+      scope,
+      group,
+      dm,
+      owner,
+      label: selected.label,
+      current,
+      members: (signal) => members(group, signal),
+      history: (window, signal) => history(group, window, signal),
+      send: (chat, card, key, signal) =>
+        this.outbound.enqueue(accountId + ":" + chat, signal, async () => {
+          if (!current() || (chat !== group && chat !== dm) || (card.mention && chat !== group))
+            throw new ChannelError("permission_missing");
+          this.d.audit({
+            kind: "channels.sent",
+            platform: "feishu",
+            detail: {
+              conversationId: chat === group ? selected.chat.id : selected.target.chat.id,
+              contentLength: card.body.length,
+            },
+          });
+          return send(chat, card, key, signal);
+        }),
+    };
+    return work.team(event, route, live.abort.signal);
   }
 
   private rememberRun(runId: string) {
@@ -824,6 +910,17 @@ export class ChannelsService {
       enqueueChat(m.chatId, async () => {
         const current = this.d.repos.accounts.get(account.id);
         if (!current?.enabled) return;
+        if (current.platform === "feishu" && this.d.ownerWork?.teamScope?.()) {
+          if (!m.sender.isBot && m.teamMention)
+            await this.dispatchTeam(account.id, {
+              chat: m.chatId,
+              actor: m.sender.id,
+              message: m.messageId,
+              text: m.text,
+              mentioned: true,
+            });
+          return;
+        }
         if (!m.sender.isBot) this.rememberPersonName(current, m.sender);
         await this.inbound.handle(current, m);
       });
@@ -842,6 +939,25 @@ export class ChannelsService {
               if (!active()) return;
               const current = this.d.repos.accounts.get(account.id);
               if (!current?.enabled) return;
+              if (
+                current.platform === "feishu" &&
+                (press.data.startsWith("team:") || this.d.ownerWork?.teamScope?.())
+              ) {
+                const toast =
+                  press.eventId && press.data.startsWith("team:")
+                    ? await this.dispatchTeam(account.id, {
+                        chat: press.chatId,
+                        message: press.messageId,
+                        actor: press.sender.id,
+                        action: press.data,
+                        eventId: press.eventId,
+                        text: "",
+                        mentioned: false,
+                      })
+                    : undefined;
+                await press.ack(toast);
+                return;
+              }
               this.rememberPersonName(current, press.sender);
               if (await this.approvals.press(account.id, press)) return;
               if (await this.onboarding.press(account.id, press)) return;

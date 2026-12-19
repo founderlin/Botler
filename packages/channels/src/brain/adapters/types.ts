@@ -54,6 +54,7 @@ export interface InboundAttachment {
 
 /** A message someone sent where Pi can see it (text and/or inbound images and files). */
 export interface InboundMessage {
+  teamMention?: boolean;
   chatId: string;
   chatKind: "dm" | "group";
   chatTitle: string;
@@ -191,6 +192,13 @@ export interface ChannelAdapterOptions {
 }
 
 export interface ChannelConnection {
+  teamMembers?(group: string, signal: AbortSignal): Promise<{ id: string; name: string }[]>;
+  teamSend?(
+    chat: string,
+    card: import("@pibot/botler-contract").TeamCard,
+    key: string,
+    signal: AbortSignal,
+  ): Promise<string>;
   /** Used only after the channel has matched an enabled group to its paired owner. */
   groupHistory?(
     chatId: string,
