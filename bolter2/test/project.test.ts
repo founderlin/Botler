@@ -37,7 +37,7 @@ function fixture(unpaired = false) {
     sendTask: vi.fn(async (_task: Task, _uuid: string, _reminder: boolean) => "group_card"),
     updateTask: vi.fn(async (_item: Task) => {}),
     participants: vi.fn(async () => ({ senders: ["ou_owner", "ou_1", "ou_2"], partial: false })),
-    history: vi.fn(async (_from: number, _to: number) => ["样机周五交付"]),
+    history: vi.fn(async (_from: number, _to: number) => ({ lines: ["样机周五交付"], partial: false })),
     transcript: vi.fn(async (_token: string) => ["会议摘要"]),
   };
   const analyze = vi.fn(async (_lines: string[]) => ({
@@ -146,7 +146,12 @@ describe("Feishu projects", () => {
     await f.send("任务", second);
     expect(f.sent.at(-1)?.card.text).toContain("第二组");
     await f.send("整理今天", second);
-    expect(f.channel.history).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), "other");
+    expect(f.channel.history).toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.any(Number),
+      "other",
+      expect.any(String),
+    );
     expect(f.channel.members).toHaveBeenLastCalledWith("other");
     await f.click(-3, "保存决定");
     await f.send("决定", f.group);
@@ -530,8 +535,94 @@ describe("Feishu question destinations", () => {
     await f.send("总结一下群里的发言", f.group);
     expect(f.sent.at(-1)).toMatchObject({
       chat: "group",
-      card: { text: expect.stringContaining("时间范围") },
+      card: { text: expect.stringContaining("过去3天") },
     });
+    expect(f.answer).toHaveBeenCalledWith("总结一下群里的发言", ["样机周五交付"]);
+  });
+});
+
+describe("read-only conversation analysis", () => {
+  it.each([
+    "对历史对话内容进行总结",
+    "对历史对话内容进行总",
+    "把前面的讨论提炼成三点",
+    "最近群里聊得最多的是什么",
+    "回顾一下近三天的沟通",
+    "历史 聊天记录总结",
+    "总结一下",
+    "谁参与了讨论，分别说了什么？",
+    "过去24小时的聊天记录了有哪些todo事项？",
+    "昨天讨论中的分歧是什么？",
+    "总结本周群聊",
+    "Summarize our group chat",
+  ])("sends the original request and real excerpts to the answer provider for %s", async (text) => {
+    const f = fixture();
+    f.answer.mockResolvedValueOnce("样机的交付时间为周五。");
+    await f.send(text, { ...f.group, message: "om_q" });
+    expect(f.channel.history).toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.any(Number),
+      "group",
+      "om_q",
+    );
+    expect(f.answer).toHaveBeenCalledWith(text, ["样机周五交付"]);
+    expect(f.analyze).not.toHaveBeenCalled();
+    expect(f.channel.participants).not.toHaveBeenCalled();
+    expect(f.sent).toHaveLength(1);
+    expect(f.sent[0]?.chat).toBe("group");
+    expect(f.sent[0]?.card.text).toContain("样机的交付时间为周五。");
+    expect(f.sent[0]?.card.text).toContain("1 条可见群聊文字");
+    expect(f.sent[0]?.card.buttons).toBeUndefined();
+    expect(f.db.list(f.scope.key)).toEqual([]);
+  });
+  it("uses 72 hours by default, labels partial evidence, and keeps a DM summary private", async () => {
+    const f = fixture();
+    f.channel.history.mockResolvedValueOnce({
+      lines: Array.from({ length: 40 }, (_, i) => String(i).padStart(2, "0") + "a".repeat(498)),
+      partial: false,
+    });
+    await f.send("对历史对话内容进行总结");
+    const [from, to] = f.channel.history.mock.calls[0] ?? [];
+    expect(Number(to) - Number(from)).toBe(72 * 3600000);
+    const used = f.answer.mock.calls[0]?.[1];
+    expect(used?.at(-1)).toMatch(/^39a/);
+    expect(used?.length).toBe(15);
+    expect(f.sent).toHaveLength(1);
+    expect(f.sent[0]?.chat).toBe("dm");
+    expect(f.sent[0]?.card.text).toContain("试验群 · 过去3天 · 15 条可见群聊文字 · 仅部分记录");
+  });
+  it("keeps scopes separate and avoids a model call on missing or unauthorized evidence", async () => {
+    const f = fixture();
+    await f.send("帮我总结所有群的历史对话", f.group);
+    await f.send("总结我和你的私聊记录");
+    await f.send("总结最近31天的讨论");
+    await f.send("回顾本群讨论", { ...f.group, actor: "ou_1" });
+    expect(f.channel.history).not.toHaveBeenCalled();
+    f.channel.history.mockResolvedValueOnce({ lines: [], partial: false });
+    await f.send("总结本群的消息", f.group);
+    expect(f.sent.at(-1)?.card.text).toContain("没有找到可供分析的群聊文字");
+    f.channel.history.mockRejectedValueOnce(new Problem("history"));
+    await f.send("总结本群的消息");
+    expect(f.sent.at(-1)?.card.text).toContain("权限");
+    expect(f.sent.map((m) => m.chat)).toEqual(["group", "dm", "dm", "group", "group", "dm"]);
+    expect(f.analyze).not.toHaveBeenCalled();
     expect(f.answer).not.toHaveBeenCalled();
+  });
+  it("does not treat ordinary requests or pasted text as draft commands or as permission to fetch history", async () => {
+    const f = fixture();
+    for (const text of [
+      "用一句话解释验收标准",
+      "帮我概括以下对话：能否周五发货？可以。",
+      "如何总结聊天记录？",
+      "不读取群聊历史，解释一下回执的含义",
+    ]) {
+      await f.send(text);
+      expect(f.answer).toHaveBeenLastCalledWith(text, []);
+    }
+    expect(f.channel.history).not.toHaveBeenCalled();
+    expect(f.analyze).not.toHaveBeenCalled();
+    await f.send("派给 陈 总结本周讨论", f.group);
+    expect(f.sent.at(-1)?.chat).toBe("dm");
+    expect(f.sent.at(-1)?.card.buttons?.some((b) => b.value.action === "save")).toBe(true);
   });
 });

@@ -9,12 +9,14 @@ import {
   type Member,
   member,
   Problem,
+  projects,
   type Scope,
   type Snapshot,
   type Task,
 } from "../protocol/index.ts";
 import { type Card, interactive, taskCard } from "./cards.ts";
 
+import { conversation, type History } from "./messages.ts";
 import { type Participation, speakers } from "./participants.ts";
 export type Inbound = {
   event: string;
@@ -30,7 +32,7 @@ export interface Channel extends Delivery {
   groupInfo(group: string): Promise<{ name: string; members: Member[] }>;
   post(chat: string, body: Card): Promise<string>;
   participants(group: string, from: number, to: number, exclude: string): Promise<Participation>;
-  history(from: number, to: number, group: string, exclude?: string): Promise<string[]>;
+  history(from: number, to: number, group: string, exclude: string): Promise<History>;
   transcript(token: string): Promise<string[]>;
 }
 const base = z.object({ event_id: id, app_id: id, create_time: z.coerce.number().positive() });
@@ -261,53 +263,18 @@ export class Feishu implements Channel {
   async participants(group: string, from: number, to: number, exclude: string) {
     return speakers((path) => this.api(path), group, from, to, exclude);
   }
-  async history(from: number, to: number, group: string, exclude?: string) {
-    const params = new URLSearchParams({
-      container_id_type: "chat",
-      container_id: group,
-      start_time: String(Math.floor(from / 1000)),
-      end_time: String(Math.ceil(to / 1000)),
-      sort_type: "ByCreateTimeDesc",
-      page_size: "50",
-    });
-    try {
-      const raw = await this.api(`/im/v1/messages?${params}`);
-      const data = z.object({ data: z.object({ items: z.array(z.unknown()) }) }).parse(raw);
-      const lines: string[] = [];
-      for (const item of data.data.items) {
-        const r = z
-          .object({
-            message_id: id.optional(),
-            chat_id: id,
-            msg_type: z.literal("text"),
-            deleted: z.boolean().optional(),
-            create_time: z.coerce.number(),
-            sender: z.object({ sender_type: z.literal("user") }),
-            body: z.object({ content: z.string() }),
-          })
-          .safeParse(item);
-        if (
-          !r.success ||
-          (exclude && r.data.message_id === exclude) ||
-          r.data.chat_id !== group ||
-          r.data.deleted ||
-          r.data.create_time < from ||
-          r.data.create_time > to
-        )
-          continue;
-        try {
-          const t = z.object({ text: z.string() }).parse(JSON.parse(r.data.body.content)).text;
-          if (t.trim()) lines.push(t.slice(0, 500));
-        } catch {
-          /* Ignore non-text or malformed history entries. */
-        }
-        if (lines.length === 40) break;
-      }
-      if (!lines.length) throw new Problem("history");
-      return lines.reverse();
-    } catch {
-      throw new Problem("history");
-    }
+  async history(from: number, to: number, group: string, exclude: string) {
+    const target = projects(this.scope).find((p) => p.group === group);
+    if (!target) throw new Problem("denied");
+    return conversation(
+      (path) => this.api(path),
+      group,
+      from,
+      to,
+      exclude,
+      target.members,
+      this.scope.bot,
+    );
   }
   async transcript(token: string) {
     try {

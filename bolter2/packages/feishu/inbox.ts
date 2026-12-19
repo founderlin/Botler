@@ -19,7 +19,14 @@ import {
 import type { Channel, Inbound } from "./adapter.ts";
 import { type Card, preview } from "./cards.ts";
 import { discussionWindow, participantQuery, participationText } from "./participants.ts";
-import { groupReply, isQuestion, recordQuery } from "./questions.ts";
+import {
+  asksAboutDiscussion,
+  draftRequest,
+  groupReply,
+  inputOnly,
+  isQuestion,
+  recordQuery,
+} from "./questions.ts";
 import { bindingCommand } from "./setup.ts";
 
 const challenge = z.object({ id: z.string(), message: z.string(), expires: z.number() });
@@ -27,7 +34,7 @@ const challenge = z.object({ id: z.string(), message: z.string(), expires: z.num
 type Analyze = (lines: string[]) => Promise<Analysis>;
 type Answer = (question: string, lines: string[]) => Promise<string>;
 const help =
-  "可查询「任务」「待接手」「逾期」「决定」「历史」。\n群里 @ 我，答案留在本群。绑定者可提问、整理讨论、派任务。";
+  "可查询「任务」「待接手」「逾期」「决定」「历史」。\n群里 @ 我，答案留在本群。绑定者可提问、整理讨论、派任务。\n发送「总结群聊」默认回顾过去 3 天，也可以问「昨天大家讨论了什么？」。";
 const privateHelp =
   "私聊默认只回复你。要公开答复，请发「在群里回答：问题」。发送「项目群」查看和切换项目。";
 function show(entry: Entry) {
@@ -353,12 +360,15 @@ export class Inbox {
     }
     if (e.actor !== owner)
       return "只有绑定者可以发起智能问答和整理。你可以在本群查询「任务」「决定」或「历史」。";
+    const draft = draftRequest(text, Boolean(e.person), members);
+    if (draft === "command" && !(directed && text.startsWith("整理"))) return;
+    if (inputOnly(text)) return this.answer(text, []);
     if (
-      /^(?:派给|交给|派任务|(?:修改|决定|记住|替代|失效|提醒|绑定|设为项目群|检查连接|切换项目群|项目群)(?:\s|$)|https?:\/\/)/.test(
+      /(?:私聊|私信|单聊|其他群|其它群|所有群|跨群).{0,10}(?:对话|记录|聊天|发言|历史|内容|消息)|(?:总结|分析|回顾|概括|汇总).{0,10}(?:私聊|私信|单聊|其他群|其它群|所有群|跨群)/.test(
         text,
       )
     )
-      return;
+      return "只能读取当前项目群的可见消息。私聊记录和其他群的内容不会被读取。";
     const participants = participantQuery(text);
     if (participants) {
       if ("hint" in participants) return participants.hint;
@@ -376,19 +386,34 @@ export class Inbox {
       )
     )
       return "我只能查看这个项目群中飞书授权可见的消息。可以问「过去3天有哪些人参与了讨论？」或「今天群里讨论了什么？」。";
-    const recap =
-      /(?:总结|回顾|概括|汇总).*(?:讨论|发言|群聊|消息|聊天记录)/.test(text) ||
-      (directed && text.startsWith("整理"));
-    if (!recap && !isQuestion(text)) return;
-    if (recap || /(?:讨论了|群消息|群聊记录|群里.*(?:说|聊|发言)|聊了|聊天记录|谁发言)/.test(text)) {
-      const range = discussionWindow(text);
-      if (!range) return "请指定时间范围，例如「今天群里讨论了什么？」。";
+    if (asksAboutDiscussion(text) || (directed && text.startsWith("整理"))) {
+      const now = Date.now();
+      const range = discussionWindow(text, now) ?? {
+        from: now - 72 * 3600000,
+        to: now,
+        label: "过去3天",
+      };
       if ("hint" in range) return range.hint;
-      const lines = await this.channel.history(range.from, range.to, group, e.message);
-      return [await this.answer(text, lines), `依据${range.label}的可见群消息，最多读取 40 条。`].join(
-        "\n",
-      );
+      const history = await this.channel.history(range.from, range.to, group, e.message);
+      const context = [!inGroup && this.scope.name, range.label].filter(Boolean).join(" · ");
+      if (!history.lines.length)
+        return `${context}没有找到可供分析的群聊文字，已排除机器人及向它发出的指令。${history.partial ? "部分记录未能读取。" : ""}`;
+      // Keep whole, recent messages and report only the number actually sent.
+      const lines = [];
+      let remaining = 8000 - text.length;
+      for (const line of history.lines.toReversed()) {
+        if (line.length > remaining) break;
+        lines.unshift(line);
+        remaining -= line.length + 1;
+      }
+      if (!lines.length) return "请缩短问题，给历史消息留出空间。";
+      const partial = history.partial || lines.length < history.lines.length;
+      const source = [context, `${lines.length} 条可见群聊文字`, partial && "仅部分记录"]
+        .filter(Boolean)
+        .join(" · ");
+      return [await this.answer(text, lines), source].join("\n\n");
     }
+    if (draft || (directed && !isQuestion(text))) return;
     return this.answer(text, []);
   }
   private async message(e: Inbound, personal: boolean) {
@@ -473,7 +498,8 @@ export class Inbox {
         hours = summary[1] ? z.coerce.number().int().min(1).max(24).parse(summary[1]) : undefined;
       const since = hours ? now - hours * 3600000 : Date.parse(`${day(now)}T00:00:00+08:00`);
       if (!this.scope.group) throw new Problem("pairing");
-      lines = await this.channel.history(since, now, this.scope.group);
+      lines = (await this.channel.history(since, now, this.scope.group, e.message)).lines;
+      if (!lines.length) throw new Problem("history");
       origin = `${hours ? `最近 ${hours} 小时` : "今天"} · ${lines.length} 条可见消息 · ${e.message}`;
     } else if (minutes?.[1]) {
       if (!personal) throw new Problem("denied");
@@ -490,7 +516,11 @@ export class Inbox {
       if (result.pending.length) feedback.push(`待定\n${result.pending.join("\n")}`);
       if (!personal && result.items.length)
         feedback.push(`已将 ${result.items.length} 项草稿私发给发起人确认。`);
-      await this.send(chat, { text: feedback.join("\n") || "没有明确的任务或决定。" });
+      await this.send(chat, {
+        text:
+          feedback.join("\n") ||
+          "这次没有生成草稿。可以补充负责人和交付内容，或直接问「最近讨论了什么？」。",
+      });
     }
   }
 }

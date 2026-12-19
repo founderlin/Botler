@@ -186,8 +186,13 @@ export class Controller {
       link,
       this.pair,
       (lines) => this.bot.analyze(this.model, lines, () => this.db.reserve(this.limit)),
-      (question, lines) =>
-        this.bot.answer(this.model, question, lines, () => this.db.reserve(this.limit)),
+      async (question, lines) => {
+        const { answer, receipt } = await this.bot.answer(this.model, question, lines, () =>
+          this.db.reserve(this.limit),
+        );
+        this.db.audit("answered", JSON.stringify(receipt));
+        return answer;
+      },
       () => {
         this.persist();
         this.update();

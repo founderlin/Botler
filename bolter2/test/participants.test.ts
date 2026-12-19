@@ -61,3 +61,16 @@ it("distinguishes missing permissions, incomplete data and no visible senders", 
   expect(participationText("今天", result, [])).toContain("不完整");
   expect(participationText("今天", { partial: false, senders: [] }, [])).toContain("未找到");
 });
+
+it("uses Beijing weeks and separates a content request from attendance", () => {
+  const now = Date.parse("2026-12-20T01:00:00+08:00");
+  expect(participantQuery("这周谁在群里发过言", now)).toMatchObject({
+    from: Date.parse("2026-12-14T00:00:00+08:00"),
+    to: now,
+  });
+  expect(participantQuery("上周谁发言了", now)).toMatchObject({
+    from: Date.parse("2026-12-07T00:00:00+08:00"),
+    to: Date.parse("2026-12-14T00:00:00+08:00"),
+  });
+  expect(participantQuery("谁参与了讨论，各自有哪些观点", now)).toBeUndefined();
+});

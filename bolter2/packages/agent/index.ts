@@ -107,10 +107,12 @@ export class Subscription {
     this.write(undefined);
   }
   async analyze(name: string, lines: string[], reserve: () => void): Promise<Analysis> {
-    return parseAnalysis(await this.complete(name, prompt, lines, reserve));
+    const result = await this.complete(name, prompt, lines, reserve);
+    return parseAnalysis(result.text);
   }
   async answer(name: string, question: string, lines: string[], reserve: () => void) {
-    return parseAnswer(await this.complete(name, answerPrompt, lines, reserve, question));
+    const result = await this.complete(name, answerPrompt, lines, reserve, question);
+    return { answer: parseAnswer(result.text), receipt: result.receipt };
   }
   private async complete(
     name: string,
@@ -175,6 +177,21 @@ export class Subscription {
     if (response.stopReason === "error") throw mapModelError(response.errorMessage ?? "");
     if (response.stopReason !== "stop" || response.content.some((block) => block.type === "toolCall"))
       throw new Problem("output");
-    return response.content.map((v) => (v.type === "text" ? v.text : "")).join("");
+    // Never persist the raw response, prompt, account, response ID or estimated cost.
+    const { totalTokens, output, reasoning } = response.usage;
+    const actual = z
+      .string()
+      .regex(/^[\w.-]{1,96}$/)
+      .safeParse(response.responseModel).data;
+    return {
+      text: response.content.map((v) => (v.type === "text" ? v.text : "")).join(""),
+      receipt: {
+        model: name,
+        responseModel: actual,
+        totalTokens: totalTokens > 0 ? totalTokens : undefined,
+        outputTokens: output > 0 ? output : undefined,
+        reasoningTokens: reasoning,
+      },
+    };
   }
 }

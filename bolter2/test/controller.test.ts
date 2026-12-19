@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import type { EventDispatcher } from "@larksuiteoapi/node-sdk";
 import { afterEach, expect, it, vi } from "vitest";
 import { Controller } from "../apps/desktop/controller.ts";
@@ -48,7 +49,15 @@ function modelReply(answer?: string) {
   const events = [
     { type: "response.created", response: { id: "resp_1" } },
     { type: "response.output_item.done", output_index: 0, item },
-    { type: "response.completed", response: { id: "resp_1", status: "completed", output: [item] } },
+    {
+      type: "response.completed",
+      response: {
+        id: "resp_1",
+        status: "completed",
+        output: [item],
+        usage: { input_tokens: 123, output_tokens: 42, total_tokens: 165 },
+      },
+    },
   ];
   return new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), {
     headers: { "content-type": "text/event-stream" },
@@ -131,6 +140,22 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     if (path.endsWith("/im/v1/messages") && init.method === "POST") {
       sent.push(body);
       return ok({ message_id: `om_${sent.length}` });
+    }
+    if (path.endsWith("/im/v1/messages") && init.method === "GET") {
+      const chat_id = new URL(url).searchParams.get("container_id");
+      return ok({
+        has_more: false,
+        items: [
+          {
+            chat_id,
+            message_id: "om_history",
+            msg_type: "text",
+            sender: { sender_type: "user", id: "ou_owner" },
+            create_time: Date.now() - 10000,
+            body: { content: JSON.stringify({ text: "样机已通过复测" }) },
+          },
+        ],
+      });
     }
     throw Error("Unexpected request");
   });
@@ -314,6 +339,27 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     await message("@_user_1 在「测试群」回答：任务");
     expect(sent.at(-1)?.receive_id).toBe("oc_group");
     expect(sent.at(-1)?.content).toContain("确认样机");
+    modelAnswer = "样机复测已通过。";
+    const recapStart = sent.length;
+    await message("@_user_1 对历史对话内容进行总结", true);
+    await message("对历史对话内容进行总结");
+    expect(sent.slice(recapStart).map((x) => x.receive_id)).toEqual(["oc_group", "oc_dm"]);
+    for (const reply of sent.slice(recapStart)) {
+      expect(reply.content).toContain(modelAnswer);
+      expect(reply.content).toContain("过去3天 · 1 条可见群聊文字");
+      expect(reply.content).not.toContain("callback");
+    }
+    const inspection = new DatabaseSync(join(dir, "test.sqlite"), { readOnly: true });
+    try {
+      const row = inspection
+        .prepare("SELECT ref FROM audit WHERE kind='answered' ORDER BY rowid DESC LIMIT 1")
+        .get();
+      const receipt = JSON.parse(String(row?.ref));
+      expect(receipt).toMatchObject({ totalTokens: 165, outputTokens: 42 });
+      expect(JSON.stringify(receipt)).not.toMatch(/总结|样机|resp_1|token|ou_owner/);
+    } finally {
+      inspection.close();
+    }
     expect((await run({ op: "unlink" })).demo).toBe(true);
     expect(mock.openExternal).not.toHaveBeenCalled();
   } finally {

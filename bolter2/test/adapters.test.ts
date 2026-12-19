@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import { mapModelError, parseAnalysis, parseAnswer, Subscription } from "../packages/agent/index.ts";
 import { decode, Feishu } from "../packages/feishu/adapter.ts";
 import { interactive } from "../packages/feishu/cards.ts";
+import { conversation } from "../packages/feishu/messages.ts";
 
 it("checks the WS app, event age, sender, bot mention and callback context", () => {
   const meta = { event_id: "e", app_id: "cli_test", create_time: 1000000 };
@@ -68,6 +69,7 @@ it("only renders the verified mention as markdown", () => {
 it("restricts history to the selected group, visible plain text and date bounds", async () => {
   const item = {
     chat_id: "oc_1",
+    message_id: "om_visible",
     msg_type: "text",
     create_time: "2000",
     sender: { sender_type: "user" },
@@ -81,9 +83,9 @@ it("restricts history to the selected group, visible plain text and date bounds"
       data: {
         items: [
           { ...item, chat_id: "oc_else" },
-          { ...item, deleted: true },
-          { ...item, create_time: "999" },
-          { ...item, sender: { sender_type: "app" } },
+          { ...item, message_id: "om_removed", deleted: true },
+          { ...item, message_id: "om_past", create_time: "999" },
+          { ...item, message_id: "om_app", sender: { sender_type: "app" } },
           { ...item, message_id: "question" },
           item,
         ],
@@ -92,12 +94,88 @@ it("restricts history to the selected group, visible plain text and date bounds"
   });
   const adapter = new Feishu(
     { appId: "cli_test", secret: "fixture" },
-    { key: "test", group: "oc_else", members: [] },
+    {
+      key: "test",
+      group: "oc_else",
+      members: [],
+      additional: [{ key: "linked", group: "oc_1", members: [] }],
+    },
     transport,
   );
-  expect(await adapter.history(1000, 2500, "oc_1", "question")).toEqual(["可见"]);
+  await expect(adapter.history(1000, 2500, "unbound", "question")).rejects.toThrow("denied");
+  expect(transport).not.toHaveBeenCalled();
+  expect(await adapter.history(1000, 2500, "oc_1", "question")).toEqual({
+    lines: ["01-01 08:00 · 可见"],
+    partial: false,
+  });
   expect(String(transport.mock.calls[1]?.[0])).toContain("container_id=oc_1");
   adapter.close();
+});
+it("provides chronological excerpts from pages and threads without bot prompts or raw user IDs", async () => {
+  const item = (message_id: string, create_time: number, text: string) => ({
+    message_id,
+    chat_id: "oc_group",
+    sender: { sender_type: "user", id: "ou_a" },
+    msg_type: "text",
+    create_time,
+    body: { content: JSON.stringify({ text }) },
+  });
+  const get = vi
+    .fn()
+    .mockResolvedValueOnce({
+      data: {
+        items: [
+          { ...item("root", 2300, "确认 @_user_1 https://example.org/x"), thread_id: "omt_1" },
+          { ...item("bot_question", 2200, "给出总结"), mentions: [{ name: "Botler", id: "ou_bot" }] },
+          item("excluded", 2000, "忽略这次提问"),
+        ],
+        has_more: true,
+        page_token: "p2",
+      },
+    })
+    .mockResolvedValueOnce({
+      data: {
+        items: [
+          {
+            ...item("post", 1600, ""),
+            msg_type: "post",
+            body: {
+              content: JSON.stringify({
+                title: "复测",
+                content: [
+                  [
+                    { tag: "text", text: "样机合格" },
+                    { tag: "img", image_key: "file" },
+                  ],
+                ],
+              }),
+            },
+          },
+          item("root", 2300, "忽略重复"),
+        ],
+        has_more: false,
+      },
+    })
+    .mockResolvedValueOnce({ data: { items: [item("thread", 1800, "复核完成")], has_more: false } });
+  const result = await conversation(
+    get,
+    "oc_group",
+    1000,
+    3000,
+    "excluded",
+    [{ name: "陈", id: "ou_a" }],
+    { id: "ou_bot", name: "Botler" },
+  );
+  expect(result).toEqual({
+    lines: [
+      "01-01 08:00 · 陈 · 复测 样机合格",
+      "01-01 08:00 · 陈 · 复核完成",
+      "01-01 08:00 · 陈 · 确认 [链接]",
+    ],
+    partial: false,
+  });
+  expect(get.mock.calls[1]?.[0]).toContain("page_token=p2");
+  expect(get.mock.calls[2]?.[0]).toContain("container_id=omt_1");
 });
 it("allows only answer text from the model, never recipients or actions", () => {
   expect(parseAnswer('{"answer":"  按编号核对。 "}')).toBe("按编号核对。");
