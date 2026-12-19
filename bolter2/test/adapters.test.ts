@@ -42,11 +42,28 @@ it("checks the WS app, event age, sender, bot mention and callback context", () 
   };
   expect(parse(card)).toMatchObject({ message: "om_card", action: { action: "claim" } });
   expect(parse({ ...card, context: {} })).toBeUndefined();
+  const now = 1_797_698_000_000;
+  expect(decode({ ...card, create_time: String(now * 1000) }, "cli_test", "ou_bot", now)).toMatchObject({
+    action: { action: "claim" },
+  });
+  expect(
+    decode({ ...card, create_time: String((now - 300_001) * 1000) }, "cli_test", "ou_bot", now),
+  ).toBeUndefined();
 });
 it("only renders the verified mention as markdown", () => {
-  const card = interactive({ mention: "ou_member", text: "<at id=all>all</at>" });
-  expect(card.elements[0]).toEqual({ tag: "markdown", content: "<at id=ou_member></at>" });
-  expect(card.elements[1]).toMatchObject({ text: { tag: "plain_text" } });
+  const value = { id: "local", rev: 1, action: "verifyCard" } as const;
+  const card = interactive({
+    mention: "ou_member",
+    text: "<at id=all>all</at>",
+    buttons: [{ label: "验证卡片", value }],
+  });
+  expect(card.schema).toBe("2.0");
+  expect(card.body.elements[0]).toEqual({ tag: "markdown", content: "<at id=ou_member></at>" });
+  expect(card.body.elements[1]).toMatchObject({ text: { tag: "plain_text" } });
+  expect(card.body.elements[2]).toMatchObject({
+    tag: "column_set",
+    columns: [{ elements: [{ tag: "button", behaviors: [{ type: "callback", value }] }] }],
+  });
 });
 it("restricts history to the selected group, visible plain text and date bounds", async () => {
   const item = {

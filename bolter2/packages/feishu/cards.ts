@@ -12,15 +12,22 @@ export function interactive(card: Card) {
   elements.push({ tag: "div", text: { tag: "plain_text", content: card.text } });
   for (let i = 0; card.buttons && i < card.buttons.length; i += 4) {
     elements.push({
-      tag: "action",
-      actions: card.buttons.slice(i, i + 4).map(({ label, value }) => ({
-        tag: "button",
-        text: { tag: "plain_text", content: label },
-        value,
+      tag: "column_set",
+      flex_mode: "flow",
+      columns: card.buttons.slice(i, i + 4).map(({ label, value }) => ({
+        tag: "column",
+        width: "auto",
+        elements: [
+          {
+            tag: "button",
+            text: { tag: "plain_text", content: label },
+            behaviors: [{ type: "callback", value }],
+          },
+        ],
       })),
     });
   }
-  return { config: { wide_screen_mode: true, enable_forward: false, update_multi: true }, elements };
+  return { schema: "2.0", config: { enable_forward: false, update_multi: true }, body: { elements } };
 }
 export function taskCard(item: Task, mention: boolean, reminder: boolean): Card {
   const { id, rev } = item;

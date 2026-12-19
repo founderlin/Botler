@@ -137,7 +137,12 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     await mock.dispatch.invoke(
       {
         schema: "2.0",
-        header: { event_type, app_id: appId, event_id: uid(), create_time: String(Date.now()) },
+        header: {
+          event_type,
+          app_id: appId,
+          event_id: uid(),
+          create_time: String(Date.now() * (event_type === "card.action.trigger" ? 1000 : 1)),
+        },
         event,
       },
       { needCheck: false },
@@ -173,7 +178,8 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     expect(mock.clipboard).toBe(`绑定 ${first.pin}`);
     expect(status(await message(mock.clipboard))).toBe("awaitGroup");
     expect(sent).toHaveLength(1);
-    const value = JSON.parse(sent[0]?.content ?? "{}").elements[1].actions[0].value;
+    const value = JSON.parse(sent[0]?.content ?? "{}").body.elements[1].columns[0].elements[0]
+      .behaviors[0].value;
     const linked = await message("@_user_1 设为项目群", true);
     expect(status(linked)).toBe("awaitCallback");
     expect(linked.project.name).toBe(name);
@@ -208,7 +214,8 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     expect(preview.entries).toHaveLength(0);
     expect(sent[3]?.receive_id).toBe("oc_dm");
     expect(sent[3]?.content).toContain("确认样机");
-    const save = JSON.parse(sent[3]?.content ?? "{}").elements[1].actions[0].value;
+    const save = JSON.parse(sent[3]?.content ?? "{}").body.elements[1].columns[0].elements[0]
+      .behaviors[0].value;
     expect(save.action).toBe("save");
     const saved = await event("card.action.trigger", {
       operator: { open_id: "ou_owner" },

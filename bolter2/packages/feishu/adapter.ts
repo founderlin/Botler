@@ -51,8 +51,11 @@ const callback = base.extend({
 });
 export function decode(raw: unknown, appId: string, bot: string, now = Date.now()): Inbound | undefined {
   const meta = base.safeParse(raw);
-  if (!meta.success || meta.data.app_id !== appId || Math.abs(now - meta.data.create_time) > 300000)
-    return;
+  if (!meta.success || meta.data.app_id !== appId) return;
+  // Message events use milliseconds. Card callbacks can use microseconds.
+  const created = meta.data.create_time;
+  const timestamp = created >= 1_000_000_000_000_000 ? created / 1000 : created;
+  if (Math.abs(now - timestamp) > 300000) return;
   const click = callback.safeParse(raw);
   if (click.success) {
     const { event_id, operator, context, action } = click.data;

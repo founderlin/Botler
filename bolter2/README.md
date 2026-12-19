@@ -15,7 +15,7 @@
 ## 连接真实飞书
 
 - 准备企业自建应用，启用机器人、长连接，订阅消息事件 `im.message.receive_v1` 和卡片回调 `card.action.trigger`。发布后把机器人加入一个项目群。避免旧版与本版同时消费同一个应用的长连接事件。
-- 应用身份需开通 `im:message.p2p_msg:readonly`、`im:message.group_at_msg:readonly`、`im:message:send_as_bot`、`im:chat:read`、`im:chat.members:read`。读取可见群历史还需要 `im:message:readonly`、`im:message.group_msg`。权限不足可在私聊直接粘贴文本。参见[飞书历史消息接口](https://open.feishu.cn/document/server-docs/im-v1/message/list)。
+- 应用身份需开通 `im:message.p2p_msg:readonly`、`im:message.group_at_msg:readonly`、`im:message:send_as_bot`、`im:chat:read`、`im:chat.members:read`。若已有「查看群信息」和「查看群成员」，核对这两项都已为应用身份开通并发布。读取可见群历史还需要 `im:message:readonly`、`im:message.group_msg`。权限不足可在私聊直接粘贴文本。参见[飞书历史消息接口](https://open.feishu.cn/document/server-docs/im-v1/message/list)。
 - 点左下角「应用连接 → 飞书」。在「飞书权限与事件」里可以复制基础权限清单，按需选择含群历史的清单。在飞书开放平台以应用身份导入。填 App ID，复制 App Secret 后点「粘贴密钥并连接」。密钥由本机读取并通过系统安全存储加密，请勿发到聊天或粘到应用 ID 输入框。复制其他内容覆盖剪贴板。密钥无法读取或失效时不会保存新配置。
 - 私聊机器人发送界面显示的「绑定 8 位数字」，十分钟内有效。点私聊中的「验证卡片」。收到确认后，本人在目标群 @ 机器人发送「设为项目群」。验证卡片过期时可在私聊发「检查连接」重试。若按钮无响应，核对回调订阅和发版状态。此时会进入真实项目，不导入示例数据。断开后保留旧项目在本机的记录，重新连接会建立新的独立项目。
 - 桌面「检查连接」只核对机器人、群和群成员，不发消息。私聊「检查连接」只向本人发送验证卡片。更换同一应用的密钥，请用「管理连接 → 粘贴新密钥并重连」保留项目，验证失败仍保留原连接。
