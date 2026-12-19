@@ -63,7 +63,6 @@ export class Controller {
   private checkedAt?: number;
   private notice?: Fault;
   private model: string;
-  private limit: number;
   private pending = Promise.resolve();
   private closed = false;
   private page = 1;
@@ -89,10 +88,10 @@ export class Controller {
         this.db.put("localAccount", undefined);
       },
       (url) => shell.openExternal(url),
+      () => this.db.audit("inference"),
     );
     const model = db.get("model", z.string());
     this.model = model && this.bot.models.includes(model) ? model : (this.bot.models.at(-1) ?? "");
-    this.limit = db.get("limit", z.number().int().min(1).max(50)) ?? 10;
     if (this.demo) this.project.seed(language === "en");
   }
   private get demo() {
@@ -185,11 +184,9 @@ export class Controller {
       this.scope,
       link,
       this.pair,
-      (lines) => this.bot.analyze(this.model, lines, () => this.db.reserve(this.limit)),
+      (lines) => this.bot.analyze(this.model, lines),
       async (question, lines) => {
-        const { answer, receipt } = await this.bot.answer(this.model, question, lines, () =>
-          this.db.reserve(this.limit),
-        );
+        const { answer, receipt } = await this.bot.answer(this.model, question, lines);
         this.db.audit("answered", JSON.stringify(receipt));
         return answer;
       },
@@ -242,7 +239,6 @@ export class Controller {
       account,
       models: this.bot.models,
       model: this.model,
-      limit: this.limit,
       used: this.db.usage(),
       notice: this.notice,
       version: this.version,
@@ -349,11 +345,7 @@ export class Controller {
             break;
           }
           case "analyze": {
-            const analysis = await this.bot.analyze(
-              this.model,
-              req.text.match(/[\s\S]{1,500}/g) ?? [],
-              () => this.db.reserve(this.limit),
-            );
+            const analysis = await this.bot.analyze(this.model, req.text.match(/[\s\S]{1,500}/g) ?? []);
             return response.parse({ ok: true, value: { ...this.view(), analysis } });
           }
           case "login":
@@ -367,12 +359,8 @@ export class Controller {
             break;
           case "model": {
             if (!this.bot.models.includes(req.name)) throw new Problem("invalid");
-            this.db.transaction(() => {
-              this.db.put("model", req.name);
-              this.db.put("limit", req.limit);
-            });
+            this.db.put("model", req.name);
             this.model = req.name;
-            this.limit = req.limit;
           }
         }
         this.persist();

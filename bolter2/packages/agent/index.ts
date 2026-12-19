@@ -59,6 +59,7 @@ export class Subscription {
     private read: () => Credential | undefined,
     private write: (data: Credential | undefined) => void,
     private open: (url: string) => Promise<void>,
+    private onAttempt: () => void,
     private transport: typeof fetch = fetch,
   ) {}
   get account() {
@@ -106,21 +107,15 @@ export class Subscription {
   logout() {
     this.write(undefined);
   }
-  async analyze(name: string, lines: string[], reserve: () => void): Promise<Analysis> {
-    const result = await this.complete(name, prompt, lines, reserve);
+  async analyze(name: string, lines: string[]): Promise<Analysis> {
+    const result = await this.complete(name, prompt, lines);
     return parseAnalysis(result.text);
   }
-  async answer(name: string, question: string, lines: string[], reserve: () => void) {
-    const result = await this.complete(name, answerPrompt, lines, reserve, question);
+  async answer(name: string, question: string, lines: string[]) {
+    const result = await this.complete(name, answerPrompt, lines, question);
     return { answer: parseAnswer(result.text), receipt: result.receipt };
   }
-  private async complete(
-    name: string,
-    systemPrompt: string,
-    lines: string[],
-    reserve: () => void,
-    question?: string,
-  ) {
+  private async complete(name: string, systemPrompt: string, lines: string[], question?: string) {
     const model = this.catalog.find((m) => m.id === name);
     if (!model) throw new Problem("invalid");
     let account = this.read();
@@ -146,7 +141,7 @@ export class Subscription {
       .join("\n")
       .slice(0, 8000 - (query?.length ?? 0));
     if (!query && !excerpts.trim()) throw new Problem("history");
-    reserve();
+    this.onAttempt();
     const response = await streamSimple(
       model,
       normalizeContext({

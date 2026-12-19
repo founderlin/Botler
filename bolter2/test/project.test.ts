@@ -339,7 +339,7 @@ describe("Feishu projects", () => {
     expect(f.analyze).toHaveBeenCalledWith(["会议摘要"]);
   });
 });
-it("migrates once, quarantines interrupted POSTs and persists caps across restart", async () => {
+it("migrates once, quarantines interrupted POSTs and counts usage across restart and Beijing midnight", async () => {
   const dir = mkdtempSync(join(tmpdir(), "bolter-test-"));
   disposers.push(() => rmSync(dir, { recursive: true, force: true }));
   const path = join(dir, "test.sqlite");
@@ -351,14 +351,18 @@ it("migrates once, quarantines interrupted POSTs and persists caps across restar
   if (!item) throw Error("missing");
   db.save("example", { ...item, delivery: "sending" });
   const now = Date.parse("2026-12-04T15:59:59Z");
-  db.reserve(1, now);
+  db.audit("inference", "", now);
   db.close();
   const again = new Store(path);
   try {
     expect(again.lookup("example", item.id)).toMatchObject({ delivery: "unknown" });
     expect(again.list("other")).toHaveLength(0);
-    expect(() => again.reserve(1, now)).toThrow("limit");
-    expect(() => again.reserve(1, now + 2000)).not.toThrow();
+    expect(again.usage(now)).toBe(1);
+    for (let i = 0; i < 60; i++) again.audit("inference", "", now);
+    expect(again.usage(now)).toBe(61);
+    expect(again.usage(now + 2000)).toBe(0);
+    again.audit("inference", "", now + 2000);
+    expect(again.usage(now + 2000)).toBe(1);
   } finally {
     again.close();
   }

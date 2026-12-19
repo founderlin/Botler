@@ -183,8 +183,8 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
       { needCheck: false },
     );
     // Drain the controller's serial queue before reading its state.
-    const { model, limit } = await run({ op: "read" });
-    return run({ op: "model", name: model, limit });
+    const { model } = await run({ op: "read" });
+    return run({ op: "model", name: model });
   }
   const message = (text: string, group = false, chat = "oc_group") =>
     event("im.message.receive_v1", {
@@ -315,9 +315,19 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     ).rejects.toThrow("stale");
     await message("切换项目群 2");
     main.close();
+    // Upgrade a project already at the saved daily cap.
+    const legacy = new Store(join(dir, "test.sqlite"));
+    legacy.put("limit", 10);
+    for (let i = legacy.usage(); i < 10; i++) legacy.audit("inference");
+    legacy.close();
     main = create();
     main.start();
     const restored = await run({ op: "sync" });
+    expect(restored.used).toBe(10);
+    expect(restored).not.toHaveProperty("limit");
+    const desktop = await run({ op: "analyze", text: "由林确认样机。" });
+    expect(desktop.used).toBe(11);
+    expect(desktop.analysis?.items[0]?.title).toBe("确认样机");
     expect(restored.project.name).toBe("另一群");
     expect(restored.projects).toHaveLength(2);
     await message("项目群");
@@ -349,6 +359,7 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
       expect(reply.content).toContain("过去3天 · 1 条可见群聊文字");
       expect(reply.content).not.toContain("callback");
     }
+    expect((await run({ op: "read" })).used).toBe(17);
     const inspection = new DatabaseSync(join(dir, "test.sqlite"), { readOnly: true });
     try {
       const row = inspection

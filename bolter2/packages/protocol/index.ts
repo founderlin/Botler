@@ -141,7 +141,7 @@ export const request = z.discriminatedUnion("op", [
   z.object({ op: z.literal("analyze"), text: z.string().trim().min(1).max(8000) }),
   z.object({ op: z.literal("login") }),
   z.object({ op: z.literal("logout") }),
-  z.object({ op: z.literal("model"), name: modelName, limit: z.int().min(1).max(50) }),
+  z.object({ op: z.literal("model"), name: modelName }),
 ]);
 export type Request = z.input<typeof request>;
 export const fault = z.enum([
@@ -153,7 +153,6 @@ export const fault = z.enum([
   "network",
   "unknown",
   "history",
-  "limit",
   "login",
   "quota",
   "timeout",
@@ -196,8 +195,7 @@ export const snapshot = z.object({
   account: z.string().optional(),
   models: z.array(modelName),
   model: modelName,
-  limit: z.int(),
-  used: z.int(),
+  used: z.int().nonnegative(),
   notice: fault.optional(),
   localLogin: z.boolean().optional(),
   analysis: z.object({ items: z.array(suggestion), pending: z.array(z.string()) }).optional(),

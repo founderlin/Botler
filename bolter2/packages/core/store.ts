@@ -70,12 +70,6 @@ export class Store {
         .get(start, start + 86400000)?.total,
     );
   }
-  reserve(limit: number, now = Date.now()) {
-    this.transaction(() => {
-      if (this.usage(now) >= limit) throw new Problem("limit");
-      this.audit("inference", "", now);
-    });
-  }
   seen(key: string, id: string, now = Date.now()) {
     return !this.db.prepare("INSERT OR IGNORE INTO events VALUES(?,?,?)").run(key, id, now).changes;
   }

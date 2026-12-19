@@ -3,11 +3,16 @@ import { expect, it } from "vitest";
 import { Settings, type SettingsPage } from "../apps/desktop/settings.tsx";
 import { type Scope, snapshot } from "../packages/protocol/index.ts";
 
-function render(project: Scope, initial: SettingsPage = "feishu", connection = "connected") {
+function render(
+  project: Scope,
+  initial: SettingsPage = "feishu",
+  connection = "connected",
+  language = "zh",
+) {
   const data = snapshot.parse({
     project,
     connection,
-    language: "zh",
+    language,
     version: "v0.2.0",
     demo: false,
     appId: "cli_fixture",
@@ -15,8 +20,8 @@ function render(project: Scope, initial: SettingsPage = "feishu", connection = "
     models: ["test"],
     model: "test",
     entries: [],
-    limit: 10,
-    used: 0,
+    account: "ChatGPT · …demo",
+    used: 62,
     more: false,
   });
   const noop = () => {};
@@ -66,4 +71,13 @@ it("shows each Feishu onboarding step only when applicable", () => {
   expect(complete).toContain("已验证");
   expect(complete).not.toContain("待验证卡片");
   expect(complete).not.toContain("12345678");
+});
+
+it("shows a count without a cap or progress bar in both languages", () => {
+  for (const lang of ["zh", "en"]) {
+    const page = render(project, "intelligence", "connected", lang);
+    expect(page).toContain(lang === "zh" ? "本机不限次数" : "No local cap");
+    expect(page).toContain(">62<");
+    expect(page).not.toMatch(/每日上限|Daily limit|<progress|type="number"/);
+  }
 });

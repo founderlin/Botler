@@ -206,7 +206,7 @@ it("runs through the pinned subscription provider without tools, key fallback or
     accountId,
     expires: Date.now() + 180000,
   };
-  const reserve = vi.fn();
+  const onAttempt = vi.fn();
   const transport = vi.fn(async (_url: Parameters<typeof fetch>[0], _init?: RequestInit) =>
     Response.json({ error: { message: "quota", type: "usage_limit_reached" } }, { status: 429 }),
   );
@@ -215,22 +215,24 @@ it("runs through the pinned subscription provider without tools, key fallback or
     () => undefined,
     () => {},
     open,
+    onAttempt,
     transport,
   );
   const model = disconnected.models[0] ?? "";
-  await expect(disconnected.analyze(model, ["test"], reserve)).rejects.toThrow("login");
+  await expect(disconnected.analyze(model, ["test"])).rejects.toThrow("login");
   expect(transport).not.toHaveBeenCalled();
   const bot = new Subscription(
     () => account,
     () => {},
     open,
+    onAttempt,
     transport,
   );
-  await expect(
-    bot.analyze(model, Array(41).fill("a".repeat(600)).concat("INVISIBLE"), reserve),
-  ).rejects.toThrow("quota");
+  await expect(bot.analyze(model, Array(41).fill("a".repeat(600)).concat("INVISIBLE"))).rejects.toThrow(
+    "quota",
+  );
   expect(transport).toHaveBeenCalledOnce();
-  expect(reserve).toHaveBeenCalledOnce();
+  expect(onAttempt).toHaveBeenCalledOnce();
   const call = transport.mock.calls[0];
   expect(String(call?.[0])).toBe("https://chatgpt.com/backend-api/codex/responses");
   const headers = new Headers(call?.[1]?.headers);

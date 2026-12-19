@@ -260,15 +260,6 @@ function FeishuSettings({ data, run, busy }: SettingsProps) {
 
 function SubscriptionSettings({ data, busy, run }: SettingsProps) {
   const t = copy(data.language);
-  const [limit, setLimit] = useState(String(data.limit));
-  function update() {
-    const number = Number(limit);
-    if (!Number.isInteger(number) || number < 1 || number > 50) setLimit(String(data.limit));
-    else if (number !== data.limit)
-      void run({ op: "model", name: data.model, limit: number }).then((ok) => {
-        if (!ok) setLimit(String(data.limit));
-      });
-  }
   return (
     <>
       <div className="item">
@@ -289,34 +280,19 @@ function SubscriptionSettings({ data, busy, run }: SettingsProps) {
             <select
               value={data.model}
               disabled={busy}
-              onChange={(e) => run({ op: "model", name: e.target.value, limit: data.limit })}
+              onChange={(e) => run({ op: "model", name: e.target.value })}
             >
               {data.models.map((name) => (
                 <option key={name}>{name}</option>
               ))}
             </select>
           </label>
-          <label className="item">
-            {t.limit}
-            <input
-              type="number"
-              min={1}
-              max={50}
-              disabled={busy}
-              value={limit}
-              onChange={(e) => setLimit(e.target.value)}
-              onBlur={update}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-            />
-          </label>
           <div className="item">
-            <span>{t.used}</span>
-            <div className="usage">
-              <progress value={data.used} max={data.limit} />
-              {data.used} / {data.limit}
+            <div>
+              {t.used}
+              <p>{t.usageHint}</p>
             </div>
+            <span>{data.used}</span>
           </div>
           <p className="footnote">{t.privacy}</p>
         </>
