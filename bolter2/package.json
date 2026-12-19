@@ -1,0 +1,38 @@
+{
+  "name": "bolter",
+  "productName": "Bolter",
+  "version": "0.2.0",
+  "description": "One Feishu group, one task list.",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "main": "dist/main.mjs",
+  "scripts": {
+    "dev": "pnpm build && electron .",
+    "start": "electron .",
+    "build": "node scripts/build.ts",
+    "test": "vitest run --maxWorkers=2",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check apps packages scripts test",
+    "smoke": "pnpm build && electron . --smoke",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm smoke"
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@larksuiteoapi/node-sdk": "1.78.0",
+    "lucide-react": "1.90.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "26.6.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "electron": "44.7.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
+  }
+}

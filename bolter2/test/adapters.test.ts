@@ -1,0 +1,131 @@
+import { zstdDecompressSync } from "node:zlib";
+import { expect, it, vi } from "vitest";
+import { mapModelError, parseAnalysis, Subscription } from "../packages/agent/index.ts";
+import { decode, Feishu } from "../packages/feishu/adapter.ts";
+import { interactive } from "../packages/feishu/cards.ts";
+
+it("checks the WS app, event age, sender, bot mention and callback context", () => {
+  const meta = { event_id: "e", app_id: "cli_test", create_time: 1000000 };
+  const message = {
+    chat_id: "oc_1",
+    message_id: "om_1",
+    chat_type: "group",
+    message_type: "text",
+    content: JSON.stringify({ text: "@_user_1 任务" }),
+    mentions: [{ key: "@_user_1", id: { open_id: "ou_bot" } }],
+  };
+  const m = { ...meta, sender: { sender_type: "user", sender_id: { open_id: "ou_1" } }, message };
+  const parse = (value: unknown) => decode(value, "cli_test", "ou_bot", 1000000);
+  expect(parse(m)).toMatchObject({ chat: "oc_1", actor: "ou_1", text: "任务", private: false });
+  expect(parse({ ...m, message: { ...message, mentions: [] } })).toBeUndefined();
+  expect(parse({ ...m, app_id: "cli_other" })).toBeUndefined();
+  expect(parse({ ...m, create_time: 100 })).toBeUndefined();
+  expect(parse({ ...m, sender: { ...m.sender, sender_type: "app" } })).toBeUndefined();
+  const card = {
+    ...meta,
+    operator: { open_id: "ou_1" },
+    context: { open_chat_id: "oc_1", open_message_id: "om_card" },
+    action: { value: { id: "id", rev: 1, action: "claim" } },
+  };
+  expect(parse(card)).toMatchObject({ message: "om_card", action: { action: "claim" } });
+  expect(parse({ ...card, context: {} })).toBeUndefined();
+});
+it("only renders the verified mention as markdown", () => {
+  const card = interactive({ mention: "ou_member", text: "<at id=all>all</at>" });
+  expect(card.elements[0]).toEqual({ tag: "markdown", content: "<at id=ou_member></at>" });
+  expect(card.elements[1]).toMatchObject({ text: { tag: "plain_text" } });
+});
+it("restricts history to the selected group, visible plain text and date bounds", async () => {
+  const item = {
+    chat_id: "oc_1",
+    msg_type: "text",
+    create_time: "2000",
+    sender: { sender_type: "user" },
+    body: { content: JSON.stringify({ text: "可见" }) },
+  };
+  const transport = vi.fn(async (url: Parameters<typeof fetch>[0]) => {
+    if (String(url).includes("/auth/"))
+      return Response.json({ code: 0, tenant_access_token: "fixture", expire: 3600 });
+    return Response.json({
+      code: 0,
+      data: {
+        items: [
+          { ...item, chat_id: "oc_else" },
+          { ...item, deleted: true },
+          { ...item, create_time: "999" },
+          { ...item, sender: { sender_type: "app" } },
+          item,
+        ],
+      },
+    });
+  });
+  const adapter = new Feishu(
+    { appId: "cli_test", secret: "fixture" },
+    { key: "test", group: "oc_1", members: [] },
+    transport,
+  );
+  expect(await adapter.history(1000, 2500)).toEqual(["可见"]);
+  expect(String(transport.mock.calls[1]?.[0])).toContain("container_id=oc_1");
+  adapter.close();
+});
+it("rejects model actions and malformed suggestions", () => {
+  expect(() => parseAnalysis('{"items":[],"pending":[],"command":"notify"}')).toThrow("output");
+  expect(() =>
+    parseAnalysis('{"items":[{"type":"decision","title":"A","why":"a","previous":"old"}],"pending":[]}'),
+  ).toThrow("output");
+  expect(() =>
+    parseAnalysis('{"items":[{"type":"task","title":"test","person":"a","due":"bad"}],"pending":[]}'),
+  ).toThrow("output");
+  expect(mapModelError("401 unauthorized").code).toBe("login");
+  expect(mapModelError("429 quota").code).toBe("quota");
+});
+it("runs through the pinned subscription provider without tools, key fallback or excessive history", async () => {
+  const accountId = "fictional";
+  const payload = Buffer.from(
+    JSON.stringify({ "https://api.openai.com/auth": { chatgpt_account_id: accountId } }),
+  ).toString("base64");
+  const account = {
+    type: "oauth" as const,
+    access: `x.${payload}.x`,
+    refresh: "fake",
+    accountId,
+    expires: Date.now() + 180000,
+  };
+  const reserve = vi.fn();
+  const transport = vi.fn(async (_url: Parameters<typeof fetch>[0], _init?: RequestInit) =>
+    Response.json({ error: { message: "quota", type: "usage_limit_reached" } }, { status: 429 }),
+  );
+  const open = vi.fn();
+  const disconnected = new Subscription(
+    () => undefined,
+    () => {},
+    open,
+    transport,
+  );
+  const model = disconnected.models[0] ?? "";
+  await expect(disconnected.analyze(model, ["test"], reserve)).rejects.toThrow("login");
+  expect(transport).not.toHaveBeenCalled();
+  const bot = new Subscription(
+    () => account,
+    () => {},
+    open,
+    transport,
+  );
+  await expect(
+    bot.analyze(model, Array(41).fill("a".repeat(600)).concat("INVISIBLE"), reserve),
+  ).rejects.toThrow("quota");
+  expect(transport).toHaveBeenCalledOnce();
+  expect(reserve).toHaveBeenCalledOnce();
+  const call = transport.mock.calls[0];
+  expect(String(call?.[0])).toBe("https://chatgpt.com/backend-api/codex/responses");
+  const headers = new Headers(call?.[1]?.headers);
+  expect(headers.get("chatgpt-account-id")).toBe(accountId);
+  expect(headers.get("authorization")).toBe(`Bearer ${account.access}`);
+  const data = call?.[1]?.body;
+  const body = data instanceof Uint8Array ? zstdDecompressSync(data).toString() : String(data);
+  expect(body).not.toContain("INVISIBLE");
+  expect(body.length).toBeLessThan(11000);
+  expect(JSON.parse(body).tools ?? []).toHaveLength(0);
+  expect(JSON.parse(body).store).toBe(false);
+  expect(open).not.toHaveBeenCalled();
+});

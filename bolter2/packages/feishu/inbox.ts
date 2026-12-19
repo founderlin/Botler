@@ -1,0 +1,282 @@
+import { z } from "zod";
+import type { Analysis } from "../agent/index.ts";
+import { Project, resolve } from "../core/project.ts";
+import { day, type Store, uid } from "../core/store.ts";
+import { zh } from "../i18n/index.ts";
+import {
+  codeOf,
+  type Draft,
+  type Entry,
+  Problem,
+  type Scope,
+  type Suggestion,
+  suggestion,
+} from "../protocol/index.ts";
+import type { Channel, Inbound } from "./adapter.ts";
+import { type Card, preview } from "./cards.ts";
+
+type Analyze = (lines: string[]) => Promise<Analysis>;
+const help =
+  "任务 · 待接手 · 逾期 · 决定 · 历史\n本人可发送「派给 姓名 交付要求」「决定 内容｜原因」「整理最近2小时」或私聊发送妙记链接。";
+function show(entry: Entry) {
+  const info =
+    entry.type === "task"
+      ? [entry.assignee.name, zh.status[entry.status], entry.due, entry.obstacle]
+      : [
+          entry.why,
+          `v${entry.version}`,
+          entry.archived ? "已失效" : undefined,
+          entry.previous ? `前版 ${entry.previous}` : undefined,
+          day(entry.created),
+        ];
+  return [entry.title, ...info, entry.id].filter(Boolean).join(" · ");
+}
+export class Pairing {
+  private pin?: { text: string; expires: number; tries: number };
+  create() {
+    this.pin = {
+      text: String(crypto.getRandomValues(new Uint32Array(1))[0] ?? 0)
+        .slice(-8)
+        .padStart(8, "0"),
+      expires: Date.now() + 600000,
+      tries: 0,
+    };
+  }
+  get current() {
+    if (this.pin && this.pin.expires > Date.now() && this.pin.tries < 8) return this.pin.text;
+    return undefined;
+  }
+  verify(text: string) {
+    const expected = this.current;
+    if (!expected || !this.pin) return false;
+    this.pin.tries++;
+    if (text !== `绑定 ${expected}`) return false;
+    this.pin = undefined;
+    return true;
+  }
+}
+export class Inbox {
+  readonly project: Project;
+  constructor(
+    private db: Store,
+    private scope: Scope,
+    private channel: Channel,
+    private pairing: Pairing,
+    private analyze: Analyze,
+    private changed: () => void,
+  ) {
+    this.project = new Project(db, scope, channel);
+  }
+  private async send(chat: string, card: Card) {
+    this.db.audit("reply", chat);
+    return this.channel.post(chat, card);
+  }
+  private async draft(proposal: Suggestion, shared: boolean, source: string, existing?: Draft) {
+    const { owner, dm, key } = this.scope;
+    if (!dm || !owner) throw new Problem("denied");
+    const d: Draft = {
+      proposal: suggestion.parse(proposal),
+      source,
+      shared,
+      id: existing?.id ?? uid(),
+      created: existing?.created ?? Date.now(),
+      author: owner,
+      rev: (existing?.rev ?? 0) + 1,
+      chat: dm,
+    };
+    if (d.proposal.type === "task") {
+      const person = resolve(this.scope.members, d.proposal.person);
+      if (person) d.proposal.person = person.id;
+    }
+    d.card = await this.send(dm, preview(d, this.scope));
+    this.db.stage(key, d);
+  }
+  private async click(e: Inbound) {
+    const { key, group, owner, dm } = this.scope;
+    const b = e.action;
+    if (!b) return;
+    if (e.chat === group) {
+      if (!["claim", "start", "block", "submit", "accept"].includes(b.action))
+        throw new Problem("denied");
+      await this.project.act(b, e.actor, e.message);
+      return;
+    }
+    if (e.actor !== owner || e.chat !== dm) throw new Problem("denied");
+    const d = this.db.preview(key, b.id);
+    if (!d || d.author !== owner || d.chat !== dm || d.rev !== b.rev || d.card !== e.message)
+      throw new Problem("stale");
+    if (b.action === "ignore") {
+      this.db.discard(key, d.id);
+      return this.send(dm, { text: "已忽略。" });
+    }
+    if (b.action === "edit") {
+      if (b.choice && d.proposal.type === "task") {
+        if (!this.scope.members.some((m) => m.id === b.choice)) throw new Problem("member");
+        return this.draft({ ...d.proposal, person: b.choice }, d.shared, d.source, d);
+      }
+      const hint = d.proposal.type === "task" ? "新交付要求｜姓名｜2026-12-31" : "新决定｜原因";
+      return this.send(dm, { text: `私聊发送「修改 ${d.id} ${hint}」。日期可省略。` });
+    }
+    if (!["save", "notify"].includes(b.action)) throw new Problem("denied");
+    const item = await this.project.commit(d.proposal, b.action === "notify", d.source, d.shared, d);
+    return this.send(dm, { text: `${b.action === "notify" ? "已通知" : "已保存"} · ${show(item)}` });
+  }
+  async receive(e: Inbound) {
+    const s = this.scope;
+    this.db.clean();
+    if (this.db.seen(s.key, e.event)) return;
+    if (!s.owner) {
+      if (!e.private || e.action || !e.text.startsWith("绑定 ") || !this.pairing.verify(e.text)) return;
+      s.owner = e.actor;
+      s.dm = e.chat;
+      this.changed();
+      await this.send(e.chat, { text: "已绑定。请在目标群 @ 我并发送「设为项目群」。" });
+      return;
+    }
+    if (!s.group) {
+      if (e.actor !== s.owner || e.private || e.text !== "设为项目群" || e.action) return;
+      const info = await this.channel.groupInfo(e.chat);
+      if (!info.members.some((m) => m.id === s.owner)) throw new Problem("denied");
+      Object.assign(s, info, { group: e.chat });
+      this.changed();
+      await this.send(s.dm ?? e.chat, { text: `已连接 ${info.name}。\n${help}` });
+      return;
+    }
+    const personal = e.chat === s.dm && e.actor === s.owner;
+    if (!personal && e.chat !== s.group) return;
+    if (!e.action && e.private !== personal) return;
+    try {
+      await this.project.member(e.actor);
+      if (e.action) {
+        await this.click(e);
+        return;
+      }
+      await this.message(e, personal);
+    } catch (err) {
+      const code = codeOf(err);
+      if (personal || e.actor === s.owner) {
+        if (s.dm) await this.send(s.dm, { text: zh.errors[code] });
+      } else if (code !== "denied" && code !== "stale") throw err;
+    }
+  }
+  private async message(e: Inbound, personal: boolean) {
+    const { key, owner, dm } = this.scope;
+    const { text, actor, chat } = e;
+    const query = /^(任务|待接手|逾期|决定|当前决定|历史|原因)(?:\s+(.+))?$/.exec(text);
+    if (query && (!query[2] || query[1] === "原因" || query[1] === "历史")) {
+      const q = query[1],
+        keyword = query[2];
+      const isTask = q === "任务" || q === "待接手" || q === "逾期";
+      const kind = isTask ? "task" : "decision";
+      const filter =
+        q === "待接手"
+          ? "waiting"
+          : q === "逾期"
+            ? "late"
+            : q === "决定" || q === "当前决定"
+              ? "current"
+              : "all";
+      const rows = this.db
+        .list(key, keyword ? 100 : 12, 0, kind, !personal, filter)
+        .filter((v) => !keyword || v.id === keyword || v.title.includes(keyword))
+        .slice(0, 12);
+      return this.send(chat, { text: rows.map(show).join("\n\n") || "没有匹配的记录。" });
+    }
+    if (actor !== owner || !dm) return;
+    const source = `${personal ? "私聊" : "项目群"} · ${e.message}`;
+    const edit = /^修改\s+(\w+)\s+(.+)$/s.exec(text);
+    if (edit?.[1] && edit[2] && personal) {
+      const d = this.db.preview(key, edit[1]);
+      if (!d || d.author !== actor) throw new Problem("stale");
+      const [title = "", second = "", due] = edit[2].split(/[|｜]/).map((x) => x.trim());
+      const p = d.proposal;
+      if (p.type === "task")
+        return this.draft(
+          {
+            ...p,
+            title,
+            person: e.person || second || p.person,
+            due: due === undefined ? p.due : due || undefined,
+          },
+          d.shared,
+          d.source,
+          d,
+        );
+      if (p.type === "decision")
+        return this.draft({ ...p, title, why: second || p.why }, d.shared, d.source, d);
+      throw new Problem("invalid");
+    }
+    const manage = /^(替代|失效|提醒)\s+(\w+)(?:\s+(.+))?$/s.exec(text);
+    if (manage?.[2]) {
+      const row = this.db.lookup(key, manage[2]);
+      if (!row || (!personal && !row.shared)) throw new Problem("missing");
+      if (manage[1] === "提醒" && row.type === "task" && row.delivery === "sent") {
+        return this.draft(
+          {
+            type: "remind",
+            title: row.title,
+            previous: row.id,
+            person: row.assignee.name,
+            due: row.due,
+          },
+          row.shared,
+          row.source,
+        );
+      }
+      if (row.type !== "decision" || row.archived) throw new Problem("invalid");
+      if (manage[1] === "失效")
+        return this.draft({ type: "archive", title: row.title, previous: row.id }, row.shared, source);
+      if (manage[1] === "替代" && manage[3]) {
+        const [title = "", why = ""] = manage[3].split(/[|｜]/);
+        return this.draft({ type: "decision", title, why, previous: row.id }, row.shared, source);
+      }
+      throw new Problem("invalid");
+    }
+    const decide = /^(?:决定|记住)\s+(.+)$/s.exec(text);
+    if (decide?.[1]) {
+      const [title = "", why = ""] = decide[1].split(/[|｜]/);
+      return this.draft({ type: "decision", title, why }, !personal, source);
+    }
+    const assign = /^(?:派给|交给|请|让|派任务)\s*([^\s，,]+)[\s，,]+(.+)$/s.exec(text);
+    if ((assign?.[1] && assign[2]) || e.person) {
+      const title = e.person ? text.replace(/^(?:请|让|派给|交给|派任务)\s*/, "") : (assign?.[2] ?? "");
+      const due = /(?:截止|于)\s*(\d{4}-\d\d-\d\d)$/.exec(title);
+      return this.draft(
+        {
+          type: "task",
+          title: due ? title.slice(0, due.index) : title,
+          person: e.person ?? assign?.[1] ?? "",
+          due: due?.[1],
+        },
+        !personal,
+        source,
+      );
+    }
+    if (!text || text === "帮助") return this.send(dm, { text: help });
+    const summary = /^整理(?:今天|最近(\d{1,2})小时)?(?:的)?(?:讨论|消息)?$/.exec(text);
+    const minutes = /^https:\/\/[\w-]+\.feishu\.cn\/minutes\/([a-zA-Z0-9_-]+)(?:[?#].*)?$/.exec(text);
+    let lines: string[],
+      origin = source;
+    if (summary) {
+      const now = Date.now(),
+        hours = summary[1] ? z.coerce.number().int().min(1).max(24).parse(summary[1]) : undefined;
+      const since = hours ? now - hours * 3600000 : Date.parse(`${day(now)}T00:00:00+08:00`);
+      lines = await this.channel.history(since, now);
+      origin =
+        (hours ? `最近 ${hours} 小时` : "今天") + " · " + lines.length + " 条可见消息 · " + e.message;
+    } else if (minutes?.[1]) {
+      if (!personal) throw new Problem("denied");
+      lines = await this.channel.transcript(minutes[1]);
+      origin = `妙记 · ${minutes[1]}`;
+    } else {
+      if (text.startsWith("整理最近")) throw new Problem("invalid");
+      lines = text.match(/[\s\S]{1,500}/g) ?? [];
+    }
+    const result = await this.analyze(lines);
+    for (const proposal of result.items) await this.draft(proposal, !personal, origin);
+    if (result.pending.length || !result.items.length)
+      await this.send(dm, {
+        text: result.pending.length ? `待定\n${result.pending.join("\n")}` : "没有明确的任务或决定。",
+      });
+  }
+}
