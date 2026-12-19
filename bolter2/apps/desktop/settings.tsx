@@ -159,6 +159,7 @@ function FeishuSettings({ data, run, busy }: SettingsProps) {
               </span>
             </div>
           )}
+          {project.group && !data.demo && <p className="hint">{t.addProject}</p>}
           {status === "awaitGroup" && (
             <div className="setup-info">
               <strong>{t.selectGroup}</strong>

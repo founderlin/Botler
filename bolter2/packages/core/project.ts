@@ -17,8 +17,8 @@ import {
 import type { Store } from "./store.ts";
 
 export interface Delivery {
-  members(): Promise<Member[]>;
-  sendTask(t: Task, uuid: string, reminder: boolean): Promise<string>;
+  members(group: string): Promise<Member[]>;
+  sendTask(t: Task, uuid: string, reminder: boolean, group: string): Promise<string>;
   updateTask(t: Task): Promise<void>;
 }
 
@@ -77,7 +77,7 @@ export class Project {
   ) {}
   async refresh() {
     if (!this.scope.group || !this.scope.owner) throw new Problem("pairing");
-    if (this.channel) this.scope.members = await this.channel.members();
+    if (this.channel) this.scope.members = await this.channel.members(this.scope.group);
     else if (this.scope.key !== "example") throw new Problem("network");
     if (!this.scope.members.some((m) => m.id === this.scope.owner)) throw new Problem("denied");
     return this.scope.members;
@@ -157,7 +157,8 @@ export class Project {
   }
   private async deliver(item: Task, reminder: boolean) {
     const key = this.scope.key;
-    if (!this.scope.members.some((m) => m.id === item.assignee.id)) throw new Problem("member");
+    if (!this.scope.group || !this.scope.members.some((m) => m.id === item.assignee.id))
+      throw new Problem("member");
     const now = Date.now();
     if (reminder) {
       if (
@@ -195,6 +196,7 @@ export class Project {
             { ...item, status: reminder ? item.status : "notified" },
             uuid,
             reminder,
+            this.scope.group,
           )
         : uid();
       if (reminder && item.reminder) {

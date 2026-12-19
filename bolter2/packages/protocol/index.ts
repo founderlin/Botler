@@ -92,7 +92,7 @@ export const action = z.enum([
 ]);
 export const button = z.object({ id, rev: common.rev, action, choice: id.optional() });
 export type Button = z.infer<typeof button>;
-export const scope = z.object({
+const single = z.object({
   key: id,
   owner: id.optional(),
   bot: member.optional(),
@@ -102,7 +102,24 @@ export const scope = z.object({
   name: z.string().max(120).optional(),
   members: z.array(member).max(100),
 });
+// Older databases contain only the first project. Its key and records stay in place.
+export const scope = single.extend({
+  additional: z.array(single).optional(),
+  desktopKey: id.optional(),
+  privateKey: id.optional(),
+});
 export type Scope = z.infer<typeof scope>;
+export function projects(root: Scope): Scope[] {
+  const { owner, dm, bot, cardVerifiedAt } = root;
+  return [
+    root,
+    ...(root.additional ?? []).map((child) => Object.assign(child, { owner, dm, bot, cardVerifiedAt })),
+  ];
+}
+export function projectLabels(root: Scope) {
+  const all = projects(root).filter((p) => p.group);
+  return all.map((p, i) => ({ key: p.key, name: p.name || p.group || "", number: i + 1 }));
+}
 export const request = z.discriminatedUnion("op", [
   z.object({ op: z.literal("read"), page: z.int().min(1).max(1000).default(1) }),
   z.object({ op: z.literal("save"), proposal: suggestion, notify: z.boolean(), group: id }),
@@ -116,6 +133,7 @@ export const request = z.discriminatedUnion("op", [
   }),
   z.object({ op: z.literal("setup"), action: z.enum(["console", "permissions", "history", "binding"]) }),
   z.object({ op: z.literal("rotateSecret") }),
+  z.object({ op: z.literal("selectProject"), key: id }),
   z.object({ op: z.literal("unlink") }),
   z.object({ op: z.literal("pair") }),
   z.object({ op: z.literal("sync") }),
@@ -166,7 +184,8 @@ export function codeOf(err: unknown): Fault {
   return "internal";
 }
 export const snapshot = z.object({
-  project: scope,
+  project: single,
+  projects: z.array(z.object({ key: id, name: z.string(), number: z.int().positive() })).default([]),
   entries: z.array(entry),
   more: z.boolean(),
   demo: z.boolean(),

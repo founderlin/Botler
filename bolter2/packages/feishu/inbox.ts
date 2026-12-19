@@ -9,19 +9,23 @@ import {
   type Draft,
   type Entry,
   Problem,
+  projectLabels,
+  projects,
   type Scope,
   type Suggestion,
+  scope,
   suggestion,
 } from "../protocol/index.ts";
 import type { Channel, Inbound } from "./adapter.ts";
 import { type Card, preview } from "./cards.ts";
+import { participantQuery, participationText } from "./participants.ts";
 import { bindingCommand } from "./setup.ts";
 
 const challenge = z.object({ id: z.string(), message: z.string(), expires: z.number() });
 
 type Analyze = (lines: string[]) => Promise<Analysis>;
 const help =
-  "任务 · 待接手 · 逾期 · 决定 · 历史\n本人可发送「派给 姓名 交付要求」「决定 内容｜原因」「整理最近2小时」或私聊发送妙记链接。";
+  "私聊发送「项目群」查看和切换项目。\n任务 · 待接手 · 逾期 · 决定 · 历史\n本人可发送「派给 姓名 交付要求」「决定 内容｜原因」「整理最近2小时」或私聊发送妙记链接。";
 function show(entry: Entry) {
   const info =
     entry.type === "task"
@@ -66,10 +70,13 @@ export class Inbox {
     private pairing: Pairing,
     private analyze: Analyze,
     private changed: () => void,
+    private projectNumber?: number,
   ) {
     this.project = new Project(db, scope, channel);
   }
   private async send(chat: string, card: Card) {
+    if (chat === this.scope.dm && this.projectNumber)
+      card = { ...card, text: `${this.projectNumber} · ${this.scope.name}\n${card.text}` };
     this.db.audit("reply", chat);
     return this.channel.post(chat, card);
   }
@@ -171,22 +178,99 @@ export class Inbox {
       await this.send(e.chat, { text: zh.verified });
       return;
     }
+    if (personal && e.private && !e.action && e.text === "设为项目群")
+      return this.send(e.chat, { text: zh.selectGroup });
     if (personal && e.private && !e.action && e.text === "检查连接") return this.checkCard();
-    if (!s.group) {
-      if (e.actor !== s.owner || e.private || e.text !== "设为项目群" || e.action) return;
-      if (!s.dm) return;
+    if (!e.action && !e.private && e.text === "设为项目群") {
+      if (e.actor !== s.owner || !s.dm || e.chat === s.dm) return;
+      const known = projects(s).find((p) => p.group === e.chat);
       try {
         const info = await this.channel.groupInfo(e.chat);
         if (!info.members.some((m) => m.id === s.owner)) throw new Problem("denied");
-        Object.assign(s, info, { group: e.chat });
+        const child = scope.parse({
+          ...info,
+          group: e.chat,
+          key: uid(),
+          owner: s.owner,
+          dm: s.dm,
+          bot: s.bot,
+          cardVerifiedAt: s.cardVerifiedAt,
+        });
+        if (known) Object.assign(known, info);
+        else if (!s.group) Object.assign(s, info, { group: e.chat });
+        else s.additional = [...(s.additional ?? []), child];
+        this.changed();
       } catch (error) {
         await this.send(s.dm, { text: zh.errors[codeOf(error)] });
+        await this.send(e.chat, { text: "未能验证本群权限，请发起人在私聊查看原因。" });
         throw error;
       }
-      this.changed();
-      await this.send(s.dm, { text: `已连接 ${s.name}。\n${help}` });
-      return;
+      return this.send(e.chat, {
+        text: known
+          ? "本群已是项目群，无需重复绑定。"
+          : "本群已设为项目群。@ 我发送「任务」或「决定」即可查询。",
+      });
     }
+    if (!s.group) return;
+    const groups = projects(s);
+    let target = groups.find((p) => p.group === e.chat);
+    if (personal) {
+      target = groups.find((p) => p.key === s.privateKey) ?? s;
+      if (e.private && !e.action && /^(项目群$|切换项目群(?:\s|$))/.test(e.text)) {
+        const arg = e.text.slice("切换项目群".length).trim();
+        const labels = projectLabels(s);
+        if (arg) {
+          const choices = labels.filter((p) =>
+            /^\d+$/.test(arg) ? String(p.number) === arg : p.name === arg,
+          );
+          const next = groups.find((p) => choices.length === 1 && p.key === choices[0]?.key);
+          if (next) {
+            try {
+              await new Project(this.db, next, this.channel).member(e.actor);
+            } catch (error) {
+              return this.send(e.chat, { text: zh.errors[codeOf(error)] });
+            }
+            s.privateKey = next.key;
+            this.changed();
+            return this.send(e.chat, { text: `私聊已切换到 ${choices[0]?.number} · ${next.name}。` });
+          }
+        }
+        return this.send(e.chat, {
+          text: [
+            arg ? "未找到唯一项目，请按序号选择。" : "已绑定项目群",
+            ...labels.map((p) => `${p.number} · ${p.name}${p.key === target?.key ? "（当前）" : ""}`),
+            "发送「切换项目群 序号」",
+          ].join("\n"),
+        });
+      }
+      // An outstanding private card belongs to its original project even after a switch.
+      const draftId = e.action?.id ?? /^修改\s+(\w+)\s/.exec(e.text)?.[1];
+      if (draftId) {
+        const matches = groups.filter((p) => {
+          const d = this.db.preview(p.key, draftId);
+          return d && (!e.action || d.card === e.message);
+        });
+        if (matches.length !== 1) return this.send(e.chat, { text: zh.errors.stale });
+        target = matches[0];
+      }
+    }
+    if (!target) return;
+    const inbox =
+      groups.length === 1
+        ? this
+        : new Inbox(
+            this.db,
+            target,
+            this.channel,
+            this.pairing,
+            this.analyze,
+            this.changed,
+            groups.indexOf(target) + 1,
+          );
+    return inbox.handle(e, personal);
+  }
+  private async handle(e: Inbound, personal: boolean) {
+    const s = this.scope;
     if (!personal && e.chat !== s.group) return;
     if (!e.action && e.private !== personal) return;
     try {
@@ -297,6 +381,21 @@ export class Inbox {
       );
     }
     if (!text || text === "帮助") return this.send(dm, { text: help });
+    const participants = participantQuery(text);
+    if (participants && this.scope.group) {
+      if (participants.hint) return this.send(chat, { text: participants.hint });
+      if (participants.from === undefined || participants.to === undefined || !participants.label)
+        throw new Problem("invalid");
+      const result = await this.channel.participants(
+        this.scope.group,
+        participants.from,
+        participants.to,
+        e.message,
+      );
+      return this.send(chat, {
+        text: participationText(participants.label, result, this.scope.members),
+      });
+    }
     const summary = /^整理(?:今天|最近(\d{1,2})小时)?(?:的)?(?:讨论|消息)?$/.exec(text);
     const minutes = /^https:\/\/[\w-]+\.feishu\.cn\/minutes\/([a-zA-Z0-9_-]+)(?:[?#].*)?$/.exec(text);
     let lines: string[],
@@ -305,7 +404,8 @@ export class Inbox {
       const now = Date.now(),
         hours = summary[1] ? z.coerce.number().int().min(1).max(24).parse(summary[1]) : undefined;
       const since = hours ? now - hours * 3600000 : Date.parse(`${day(now)}T00:00:00+08:00`);
-      lines = await this.channel.history(since, now);
+      if (!this.scope.group) throw new Problem("pairing");
+      lines = await this.channel.history(since, now, this.scope.group);
       origin = `${hours ? `最近 ${hours} 小时` : "今天"} · ${lines.length} 条可见消息 · ${e.message}`;
     } else if (minutes?.[1]) {
       if (!personal) throw new Problem("denied");

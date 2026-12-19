@@ -91,10 +91,10 @@ it("restricts history to the selected group, visible plain text and date bounds"
   });
   const adapter = new Feishu(
     { appId: "cli_test", secret: "fixture" },
-    { key: "test", group: "oc_1", members: [] },
+    { key: "test", group: "oc_else", members: [] },
     transport,
   );
-  expect(await adapter.history(1000, 2500)).toEqual(["可见"]);
+  expect(await adapter.history(1000, 2500, "oc_1")).toEqual(["可见"]);
   expect(String(transport.mock.calls[1]?.[0])).toContain("container_id=oc_1");
   adapter.close();
 });

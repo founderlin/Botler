@@ -52,6 +52,7 @@ export function preview(d: Draft, s: Scope): Card {
   const add = (label: string, action: Button["action"], choice?: string) =>
     buttons.push({ label, value: { id: d.id, rev: d.rev, action, choice } });
   const lines = [`草稿 · ${d.id}`, p.title];
+  if (p.type === "decision" || p.type === "archive") lines.push(`目标群 · ${s.name}`);
   if (p.type === "task") {
     const person = resolve(s.members, p.person);
     lines.push(

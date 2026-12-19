@@ -11,6 +11,8 @@ import {
   codeOf,
   type Fault,
   Problem,
+  projectLabels,
+  projects,
   type Response,
   request,
   response,
@@ -96,8 +98,11 @@ export class Controller {
   private get demo() {
     return this.scope.key === "example";
   }
+  private get selected() {
+    return projects(this.scope).find((p) => p.key === this.scope.desktopKey) ?? this.scope;
+  }
   private get project() {
-    return new Project(this.db, this.scope, this.link);
+    return new Project(this.db, this.selected, this.link);
   }
   private persist() {
     if (!this.demo) this.db.put("scope", this.scope);
@@ -156,10 +161,11 @@ export class Controller {
     if (!this.link || this.connection === "failed") return this.reconnect();
     this.db.audit("check-connection");
     const bot = await this.link.identify();
-    if (this.scope.group) {
-      const group = await this.link.groupInfo(this.scope.group);
+    const selected = this.selected;
+    if (selected.group) {
+      const group = await this.link.groupInfo(selected.group);
       if (!group.members.some((m) => m.id === this.scope.owner)) throw new Problem("denied");
-      Object.assign(this.scope, group);
+      Object.assign(selected, group);
     }
     this.scope.bot = bot;
     this.checkedAt = Date.now();
@@ -214,10 +220,11 @@ export class Controller {
       this.notice = codeOf(error);
     }
     const size = this.page * 60;
-    const all = this.db.list(this.scope.key, size + 1);
+    const all = this.db.list(this.selected.key, size + 1);
     return {
       demo: this.demo,
-      project: this.scope,
+      project: this.selected,
+      projects: projectLabels(this.scope),
       entries: all.slice(0, size),
       more: all.length > size,
       localLogin: this.db.get("localLogin", z.boolean()),
@@ -244,8 +251,16 @@ export class Controller {
       }
       return await this.enqueue(async () => {
         this.notice = undefined;
-        const s = this.scope;
+        const s = this.selected;
         switch (req.op) {
+          case "selectProject": {
+            if (this.demo || !projects(this.scope).some((p) => p.group && p.key === req.key))
+              throw new Problem("missing");
+            this.scope.desktopKey = req.key;
+            this.checkedAt = undefined;
+            this.page = 1;
+            break;
+          }
           case "save": {
             if (!s.group || req.group !== s.group || req.proposal.type === "remind")
               throw new Problem("stale");
@@ -288,7 +303,7 @@ export class Controller {
             const secret = (await clipboard.readText()).trim();
             if (!/^[a-zA-Z0-9_-]{8,256}$/.test(secret)) throw new Problem("clipboard");
             const data = config.parse({ appId: req.op === "connect" ? req.appId : this.appId, secret });
-            await this.attach(data, this.demo ? { key: uid(), members: [] } : s, true);
+            await this.attach(data, this.demo ? { key: uid(), members: [] } : this.scope, true);
             break;
           }
           case "unlink": {
@@ -296,7 +311,7 @@ export class Controller {
             this.link = undefined;
             this.db.transaction(() => {
               this.db.audit("disconnect");
-              this.db.put(`verify:${s.key}`, undefined);
+              this.db.put(`verify:${this.scope.key}`, undefined);
               this.vault.save("feishu", undefined);
               this.db.put("scope", undefined);
               this.db.put("appId", undefined);

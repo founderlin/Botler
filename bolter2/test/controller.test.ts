@@ -116,7 +116,11 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     if (path.endsWith("/bot/v3/info"))
       return Response.json({ code: 0, bot: { open_id: bot, app_name: "试运行" } });
     if (path.endsWith("/im/v1/chats/oc_group")) return ok({ name });
-    if (path.endsWith("/im/v1/chats/oc_group/members"))
+    if (path.endsWith("/im/v1/chats/oc_second")) return ok({ name: "另一群" });
+    if (
+      path.endsWith("/im/v1/chats/oc_group/members") ||
+      path.endsWith("/im/v1/chats/oc_second/members")
+    )
       return ok({ has_more: false, items: [{ member_id: "ou_owner", name: "林" }] });
     if (path.endsWith("/im/v1/messages") && init.method === "POST") {
       sent.push(body);
@@ -151,11 +155,11 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     const { model, limit } = await run({ op: "read" });
     return run({ op: "model", name: model, limit });
   }
-  const message = (text: string, group = false) =>
+  const message = (text: string, group = false, chat = "oc_group") =>
     event("im.message.receive_v1", {
       sender: { sender_type: "user", sender_id: { open_id: "ou_owner" } },
       message: {
-        chat_id: group ? "oc_group" : "oc_dm",
+        chat_id: group ? chat : "oc_dm",
         chat_type: group ? "group" : "p2p",
         message_id: uid(),
         message_type: "text",
@@ -192,7 +196,7 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
         }),
       ),
     ).toBe("connected");
-    expect(sent.map((x) => x.receive_id)).toEqual(["oc_dm", "oc_dm", "oc_dm"]);
+    expect(sent.map((x) => x.receive_id)).toEqual(["oc_dm", "oc_group", "oc_dm"]);
     for (const [suffix, code] of [
       ["/bot/v3/info", "bot"],
       ["/chats/oc_group", "groupInfo"],
@@ -224,7 +228,7 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     });
     expect(saved.entries[0]).toMatchObject({ title: "确认样机", shared: false });
     expect(sent).toHaveLength(5);
-    expect(sent.every((s) => s.receive_id === "oc_dm")).toBe(true);
+    expect(sent.slice(2).every((s) => s.receive_id === "oc_dm")).toBe(true);
     mock.clipboard = "next-secret";
     await expect(run({ op: "rotateSecret" })).rejects.toThrow("credentials");
     expect(mock.close).not.toHaveBeenCalled();
@@ -254,10 +258,40 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     const failed = (await run({ op: "read" })).entries[0];
     if (!failed) throw Error("missing failed task");
     await run({ op: "act", button: { id: failed.id, rev: failed.rev, action: "notify" } });
-    expect(sent.filter((s) => s.receive_id === "oc_group")).toHaveLength(1);
+    expect(
+      sent.filter((s) => s.receive_id === "oc_group" && s.content.includes("<at id=")),
+    ).toHaveLength(1);
     expect(sent.at(-1)?.content).not.toContain(failed.source);
     expect(sent.at(-1)?.content).toContain("<at id=ou_owner>");
     expect(JSON.stringify(logger.mock.calls)).not.toMatch(/fake-secret|fake-token|next-secret/);
+    const multi = await message("@_user_1 设为项目群", true, "oc_second");
+    expect(multi.projects).toHaveLength(2);
+    expect(sent.at(-1)?.receive_id).toBe("oc_second");
+    expect(multi.project.key).toBe(first.project.key);
+    const other = multi.projects[1];
+    if (!other) throw Error("project missing");
+    const selected = await run({ op: "selectProject", key: other.key });
+    expect(selected.entries).toHaveLength(0);
+    expect(selected.project.group).toBe("oc_second");
+    await expect(
+      run({
+        op: "save",
+        group: "oc_group",
+        notify: true,
+        proposal: { type: "task", person: "林", title: "过期操作" },
+      }),
+    ).rejects.toThrow("stale");
+    await message("切换项目群 2");
+    main.close();
+    main = create();
+    main.start();
+    const restored = await run({ op: "sync" });
+    expect(restored.project.name).toBe("另一群");
+    expect(restored.projects).toHaveLength(2);
+    await message("项目群");
+    expect(sent.at(-1)?.content).toContain("另一群（当前）");
+    const original = await run({ op: "selectProject", key: first.project.key });
+    expect(original.entries[0]?.id).toBe(row.id);
     expect((await run({ op: "unlink" })).demo).toBe(true);
     expect(mock.openExternal).not.toHaveBeenCalled();
   } finally {

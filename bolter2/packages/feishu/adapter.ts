@@ -15,6 +15,7 @@ import {
 } from "../protocol/index.ts";
 import { type Card, interactive, taskCard } from "./cards.ts";
 
+import { type Participation, speakers } from "./participants.ts";
 export type Inbound = {
   event: string;
   chat: string;
@@ -28,7 +29,8 @@ export type Inbound = {
 export interface Channel extends Delivery {
   groupInfo(group: string): Promise<{ name: string; members: Member[] }>;
   post(chat: string, body: Card): Promise<string>;
-  history(from: number, to: number): Promise<string[]>;
+  participants(group: string, from: number, to: number, exclude: string): Promise<Participation>;
+  history(from: number, to: number, group: string): Promise<string[]>;
   transcript(token: string): Promise<string[]>;
 }
 const base = z.object({ event_id: id, app_id: id, create_time: z.coerce.number().positive() });
@@ -213,10 +215,6 @@ export class Feishu implements Channel {
     this.stop.abort();
     this.ws?.close({ force: true });
   }
-  private group() {
-    if (!this.scope.group) throw new Problem("pairing");
-    return this.scope.group;
-  }
   async groupInfo(group: string) {
     const data = z
       .object({ data: z.object({ name: z.string().trim().min(1).max(120) }) })
@@ -225,7 +223,7 @@ export class Feishu implements Channel {
     const { data: info } = data.data;
     return { name: info.name, members: await this.members(group) };
   }
-  async members(group = this.group()) {
+  async members(group: string) {
     const raw = await this.api(
       `/im/v1/chats/${id.parse(group)}/members?member_id_type=open_id&page_size=100`,
     );
@@ -251,8 +249,8 @@ export class Feishu implements Channel {
     });
     return messageId.parse(result).data.message_id;
   }
-  async sendTask(t: Task, uuid: string, reminder: boolean) {
-    return this.post(this.group(), taskCard(t, true, reminder), uuid);
+  async sendTask(t: Task, uuid: string, reminder: boolean, group: string) {
+    return this.post(group, taskCard(t, true, reminder), uuid);
   }
   async updateTask(t: Task) {
     if (!t.message) throw new Problem("stale");
@@ -260,10 +258,13 @@ export class Feishu implements Channel {
       content: JSON.stringify(interactive(taskCard(t, false, false))),
     });
   }
-  async history(from: number, to: number) {
+  async participants(group: string, from: number, to: number, exclude: string) {
+    return speakers((path) => this.api(path), group, from, to, exclude);
+  }
+  async history(from: number, to: number, group: string) {
     const params = new URLSearchParams({
       container_id_type: "chat",
-      container_id: this.group(),
+      container_id: group,
       start_time: String(Math.floor(from / 1000)),
       end_time: String(Math.ceil(to / 1000)),
       sort_type: "ByCreateTimeDesc",
@@ -286,7 +287,7 @@ export class Feishu implements Channel {
           .safeParse(item);
         if (
           !r.success ||
-          r.data.chat_id !== this.group() ||
+          r.data.chat_id !== group ||
           r.data.deleted ||
           r.data.create_time < from ||
           r.data.create_time > to

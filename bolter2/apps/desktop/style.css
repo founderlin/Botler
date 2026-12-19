@@ -294,6 +294,21 @@ nav button:hover,
 .logo div {
   min-width: 0;
 }
+.logo .project-picker {
+  display: block;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  height: 22px;
+  font-size: 12px;
+  color: var(--soft-ink);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.logo .project-picker:hover {
+  background: var(--active);
+}
 .logo strong {
   font-size: 16px;
   letter-spacing: -0.045em;

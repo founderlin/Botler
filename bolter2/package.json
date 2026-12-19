@@ -2,7 +2,7 @@
   "name": "bolter",
   "productName": "Bolter",
   "version": "0.2.0",
-  "description": "One Feishu group, one task list.",
+  "description": "Project tasks and decisions for Feishu groups.",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.14.0",

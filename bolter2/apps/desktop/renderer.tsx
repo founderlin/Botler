@@ -195,7 +195,8 @@ function App() {
         task: { text: "", person: "", due: "", why: "" },
         decision: { text: "", person: "", due: "", why: "" },
       };
-      setPanel("settings");
+      page.current = 1;
+      if (input.op !== "selectProject") setPanel("settings");
     }
     setData(result.value);
     if (result.value.analysis) {
@@ -487,7 +488,24 @@ function App() {
           <Logo />
           <div>
             <strong>Bolter</strong>
-            <small title={project.name}>{project.name ?? t.work}</small>
+            {data.projects.length > 1 ? (
+              <select
+                className="project-picker"
+                aria-label={t.project}
+                title={project.name}
+                value={project.key}
+                disabled={busy}
+                onChange={(e) => void run({ op: "selectProject", key: e.target.value })}
+              >
+                {data.projects.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.number} · {p.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <small title={project.name}>{project.name ?? t.work}</small>
+            )}
           </div>
         </div>
         <nav aria-label={t.work}>
