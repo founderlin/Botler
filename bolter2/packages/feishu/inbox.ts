@@ -118,6 +118,10 @@ export class Inbox {
       return this.send(dm, { text: `私聊发送「修改 ${d.id} ${hint}」。日期可省略。` });
     }
     if (!["save", "notify"].includes(b.action)) throw new Problem("denied");
+    const proposal = d.proposal;
+    if (proposal.type === "task" && !this.scope.members.some((m) => m.id === proposal.person)) {
+      return this.draft({ ...proposal, person: "" }, d.shared, d.source, d);
+    }
     const item = await this.project.commit(d.proposal, b.action === "notify", d.source, d.shared, d);
     return this.send(dm, { text: `${b.action === "notify" ? "已通知" : "已保存"} · ${show(item)}` });
   }
@@ -262,8 +266,7 @@ export class Inbox {
         hours = summary[1] ? z.coerce.number().int().min(1).max(24).parse(summary[1]) : undefined;
       const since = hours ? now - hours * 3600000 : Date.parse(`${day(now)}T00:00:00+08:00`);
       lines = await this.channel.history(since, now);
-      origin =
-        (hours ? `最近 ${hours} 小时` : "今天") + " · " + lines.length + " 条可见消息 · " + e.message;
+      origin = `${hours ? `最近 ${hours} 小时` : "今天"} · ${lines.length} 条可见消息 · ${e.message}`;
     } else if (minutes?.[1]) {
       if (!personal) throw new Problem("denied");
       lines = await this.channel.transcript(minutes[1]);

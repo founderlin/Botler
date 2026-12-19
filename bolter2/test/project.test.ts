@@ -183,7 +183,9 @@ describe("one Feishu group", () => {
     await f.click(1, "保存并 @");
     expect(f.channel.sendTask).not.toHaveBeenCalled();
     f.channel.members.mockResolvedValue(members);
-    await f.click(1, "仅保存");
+    await f.click(-1, "陈 · ou_3");
+    await f.click(-1, "仅保存");
+    expect(f.current()?.assignee.id).toBe("ou_3");
     expect(f.current()?.status).toBe("pending");
     expect(f.channel.sendTask).not.toHaveBeenCalled();
   });

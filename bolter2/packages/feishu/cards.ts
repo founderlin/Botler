@@ -1,6 +1,7 @@
-import { available, resolve } from "../core/project.ts";
+import { resolve } from "../core/project.ts";
 import { zh } from "../i18n/index.ts";
 import type { Button, Draft, Scope, Task } from "../protocol/index.ts";
+import { available } from "../protocol/index.ts";
 
 export type Card = { text: string; buttons?: { label: string; value: Button }[]; mention?: string };
 export function interactive(card: Card) {

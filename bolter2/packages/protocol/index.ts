@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const id = z.string().regex(/^[\w-]{1,128}$/);
+const modelName = z.string().regex(/^[\w.-]{1,96}$/);
 export const member = z.object({ id, name: z.string().trim().min(1).max(120) });
 export type Member = z.infer<typeof member>;
 export const status = z.enum(["pending", "notified", "claimed", "active", "blocked", "review", "done"]);
@@ -113,9 +114,11 @@ export const request = z.discriminatedUnion("op", [
   z.object({ op: z.literal("unlink") }),
   z.object({ op: z.literal("pair") }),
   z.object({ op: z.literal("sync") }),
+  z.object({ op: z.literal("localLogin") }),
+  z.object({ op: z.literal("analyze"), text: z.string().trim().min(1).max(8000) }),
   z.object({ op: z.literal("login") }),
   z.object({ op: z.literal("logout") }),
-  z.object({ op: z.literal("model"), name: id, limit: z.int().min(1).max(50) }),
+  z.object({ op: z.literal("model"), name: modelName, limit: z.int().min(1).max(50) }),
 ]);
 export type Request = z.input<typeof request>;
 export const fault = z.enum([
@@ -139,6 +142,7 @@ export const fault = z.enum([
   "sync",
   "pairing",
   "clipboard",
+  "bridge",
 ]);
 export type Fault = z.infer<typeof fault>;
 export class Problem extends Error {
@@ -161,11 +165,13 @@ export const snapshot = z.object({
   pin: z.string().optional(),
   connection: z.enum(["offline", "connecting", "connected", "failed"]),
   account: z.string().optional(),
-  models: z.array(id),
-  model: id,
+  models: z.array(modelName),
+  model: modelName,
   limit: z.int(),
   used: z.int(),
   notice: fault.optional(),
+  localLogin: z.boolean().optional(),
+  analysis: z.object({ items: z.array(suggestion), pending: z.array(z.string()) }).optional(),
   version: z.string(),
   language: z.enum(["zh", "en"]),
 });
@@ -178,4 +184,21 @@ export type Response = z.infer<typeof response>;
 export interface Bridge {
   run(input: Request): Promise<Response>;
   listen(callback: () => void): () => void;
+}
+
+const next: Record<Transition, Task["status"][]> = {
+  claim: ["notified"],
+  start: ["claimed", "blocked"],
+  block: ["claimed", "active"],
+  submit: ["active", "claimed"],
+  accept: ["review"],
+};
+export function day(now = Date.now()) {
+  return new Date(now + 28800000).toISOString().slice(0, 10);
+}
+export function uid() {
+  return crypto.randomUUID().replaceAll("-", "").slice(0, 10);
+}
+export function available(task: Task) {
+  return transition.options.filter((a) => next[a].includes(task.status));
 }

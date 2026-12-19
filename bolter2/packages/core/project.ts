@@ -1,8 +1,9 @@
-import { randomUUID } from "node:crypto";
 import {
+  available,
   type Button,
   type Decision,
   type Draft,
+  day,
   type Entry,
   type Member,
   Problem,
@@ -11,8 +12,9 @@ import {
   type Task,
   type Transition,
   transition,
+  uid,
 } from "../protocol/index.ts";
-import { day, type Store, uid } from "./store.ts";
+import type { Store } from "./store.ts";
 
 export interface Delivery {
   members(): Promise<Member[]>;
@@ -26,16 +28,6 @@ export function resolve(members: Member[], value: string) {
   const matches = members.filter((m) => m.name === value);
   if (matches.length === 1) return matches[0];
 }
-const next: Record<Transition, Task["status"][]> = {
-  claim: ["notified"],
-  start: ["claimed", "blocked"],
-  block: ["claimed", "active"],
-  submit: ["active", "claimed"],
-  accept: ["review"],
-};
-export function available(task: Task) {
-  return transition.options.filter((a) => next[a].includes(task.status));
-}
 export function advance(
   item: Task,
   actor: string,
@@ -44,7 +36,7 @@ export function advance(
   reason?: string,
 ): Task {
   if (actor !== (op === "accept" ? owner : item.assignee.id)) throw new Problem("denied");
-  if (!next[op].includes(item.status)) throw new Problem("stale");
+  if (!available(item).includes(op)) throw new Problem("stale");
   const status = {
     claim: "claimed",
     start: "active",
@@ -76,7 +68,10 @@ export function sample(english: boolean): Scope {
 }
 export class Project {
   constructor(
-    readonly db: Store,
+    readonly db: Pick<
+      Store,
+      "save" | "transaction" | "preview" | "discard" | "audit" | "list" | "lookup"
+    >,
     readonly scope: Scope,
     readonly channel: Delivery | undefined,
   ) {}
@@ -130,7 +125,7 @@ export class Project {
           delivery: "none",
           due: p.due,
           assignee: person,
-          uuid: randomUUID(),
+          uuid: crypto.randomUUID(),
         };
       } else if (p.type === "remind") {
         if (!notify || previous?.type !== "task" || previous.title !== p.title)
@@ -175,7 +170,7 @@ export class Project {
       )
         throw new Problem("stale");
       item.reminder = {
-        uuid: item.reminder?.state === "failed" ? item.reminder.uuid : randomUUID(),
+        uuid: item.reminder?.state === "failed" ? item.reminder.uuid : crypto.randomUUID(),
         state: "sending",
         at: now,
       };
@@ -184,10 +179,12 @@ export class Project {
         throw new Problem("stale");
       item.delivery = "sending";
     }
-    item.rev++;
+    // Reminders never change the action revision of the original task card.
+    const expected = item.rev;
+    if (!reminder) item.rev++;
     this.db.transaction(() => {
       const saved = this.db.lookup(key, item.id);
-      if (saved?.rev !== item.rev - 1) throw new Problem("stale");
+      if (saved?.rev !== expected) throw new Problem("stale");
       this.db.save(key, item);
       this.db.audit(reminder ? "remind" : "notify", item.id);
     });
@@ -216,8 +213,6 @@ export class Project {
       throw new Problem(state === "failed" ? "network" : "unknown");
     }
     this.db.save(key, item);
-    // A reminder has its own message but the original card remains actionable.
-    if (reminder) await this.sync(item);
     return item;
   }
   async act(btn: Button, actor: string, origin?: string, reason?: string) {
@@ -286,7 +281,7 @@ export class Project {
           author: owner,
           source,
           rev: 1,
-          uuid: randomUUID(),
+          uuid: crypto.randomUUID(),
           delivery: sent ? "sent" : "none",
           message: sent ? uid() : undefined,
           shared: sent,

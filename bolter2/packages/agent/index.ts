@@ -102,6 +102,7 @@ export class Subscription {
     if (!account) throw new Problem("login");
     const signal = AbortSignal.timeout(45000);
     if (account.expires < Date.now() + 60000) {
+      if (!account.refresh) throw new Problem("login");
       try {
         const refreshed = credential.parse(await this.oauth.refresh(account, signal));
         if (refreshed.accountId !== account.accountId) throw new Problem("login");
