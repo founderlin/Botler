@@ -11,13 +11,12 @@
     "dev": "pnpm build && electron .",
     "start": "electron .",
     "build": "node scripts/build.ts",
-    "site": "node scripts/site.ts && node --run siteBuild",
-    "siteBuild": "cd .cache/site && node build.mjs",
     "test": "vitest run --maxWorkers=2",
     "typecheck": "tsc --noEmit",
     "lint": "biome check apps packages scripts test",
-    "smoke": "pnpm build && pnpm site && electron . --smoke",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm smoke"
+    "smoke": "pnpm build && electron . --smoke",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm smoke",
+    "package:mac": "pnpm build && node scripts/mac.ts"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "1.10.0",
@@ -33,6 +32,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "electron": "44.7.0",
+    "electron-builder": "26.15.3",
     "esbuild": "0.28.2",
     "typescript": "7.0.2",
     "vitest": "5.0.3"

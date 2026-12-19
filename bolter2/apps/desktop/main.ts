@@ -2,12 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { app, BrowserWindow, dialog, ipcMain, Menu, session } from "electron";
-import { localServer } from "../../packages/core/loopback.ts";
+import { app, BrowserWindow, ipcMain, Menu, session } from "electron";
+
+import { registerBundledLogin } from "../../packages/agent/index.ts";
 import { Store } from "../../packages/core/store.ts";
 import { Controller } from "./controller.ts";
-import { verify, verifySite } from "./smoke.ts";
+import { verify } from "./smoke.ts";
 
+registerBundledLogin();
 const smoke = process.argv.includes("--smoke");
 const dir = smoke
   ? mkdtempSync(join(tmpdir(), "bolter-preview-"))
@@ -62,6 +64,22 @@ else {
         },
       });
       win = window;
+      if (mac && !smoke) {
+        let quitting = false;
+        app.on("before-quit", () => {
+          quitting = true;
+        });
+        app.on("activate", () => {
+          window.show();
+          window.focus();
+        });
+        window.on("close", (event) => {
+          if (!quitting) {
+            event.preventDefault();
+            window.hide();
+          }
+        });
+      }
       const web = window.webContents;
       web.setWindowOpenHandler(() => ({ action: "deny" }));
       web.on("will-navigate", (event) => event.preventDefault());
@@ -101,70 +119,10 @@ else {
           (_req, cb) => cb({ cancel: true }),
         );
       }
-      if (!smoke) {
-        const origin = "https://bolter-team.sproutinglyric2048.chatgpt.site";
-        const confirm = async (message: string, detail: string) => {
-          window.show();
-          window.focus();
-          const choice = await dialog.showMessageBox(window, {
-            type: "question",
-            title: "Bolter",
-            message,
-            detail,
-            buttons: language === "zh" ? ["取消", "允许"] : ["Cancel", "Allow"],
-            defaultId: 0,
-            cancelId: 0,
-          });
-          return choice.response === 1;
-        };
-        const local = localServer(
-          origin,
-          async (req) => {
-            if (
-              req.op === "connect" &&
-              !(await confirm(
-                language === "zh" ? "连接飞书应用？" : "Connect Feishu?",
-                req.appId +
-                  (language === "zh"
-                    ? " · 只在本机从剪贴板读取 App Secret"
-                    : " · Read the App Secret from the local clipboard only."),
-              ))
-            )
-              return { ok: false, code: "denied" };
-            const result = await main.run(req, true);
-            if (req.op !== "read" && !web.isDestroyed()) web.send("bolter:changed");
-            return result;
-          },
-          () =>
-            confirm(
-              language === "zh" ? "允许 Bolter 站点连接这台电脑？" : "Connect this Site to Bolter?",
-              origin +
-                "\n" +
-                (language === "zh"
-                  ? "允许此标签页在 12 小时内查看和管理本机任务、使用飞书和个人订阅。退出本机应用后失效。"
-                  : "Allow this tab to manage local records, Feishu and ChatGPT for 12 hours or until the app exits."),
-            ),
-        );
-        local.on("error", () => {
-          void dialog.showMessageBox(window, {
-            message: language === "zh" ? "本机连接端口不可用。" : "Local connection port unavailable.",
-          });
-        });
-        local.listen(43827, "127.0.0.1");
-        app.on("before-quit", () => {
-          local.close();
-          local.closeAllConnections();
-        });
-      }
-      if (!smoke && process.argv.includes("--use-local-login")) {
-        const result = await main.run({ op: "localLogin" });
-        if (!result.ok) console.warn(JSON.stringify({ module: "subscription", code: result.code }));
-      }
       main.start();
       await window.loadFile(file);
       if (smoke) {
-        await verify(window, join(app.getAppPath(), ".cache"));
-        await verifySite(main, join(app.getAppPath(), ".cache"));
+        await verify(window, app.isPackaged ? dir : join(app.getAppPath(), ".cache"));
         app.quit();
       } else window.show();
     })

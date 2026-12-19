@@ -142,7 +142,6 @@ export const fault = z.enum([
   "sync",
   "pairing",
   "clipboard",
-  "bridge",
 ]);
 export type Fault = z.infer<typeof fault>;
 export class Problem extends Error {

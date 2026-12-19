@@ -195,7 +195,7 @@ export class Controller {
       language: this.language,
     };
   }
-  async run(raw: unknown, site = false): Promise<Response> {
+  async run(raw: unknown): Promise<Response> {
     try {
       const req = request.parse(raw);
       if (req.op === "read") {
@@ -213,12 +213,7 @@ export class Controller {
             const old = "previous" in p && p.previous ? this.db.lookup(s.key, p.previous) : undefined;
             // A private decision stays private through replacements and expiry.
             const shared = old?.shared ?? p.type === "decision";
-            await this.project.commit(
-              p,
-              req.notify,
-              site ? "Bolter Site" : (this.language === "zh" ? zh : en).desktop,
-              shared,
-            );
+            await this.project.commit(p, req.notify, (this.language === "zh" ? zh : en).desktop, shared);
             break;
           }
           case "act": {

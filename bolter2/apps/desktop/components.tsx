@@ -16,7 +16,6 @@ import {
 import { type ReactNode, useEffect, useRef } from "react";
 import { en, zh } from "../../packages/i18n/index.ts";
 import type { Member, Request, Snapshot, Status } from "../../packages/protocol/index.ts";
-import { connected } from "./site.ts";
 
 export type Text = typeof zh;
 export type Run = (req: Request) => Promise<boolean>;
@@ -156,33 +155,11 @@ export function dueText(value: string, t: Text) {
   if (value === day(Date.now() + 86400000)) return t.tomorrow;
   return (value < day() ? `${t.overdue} ` : "") + value.slice(5).replace("-", "/");
 }
-export function Settings({
-  data,
-  run,
-  busy,
-  connect,
-}: {
-  data: Snapshot;
-  run: Run;
-  busy: boolean;
-  connect: () => void;
-}) {
+export function Settings({ data, run, busy }: { data: Snapshot; run: Run; busy: boolean }) {
   const t = copy(data.language);
   const { project, connection } = data;
   const appId = useRef<HTMLInputElement>(null);
   const unlink = useRef<HTMLDetailsElement>(null);
-  if (!connected())
-    return (
-      <div className="settings">
-        <section>
-          <p>{t.browserHint}</p>
-          <button type="button" className="primary" disabled={busy} onClick={connect}>
-            {busy ? t.allow : t.connectLocal}
-          </button>
-        </section>
-        <p>Bolter {data.version}</p>
-      </div>
-    );
   return (
     <div className="settings">
       <section>

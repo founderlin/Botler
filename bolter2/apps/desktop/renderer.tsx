@@ -3,7 +3,6 @@ import {
   CalendarDays,
   ChevronDown,
   CircleCheck,
-  CloudOff,
   FileText,
   FolderClosed,
   ListTodo,
@@ -21,8 +20,8 @@ import { resolve } from "../../packages/core/project.ts";
 import { zh } from "../../packages/i18n/index.ts";
 import {
   available,
+  type Bridge,
   type Button,
-  codeOf,
   type Entry,
   type Fault,
   type Request,
@@ -31,27 +30,19 @@ import {
   type Task,
 } from "../../packages/protocol/index.ts";
 import { copy, DateField, day, dueText, Modal, Person, Settings, StateIcon } from "./components.tsx";
-import { connected, detach, invoke, native, pair } from "./site.ts";
+
+declare global {
+  interface Window {
+    bolter: Bridge;
+  }
+}
+const invoke = (input: Request) => window.bolter.run(input);
+
 import "../../packages/ui/theme.css";
 import "./style.css";
 
 function Logo() {
-  return (
-    <svg
-      viewBox="0 0 28 28"
-      width="26"
-      height="26"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 6.5 14 2l9 4.5V13l-9 4.5L5 13z" />
-      <path d="M5 13v7l9 4.5 9-4.5v-7M5 6.5l9 4.5 9-4.5M14 11v13" />
-    </svg>
-  );
+  return <img src="./avatar.png" width="30" height="30" alt="" />;
 }
 function Meta({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -112,13 +103,10 @@ function App() {
   }, []);
   useEffect(() => {
     void load();
-    const unlisten = window.bolter?.listen(() => void load());
-    const timer = setInterval(
-      () => {
-        if (!document.hidden && connected()) void load();
-      },
-      native ? 30000 : 4500,
-    );
+    const unlisten = window.bolter.listen(() => void load());
+    const timer = setInterval(() => {
+      if (!document.hidden) void load();
+    }, 30000);
     return () => {
       unlisten?.();
       clearInterval(timer);
@@ -146,37 +134,11 @@ function App() {
     }
     return true;
   };
-  const connect = async () => {
-    if (busy) return;
-    setProblem(undefined);
-    setBusy(true);
-    try {
-      await pair();
-      reset();
-      await load();
-      setPanel("settings");
-    } catch (error) {
-      setProblem(codeOf(error));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const offline = () => {
-    detach();
-    setData(undefined);
-    reset();
-    void load();
-  };
   const error = problem ?? data?.notice;
   function notice() {
     return error ? (
       <div role="alert" className="alert">
         <span>{t.errors[error]}</span>
-        {error === "bridge" && !native && connected() && (
-          <button type="button" onClick={offline}>
-            {t.web}
-          </button>
-        )}
         <button
           type="button"
           aria-label={t.close}
@@ -190,7 +152,7 @@ function App() {
   }
   if (!data) return <div className="center">{error ? notice() : <LoaderCircle className="spin" />}</div>;
   const { project, entries, demo } = data;
-  const local = connected();
+
   const selectedEntry = entries.find((e) => e.id === selected);
   const closed = (e: Entry) => (e.type === "task" ? e.status === "done" : e.archived);
   const visible = entries
@@ -369,9 +331,9 @@ function App() {
     );
   }
   const canSave = Boolean(text.trim() && (!task || project.members.some((m) => m.id === person)));
-  const hint = demo ? (local ? t.demo : t.web) : t[data.connection];
+  const hint = demo ? t.demo : t[data.connection];
   return (
-    <div className={`shell${collapsed ? " closed" : ""}${native ? " native" : ""}`}>
+    <div className={`shell${collapsed ? " closed" : ""} native`}>
       <aside>
         <div className="rail-head">
           <div className="logo">
@@ -436,24 +398,10 @@ function App() {
             type="button"
             className="connection"
             disabled={busy}
-            onClick={() => (local ? setPanel("settings") : void connect())}
+            onClick={() => setPanel("settings")}
           >
-            {local ? (
-              <>
-                <i className={`dot ${demo ? "example" : data.connection}`} />
-                {hint}
-              </>
-            ) : busy ? (
-              <>
-                <LoaderCircle className="spin" size={15} />
-                {t.allow}
-              </>
-            ) : (
-              <>
-                <CloudOff size={15} />
-                {t.connectLocal}
-              </>
-            )}
+            <i className={`dot ${demo ? "example" : data.connection}`} />
+            {hint}
           </button>
         </header>
         <section className="scroll">
@@ -657,11 +605,9 @@ function App() {
           )}
           <div className="subtle">
             {demo
-              ? local
-                ? data.account
-                  ? t.demoAI
-                  : t.demoHint
-                : t.browserDemo
+              ? data.account
+                ? t.demoAI
+                : t.demoHint
               : data.account
                 ? `${data.account} · ${data.model}`
                 : ready
@@ -691,7 +637,7 @@ function App() {
           {notice()}
           {panel === "settings" && (
             <>
-              <Settings data={{ ...data, language }} busy={busy} run={run} connect={connect} />
+              <Settings data={{ ...data, language }} busy={busy} run={run} />
               <div className="line prefs">
                 <label>
                   {t.appearance}
@@ -761,7 +707,7 @@ function App() {
               )}
               <Meta label={t.target}>{project.name}</Meta>
               <Meta label={t.source}>
-                {native ? t.desktop : "Bolter Site"}
+                {t.desktop}
                 {!task
                   ? " · " +
                     (previous && !entries.find((v) => v.id === previous)?.shared

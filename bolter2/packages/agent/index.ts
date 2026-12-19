@@ -1,3 +1,5 @@
+export { registerLazyOAuthFlows as registerBundledLogin } from "@earendil-works/pi-ai/lazy-oauth";
+
 import { readFileSync } from "node:fs";
 import { streamSimple } from "@earendil-works/pi-ai/api/openai-codex-responses";
 import { openaiCodexProvider } from "@earendil-works/pi-ai/providers/openai-codex";

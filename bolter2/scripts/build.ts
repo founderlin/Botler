@@ -9,7 +9,10 @@ await Promise.all([
     bundle: true,
     platform: "node",
     target: "node24",
-    packages: "external",
+    external: ["electron"],
+    banner: {
+      js: 'import {createRequire as makeRequire} from "node:module";const require=makeRequire(import.meta.url);const __dirname=import.meta.dirname;const __filename=import.meta.filename;',
+    },
     format: "esm",
     outfile: "dist/main.mjs",
   }),
@@ -31,6 +34,7 @@ await Promise.all([
     minify: true,
     outfile: "dist/view.js",
   }),
+  cp("assets/avatar.png", "dist/avatar.png"),
   cp(`${desktop}index.html`, "dist/index.html"),
   cp("packages/agent/prompts", "dist/prompts", { recursive: true }),
 ]);
