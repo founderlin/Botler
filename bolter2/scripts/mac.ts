@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
@@ -29,6 +29,15 @@ await build({
   publish: "never",
   config: {
     appId: "com.bolter.team.desktop",
+    // Chromium requests sandbox access to each helper's resource directory at launch.
+    async afterPack({ appOutDir }) {
+      const frameworks = join(appOutDir, `${productName}.app`, "Contents", "Frameworks");
+      for (const helper of await readdir(frameworks)) {
+        if (helper.endsWith(".app") && helper.startsWith(`${productName} Helper`)) {
+          await mkdir(join(frameworks, helper, "Contents", "Resources"), { recursive: true });
+        }
+      }
+    },
     productName,
     directories: { output: resolve("release") },
     files: ["dist/**", "package.json", "!node_modules/**"],

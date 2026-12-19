@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   CalendarDays,
-  Check,
   ChevronDown,
   Circle,
   CircleCheck,
@@ -27,7 +26,13 @@ export function Modal({
   close,
   children,
   t,
+  kind,
+  tools,
+  move,
 }: {
+  move?: (offset: number) => void;
+  kind: "settings" | "review" | "detail" | "analysis";
+  tools?: ReactNode;
   title: string;
   close: () => void;
   children: ReactNode;
@@ -42,7 +47,16 @@ export function Modal({
   return (
     <dialog
       aria-label={title}
+      className={kind}
       ref={ref}
+      onKeyDown={(e) => {
+        if (!move || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement)
+          return;
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          move(e.key === "ArrowUp" ? -1 : 1);
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -52,12 +66,16 @@ export function Modal({
       }}
     >
       <div className="modal">
-        <header>
-          <h2>{title}</h2>
-          <button type="button" className="icon" aria-label={t.close} onClick={close}>
-            <X />
-          </button>
-        </header>
+        {kind !== "settings" && (
+          <header>
+            <h2>{title}</h2>
+            <div className="spacer" />
+            {tools}
+            <button type="button" className="icon" aria-label={t.close} onClick={close}>
+              <X />
+            </button>
+          </header>
+        )}
         {children}
       </div>
     </dialog>
@@ -128,7 +146,7 @@ export function DateField({
     <div className="date">
       <label className={full ? "input-control" : "tool"}>
         <CalendarDays size={15} />
-        {value || (full ? t.none : t.date)}
+        {value ? dueText(value, t) : full ? t.none : t.date}
         <input
           aria-label={t.when}
           type="date"
@@ -154,151 +172,4 @@ export function dueText(value: string, t: Text) {
   if (value === day()) return t.today;
   if (value === day(Date.now() + 86400000)) return t.tomorrow;
   return (value < day() ? `${t.overdue} ` : "") + value.slice(5).replace("-", "/");
-}
-export function Settings({ data, run, busy }: { data: Snapshot; run: Run; busy: boolean }) {
-  const t = copy(data.language);
-  const { project, connection } = data;
-  const appId = useRef<HTMLInputElement>(null);
-  const unlink = useRef<HTMLDetailsElement>(null);
-  return (
-    <div className="settings">
-      <section>
-        <div className="line">
-          <strong>{t.linked}</strong>
-          <span className="hint">
-            <i className={`dot ${connection}`} />
-            {t[connection]}
-          </span>
-        </div>
-        {data.demo ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run({ op: "connect", appId: appId.current?.value.trim() ?? "" });
-            }}
-          >
-            <p>{t.setup}</p>
-            <input
-              ref={appId}
-              aria-label={t.app}
-              placeholder="App ID · cli_…"
-              required
-              pattern="cli_[a-zA-Z0-9]{6,80}"
-              autoComplete="off"
-            />
-            <div className="actions">
-              <button className="primary" disabled={busy} type="submit">
-                {t.paste}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <>
-            <p>{data.appId}</p>
-            {connection === "failed" ? (
-              <button type="button" className="soft" onClick={() => run({ op: "sync" })}>
-                {t.continue}
-              </button>
-            ) : !project.owner ? (
-              <>
-                <p>{t.pin}</p>
-                {data.pin ? (
-                  <>
-                    <code>绑定 {data.pin}</code>
-                    <p>{t.pinHint}</p>
-                  </>
-                ) : null}
-                <button type="button" className="soft" onClick={() => run({ op: "pair" })}>
-                  {t.pair}
-                </button>
-              </>
-            ) : !project.group ? (
-              <p>{t.selectGroup}</p>
-            ) : (
-              <div className="line">
-                <span>
-                  {project.name} · {project.members.length}
-                </span>
-                <button type="button" className="soft" onClick={() => run({ op: "sync" })}>
-                  {t.sync}
-                </button>
-              </div>
-            )}
-            <details ref={unlink}>
-              <summary>{t.unlink}</summary>
-              <p>{t.confirmUnlink}</p>
-              <button className="danger" type="button" onClick={() => run({ op: "unlink" })}>
-                {t.unlink}
-              </button>
-            </details>
-          </>
-        )}
-      </section>
-      <section>
-        <div className="line">
-          <strong>Codex</strong>
-          <span className="hint">{data.account ?? t.off}</span>
-        </div>
-        <p>{t.privacy}</p>
-        {data.account ? (
-          <>
-            <label className="line">
-              {t.model}
-              <select
-                value={data.model}
-                disabled={busy}
-                onChange={(e) => run({ op: "model", name: e.target.value, limit: data.limit })}
-              >
-                {data.models.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-            </label>
-            <label className="line">
-              {t.limit}
-              <input
-                type="number"
-                min={1}
-                max={50}
-                defaultValue={data.limit}
-                onBlur={(e) => {
-                  if (e.target.valueAsNumber !== data.limit)
-                    void run({ op: "model", name: data.model, limit: e.target.valueAsNumber });
-                }}
-              />
-            </label>
-            <div className="line">
-              <span className="hint">
-                {t.used} · {data.used} / {data.limit}
-              </span>
-              <button type="button" className="soft" onClick={() => run({ op: "logout" })}>
-                {t.logout}
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="actions">
-            <button type="button" className="soft" onClick={() => run({ op: "login" })} disabled={busy}>
-              {t.login}
-            </button>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => run({ op: "localLogin" })}
-              disabled={busy}
-            >
-              {t.localLogin}
-            </button>
-          </div>
-        )}
-      </section>
-      <div className="line hint">
-        <span>Bolter {data.version}</span>
-        <span>
-          <Check size={13} />
-          {t.sqlite}
-        </span>
-      </div>
-    </div>
-  );
 }
