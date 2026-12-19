@@ -30,7 +30,7 @@ export const offlineZh = {
   offlineUnavailable:
     "群、受管 Git、操作电脑、Bot 浏览器、Office、连接应用、技能和联网查资料仍要等电脑连上。",
   offlineNewTopic:
-    "以下由手机上的模型回复。电脑重新连上后，这些消息会接到这个 Bot 在电脑上的话题里（电脑上的 Pi Bot 版本较旧时，会同步成一个新话题）。",
+    "以下由手机上的模型回复。电脑重新连上后，这些消息会接到这个 Bot 在电脑上的话题里（电脑上的 Botler 版本较旧时，会同步成一个新话题）。",
   offlineHistoryDivider: "电脑离线 · 以下由手机上的模型回复",
   offlineHistoryUnseen: "手机上的模型看不到上面的对话",
   offlineDetails: "离线详情",
@@ -115,7 +115,7 @@ export const offlineEn: Record<keyof typeof offlineZh, string> = {
   offlineUnavailable:
     "Groups, managed Git, computer use, the Bot browser, Office, connected apps, skills and web search still need the computer.",
   offlineNewTopic:
-    "Replies below come from the phone's model. When the computer is back, these messages join this Bot's topic there (an older Pi Bot on the computer syncs them as a new topic).",
+    "Replies below come from the phone's model. When the computer is back, these messages join this Bot's topic there (an older Botler on the computer syncs them as a new topic).",
   offlineHistoryDivider: "Computer offline · replies below come from the phone's model",
   offlineHistoryUnseen: "The phone's model can't see the conversation above",
   offlineDetails: "Offline details",

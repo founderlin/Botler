@@ -102,14 +102,7 @@
 .card {
   border-color: var(--b1);
   box-shadow: var(--shadow-soft);
-  background:
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--avatar-teal) 9%, transparent),
-      transparent 160px
-    )
-    no-repeat,
-    var(--card);
+  background: var(--paper-card);
 }
 .head > b {
   font-size: 14px;

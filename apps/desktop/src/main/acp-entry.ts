@@ -44,7 +44,7 @@ export async function startAcpEntry(options: {
     const code = acpAttachError(error);
     const hint =
       code === "app_not_running"
-        ? " (open Pi Bot first, or use pibot acp --data for standalone mode)"
+        ? " (open Botler first, or use pibot acp --data for standalone mode)"
         : "";
     process.stderr.write(`pibot acp: ${code}${hint}\n`);
     return 1;

@@ -23,7 +23,7 @@ export function windowsBackgroundTaskScript(options: {
     `$p = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${payload}')) | ConvertFrom-Json`,
     "$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value",
     "if ($sid -eq 'S-1-5-18' -or $sid -eq 'S-1-5-19' -or $sid -eq 'S-1-5-20') { throw 'user_required' }",
-    "$marker = 'Pi Bot current-user background v1'",
+    "$marker = 'Botler current-user background v1'",
     "function Read-Task {",
     "  try { return Get-ScheduledTask -TaskName $p.label -TaskPath '\\' -ErrorAction Stop }",
     "  catch { if ($_.CategoryInfo.Category -eq 'ObjectNotFound' -and $_.FullyQualifiedErrorId -like 'CmdletizationQuery_NotFound*') { return $null }; throw }",

@@ -12,8 +12,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 8px 20px;
+  min-height: 36px;
+  padding: 6px 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font-weight: 600;

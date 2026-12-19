@@ -1,6 +1,6 @@
 # Cua Driver and its Node runtime
 
-Pi Bot bundles the following unmodified files to operate apps on this computer.
+Botler bundles the following unmodified files to operate apps on this computer.
 
 | Files | License | Source |
 |---|---|---|
@@ -11,11 +11,11 @@ Pi Bot bundles the following unmodified files to operate apps on this computer.
 
 The MPL-2.0 files are distributed unmodified; their source code is available at the
 locations above. The full text of the Mozilla Public License 2.0 is in `MPL-2.0.txt` next to
-this file. MPL-2.0 applies to those files only, not to the rest of Pi Bot.
+this file. MPL-2.0 applies to those files only, not to the rest of Botler.
 
 The Cua native library contains third-party Rust crates and other components under their own
 permissive licenses (MIT, Apache-2.0 and similar); see `libs/cua-driver/rust/THIRD_PARTY_NOTICES.md`
-in the Cua repository at the tag above. Pi Bot does not download or enable Cua's optional
+in the Cua repository at the tag above. Botler does not download or enable Cua's optional
 visual-recognition extension.
 
 ## MIT License (Cua Driver)

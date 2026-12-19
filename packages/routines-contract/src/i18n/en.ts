@@ -46,7 +46,7 @@ export const routinesEn = {
   "routines.canDo.revokeShort": "Revoke",
   "routines.canDo.nonRememberableTitle": "Operations that can never be remembered",
   "routines.canDo.nonRememberableNote":
-    "Privilege escalation (sudo), dangerous operations, strict sandbox violations, modifying Pi Bot's own data, secrets, or other Bots, unrestricted computer use, and confirmed sends or spending will always be blocked or ask separately.",
+    "Privilege escalation (sudo), dangerous operations, strict sandbox violations, modifying Botler's own data, secrets, or other Bots, unrestricted computer use, and confirmed sends or spending will always be blocked or ask separately.",
   "routines.nonRememberable.privilege_escalation":
     "Privilege escalation (such as sudo) can never be remembered.",
   "routines.nonRememberable.danger": "Dangerous or high-risk operations can never be remembered.",
@@ -65,7 +65,7 @@ export const routinesEn = {
     "This operation has no narrowable scope and cannot be remembered.",
   "routines.autoApprove.title": "Auto-approve",
   "routines.autoApprove.description":
-    "Actions this routine takes inside the sandbox run without asking. sudo, dangerous commands, and changes to Pi Bot's own data or secrets are still blocked. You'll confirm once before turning it on, and every auto-approved action is logged in Activity.",
+    "Actions this routine takes inside the sandbox run without asking. sudo, dangerous commands, and changes to Botler's own data or secrets are still blocked. You'll confirm once before turning it on, and every auto-approved action is logged in Activity.",
   "routines.autoApprove.enabled": "Auto-approve is enabled for this routine",
   "routines.autoApprove.disabled": "Off (asks before new operations)",
   "routines.autoApprove.confirmTitle": "Turn on Auto-approve for this routine?",
@@ -77,7 +77,7 @@ export const routinesEn = {
     "Read/write files in the working folder, run commands, and visit websites",
   "routines.autoApprove.row.willBlock": "Still blocked",
   "routines.autoApprove.row.willBlockValue":
-    "sudo and dangerous commands, writes outside the working folder, Pi Bot's own data or secrets, and other Bots",
+    "sudo and dangerous commands, writes outside the working folder, Botler's own data or secrets, and other Bots",
   "routines.autoApprove.row.computer": "Computer use",
   "routines.autoApprove.row.computerValue":
     "Only runs on the apps selected above; the control bar still appears",
@@ -94,7 +94,7 @@ export const routinesEn = {
   "routines.autoApprove.limit.privilege_escalation": "Privilege escalation (sudo / su / doas)",
   "routines.autoApprove.limit.danger": "Dangerous commands and high-risk operations",
   "routines.autoApprove.limit.pibot_self_data":
-    "Reading or modifying Pi Bot's own data, secrets, or other Bots",
+    "Reading or modifying Botler's own data, secrets, or other Bots",
   "routines.autoApprove.limit.strict_sandbox":
     "Leaving the sandbox or violating strict sandbox boundaries",
   "routines.autoApprove.limit.unrestricted_computer":
@@ -102,7 +102,7 @@ export const routinesEn = {
   "routines.autoApprove.limit.external_send_and_spend":
     "Confirmed outbound sends, paid generation, and sensitive setting changes",
   "routines.autoApprove.windowsWarning":
-    "Windows warning: Windows does not have command sandboxing. With Auto-approve enabled, ordinary commands in this routine run directly on this computer without prompting; dangerous commands, privilege escalation, writes outside the workspace, and Pi Bot data protections stay enforced.",
+    "Windows warning: Windows does not have command sandboxing. With Auto-approve enabled, ordinary commands in this routine run directly on this computer without prompting; dangerous commands, privilege escalation, writes outside the workspace, and Botler data protections stay enforced.",
   "routines.autoApprove.windowsAcknowledge":
     "I understand Windows has no command sandboxing and still want to enable Auto-approve for this routine",
   "routines.autoApprove.confirmButton": "Enable Auto-approve",
@@ -254,7 +254,7 @@ export const routinesEn = {
   "routines.bot": "Assigned Bot",
   "routines.noBots": "No available Bots. Create or restore a Bot first.",
   "routines.agentExecutor":
-    "An external agent runs this routine with its own program and account; the cost is billed to that account, not Pi Bot's cost budget. When it asks for your confirmation, the routine waits and notifies you.",
+    "An external agent runs this routine with its own program and account; the cost is billed to that account, not Botler's cost budget. When it asks for your confirmation, the routine waits and notifies you.",
   "routines.instructions": "Instructions for each run",
   "routines.triggers": "Triggers",
   "routines.cron": "Schedule",
@@ -436,7 +436,7 @@ export const routinesEn = {
   "routines.output.enabled":
     "Write each period's results to its own folder; the next period gets the previous one to compare",
   "routines.output.folder": "Folder (inside the task's main folder)",
-  "routines.output.folderDefault": ".pibot/out/{name}",
+  "routines.output.folderDefault": "Default output folder / {name}",
   "routines.output.folderInvalid":
     "Use a path relative to the main folder, separated by /, without .., a leading / or a drive letter.",
   "routines.output.period": "Period",
@@ -459,7 +459,7 @@ export const routinesEn = {
   "routines.deleted": "Routine deleted",
   "routines.leave": "Discard unsaved changes?",
   "routines.footer":
-    "Closing the window keeps tasks running; the “After you quit Pi Bot” option in Settings › Routines determines what happens after quitting. You can also propose a task in chat and confirm it.",
+    "Closing the window keeps tasks running; the “After you quit Botler” option in Settings › Routines determines what happens after quitting. You can also propose a task in chat and confirm it.",
   "routines.footerStop":
     "Closing the window keeps tasks running; quitting stops them. You can also propose a task in chat and confirm it.",
   "routines.footerContinue":
@@ -690,7 +690,7 @@ export const routinesEn = {
   "routines.checkFirst.error.check_access_required":
     "Needs your one-time OK before the routine can read this address in the background",
   "routines.checkFirst.error.cloud_metadata_denied": "Cloud metadata addresses can't be read",
-  "routines.checkFirst.error.pibot_local_service_denied": "Pi Bot's own services can't be read",
+  "routines.checkFirst.error.pibot_local_service_denied": "Botler's own services can't be read",
   "routines.checkFirst.error.local_network_denied": "This local address can't be read",
   "routines.checkFirst.allowAccess": "Allow reading…",
   "routines.checkAccess.title": "Let this routine read this address in the background?",
@@ -703,7 +703,7 @@ export const routinesEn = {
     "Only the page you entered on {origin}: no clicks, no forms, no sign-in",
   "routines.checkAccess.row.data": "Where data goes",
   "routines.checkAccess.row.dataValue":
-    "This computer reads it directly; the content stays on this computer and never passes through any Pi Bot service",
+    "This computer reads it directly; the content stays on this computer and never passes through any Botler service",
   "routines.checkAccess.row.scope": "Scope",
   "routines.checkAccess.row.scopeValue":
     "Only this routine and only {origin}; a different address asks again",

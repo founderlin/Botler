@@ -25,7 +25,7 @@ export const app = Object.assign(new EventEmitter(), {
   getLocale: () => "en",
   getVersion: () => "synthetic-v1",
   getAppPath: () => "synthetic-app",
-  getName: () => "Synthetic Pi Bot",
+  getName: () => "Synthetic Botler",
   quit: () => {
     let prevented = false;
     app.emit("before-quit", {
@@ -44,7 +44,11 @@ export const powerMonitor = Object.assign(new EventEmitter(), { isOnBatteryPower
 export const powerSaveBlocker = { start: () => 1, stop() {} };
 export const Notification = { isSupported: () => false };
 export const nativeImage = {
-  createFromPath: () => ({ setTemplateImage() {}, toPNG: () => Buffer.alloc(0) }),
+  createFromPath: () => ({
+    isEmpty: () => false,
+    setTemplateImage() {},
+    toPNG: () => Buffer.alloc(0),
+  }),
   createEmpty: () => ({ addRepresentation() {} }),
 };
 export const Menu = { buildFromTemplate: (rows: unknown) => rows };

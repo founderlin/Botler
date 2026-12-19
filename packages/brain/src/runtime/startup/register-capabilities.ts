@@ -282,6 +282,7 @@ export async function registerCapabilities(ctx: StartupContext) {
       },
       sleep: {
         participate: (participant) => ctx.sleepParticipants.push(participant),
+        checkDeadline: (deadline) => ctx.sleepService.addCheckDeadline(deadline),
         wakeSource: (source) => ctx.sleepService.useWakeSource(source),
         interrupt: () => ctx.sleepService.interrupt(),
       },

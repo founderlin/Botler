@@ -93,7 +93,9 @@ function identity(current?: ClientIdentity): ClientIdentity {
   // Attribution describes this app's existing provider requests; it enables no reporting.
   return {
     ...current,
-    attribution: { name: "Pi Bot", url: "https://pibot.space" },
+    // This build has no public site to attribute to provider rankings.
+    attribution: null,
+    userAgent: { custom: "Botler" },
   };
 }
 

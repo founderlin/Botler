@@ -1,7 +1,7 @@
 export const piSettingsZh = {
   "permissions.category.settings_change": "修改设置",
   "permissions.note.settings_change": "普通设置遵循这里的权限。安全设置每次都要你确认。",
-  "approval.piRemember.settings_change": "以后直接允许 Pi 修改普通设置",
+  "approval.piRemember.settings_change": "以后直接允许 Botler 修改普通设置",
   "workspace.inboxAction.settings_change": "{name} 想修改设置",
   "tool.settings_read": "查看设置",
   "tool.settings_change": "修改设置",
@@ -20,7 +20,7 @@ export const piSettingsZh = {
   "piLanguagePacks.removeInUseLead": "当前正在使用「{name}」。移除后界面会自动切回跟随系统语言。",
   "piLanguagePacks.createTitle": "制作「{name}」语言包？",
   "piLanguagePacks.createLead":
-    "Pi 会用当前模型分批翻译英文界面文案并保存为文件；翻译完成后还会再次请你确认，才会导入。",
+    "Botler 会用当前模型分批翻译英文界面文案并保存为文件；翻译完成后还会再次请你确认，才会导入。",
   "piLanguagePacks.label.language": "语言",
   "piLanguagePacks.label.file": "文件",
   "piLanguagePacks.label.coverage": "翻译覆盖率",
@@ -59,7 +59,7 @@ export const piSettingsZh = {
     "当前没有可用模型来翻译语言包，请先在设置中配置模型",
   "policy.reason.language_pack_unavailable": "语言包功能当前不可用",
   "policy.reason.language_pack_translate_failed":
-    "模型这会儿翻译不了（可能是网络、Key 或额度问题），已停下。已经翻好的部分保存着，稍后再让 Pi 制作会接着翻。",
+    "模型这会儿翻译不了（可能是网络、Key 或额度问题），已停下。已经翻好的部分保存着，稍后再让 Botler 制作会接着翻。",
   "piSettings.title": "确认修改设置",
   "piSettings.securityTitle": "确认修改安全设置",
   "piSettings.savedDirectRunPermissions": "已保存的直接运行授权",
@@ -71,7 +71,7 @@ export const piSettingsZh = {
   "piSettings.risk.sandbox": "风险：这会改变命令隔离，影响命令能访问的系统资源。",
   "piSettings.risk.permission": "风险：这会改变 Bot 能访问的内容、能执行的操作或需要确认的范围。",
   "piSettings.risk.remote": "风险：连接服务可能看到 IP 地址和连接信息。聊天和文件保持端到端加密。",
-  "piSettings.risk.browser": "风险：Pi Bot 可能使用你已登录的浏览器及其中的账号。",
+  "piSettings.risk.browser": "风险：Botler 可能使用你已登录的浏览器及其中的账号。",
   "piSettings.risk.yolo": "风险：开启后，此话题中的普通审批可能直接通过。",
   "piSettings.yoloWindowsCommandsAsk":
     "这台电脑尚未同意直接运行普通命令，开启后普通命令仍会逐条询问，直到你在电脑上同意，或在手机审批卡上验证并同意。",
@@ -94,13 +94,13 @@ export const piSettingsZh = {
   "piSettings.revokeGrant": "撤销授权",
   "piSettings.granted": "已授权",
   "piSettings.revoked": "撤销",
-  "piSettings.yolo": "Pi 当前话题的自动批准模式",
+  "piSettings.yolo": "Botler 当前话题的自动批准模式",
   "piSettings.yoloDescription":
-    "只影响 Pi 当前话题。自动批准模式按话题设置，不能替另一个 Bot 或全局切换；用户要在那个话题的标题栏操作。",
+    "只影响 Botler 当前话题。自动批准模式按话题设置，不能替另一个 Bot 或全局切换；用户要在那个话题的标题栏操作。",
   "piSettings.windowsYolo": "允许 Windows 上的未隔离命令使用自动批准模式",
   "piSettings.browserTakeover": "浏览器扩展连接",
-  "piSettings.browserRegistration.here": "连接到此 Pi Bot",
-  "piSettings.browserRegistration.other_instance": "连接到另一个 Pi Bot",
+  "piSettings.browserRegistration.here": "连接到此 Botler",
+  "piSettings.browserRegistration.other_instance": "连接到另一个 Botler",
   "piSettings.browserRegistration.separate_data_dir": "此副本尚未连接",
   "piSettings.on": "开启",
   "piSettings.off": "关闭",
@@ -113,12 +113,12 @@ export const piSettingsZh = {
   "piSettings.readOnly": "只读",
   "piSettings.readWrite": "可读写",
   "piSettings.openSettings": "打开设置",
-  "audit.pi.settings_changed": "Pi 修改了设置",
+  "audit.pi.settings_changed": "Botler 修改了设置",
   "policy.reason.settings_security_confirm": "安全设置需要你亲自确认",
   "policy.reason.settings_security_unattended": "无人值守运行不能修改安全设置",
   "policy.reason.settings_language_switch": "切换界面语言无需确认卡片",
   "policy.reason.settings_language_not_imported":
-    "这种语言还没有导入。请先导入对应的语言包，或让 Pi 帮你制作一份。",
+    "这种语言还没有导入。请先导入对应的语言包，或让 Botler 帮你制作一份。",
   "policy.reason.language_pack_confirm": "导入、移除或制作语言包需要你亲自确认",
   "policy.reason.settings_secret_refused": "请在设置中管理密钥、密码、令牌或授权登录",
   "policy.reason.settings_unknown_scope": "请指定有效的设置范围",
@@ -138,7 +138,7 @@ export const piSettingsEn = {
   "permissions.category.settings_change": "Change settings",
   "permissions.note.settings_change":
     "This level applies to ordinary settings. Security settings always need your confirmation.",
-  "approval.piRemember.settings_change": "Allow Pi to change ordinary settings next time",
+  "approval.piRemember.settings_change": "Allow Botler to change ordinary settings next time",
   "workspace.inboxAction.settings_change": "{name} wants to change settings",
   "tool.settings_read": "Read settings",
   "tool.settings_change": "Change settings",
@@ -159,7 +159,7 @@ export const piSettingsEn = {
     "“{name}” is currently in use. Removing it switches the interface back to the system language.",
   "piLanguagePacks.createTitle": "Create “{name}” language pack?",
   "piLanguagePacks.createLead":
-    "Pi will translate the English interface text in batches with the current model and save the file. It will ask again before importing.",
+    "Botler will translate the English interface text in batches with the current model and save the file. It will ask again before importing.",
   "piLanguagePacks.label.language": "Language",
   "piLanguagePacks.label.file": "File",
   "piLanguagePacks.label.coverage": "Coverage",
@@ -201,7 +201,7 @@ export const piSettingsEn = {
     "No available model is configured to translate a language pack; set up a model in Settings first",
   "policy.reason.language_pack_unavailable": "Language packs are currently unavailable",
   "policy.reason.language_pack_translate_failed":
-    "The model could not translate right now (network, key or quota), so Pi stopped. The lines already translated are saved; asking Pi again continues from there.",
+    "The model could not translate right now (network, key or quota), so Botler stopped. The lines already translated are saved; asking Botler again continues from there.",
   "piSettings.title": "Confirm settings changes",
   "piSettings.securityTitle": "Confirm security setting change",
   "piSettings.savedDirectRunPermissions": "Saved direct-run permissions",
@@ -216,7 +216,7 @@ export const piSettingsEn = {
     "Risk: This can change what Bots can access or do, or which actions require approval.",
   "piSettings.risk.remote":
     "Risk: Connection services may see IP addresses and connection metadata. Chats and files stay end-to-end encrypted.",
-  "piSettings.risk.browser": "Risk: Pi Bot may use your signed-in browser and its accounts.",
+  "piSettings.risk.browser": "Risk: Botler may use your signed-in browser and its accounts.",
   "piSettings.risk.yolo": "Risk: Turning this on can release ordinary approvals in this topic.",
   "piSettings.yoloWindowsCommandsAsk":
     "This computer hasn’t agreed to run ordinary commands directly, so they still ask each time until you agree on the computer, or verify and agree on an approval card on your phone.",
@@ -240,13 +240,13 @@ export const piSettingsEn = {
   "piSettings.revokeGrant": "Revoke grant",
   "piSettings.granted": "Granted",
   "piSettings.revoked": "Revoked",
-  "piSettings.yolo": "Auto-approve for Pi's current topic",
+  "piSettings.yolo": "Auto-approve for Botler's current topic",
   "piSettings.yoloDescription":
-    "Affects Pi's current topic only. Auto-approve is per topic and cannot be switched here for another Bot or globally; the person switches it in that topic's header.",
+    "Affects Botler's current topic only. Auto-approve is per topic and cannot be switched here for another Bot or globally; the person switches it in that topic's header.",
   "piSettings.windowsYolo": "Allow Auto-approve for unisolated Windows commands",
   "piSettings.browserTakeover": "Browser extension connection",
-  "piSettings.browserRegistration.here": "Connected to this Pi Bot",
-  "piSettings.browserRegistration.other_instance": "Connected to the other Pi Bot",
+  "piSettings.browserRegistration.here": "Connected to this Botler",
+  "piSettings.browserRegistration.other_instance": "Connected to the other Botler",
   "piSettings.browserRegistration.separate_data_dir": "This copy is not connected",
   "piSettings.on": "On",
   "piSettings.off": "Off",
@@ -259,13 +259,13 @@ export const piSettingsEn = {
   "piSettings.readOnly": "Read only",
   "piSettings.readWrite": "Read and write",
   "piSettings.openSettings": "Open Settings",
-  "audit.pi.settings_changed": "Pi changed a setting",
+  "audit.pi.settings_changed": "Botler changed a setting",
   "policy.reason.settings_security_confirm": "Security settings require your explicit confirmation",
   "policy.reason.settings_security_unattended": "Unattended runs cannot change security settings",
   "policy.reason.settings_language_switch":
     "Switching the interface language needs no confirmation card",
   "policy.reason.settings_language_not_imported":
-    "This language is not imported yet. Import its language pack first, or ask Pi to create one.",
+    "This language is not imported yet. Import its language pack first, or ask Botler to create one.",
   "policy.reason.language_pack_confirm":
     "Importing, removing or creating a language pack requires your confirmation",
   "policy.reason.settings_secret_refused": "Manage keys, passwords, tokens and sign-in in Settings",

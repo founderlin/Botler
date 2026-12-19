@@ -84,8 +84,12 @@ export class RoutingCatalog {
     const entry = prepared as Entry | undefined;
     const group = entry?.kind === "group";
     const title = group
-      ? say(language, "Pi 想从模板建立群组", "Pi wants to create a group from a template")
-      : say(language, "Pi 想从角色库安装 Bot", "Pi wants to install a Bot from the catalog");
+      ? say(language, "Botler 想从模板建立群组", "Botler wants to create a group from a template")
+      : say(
+          language,
+          "Botler 想从角色库安装 Bot",
+          "Botler wants to install a Bot from the catalog",
+        );
     if (!entry)
       return {
         title,

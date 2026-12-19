@@ -41,7 +41,7 @@ function useOrigin() {
     // Same words as the Bot's own skill list, which says who made it rather than who stored it.
     if (item.origin === "taught") return t("connections.skill.taught");
     const bot = bots.find((entry) => entry.id === item.botId);
-    return t("connections.skill.own", { bot: bot?.name ?? "Pi" });
+    return t("connections.skill.own", { bot: bot?.name ?? "Botler" });
   };
 }
 
@@ -471,7 +471,7 @@ function copyOwner(
   bots: Bot[],
   groups: Group[],
 ) {
-  const bot = bots.find((entry) => entry.id === item.botId)?.name ?? "Pi";
+  const bot = bots.find((entry) => entry.id === item.botId)?.name ?? "Botler";
   const group = item.groupId && groups.find((entry) => entry.id === item.groupId);
   return group ? t("connections.skill.inGroup", { bot, group: group.name }) : bot;
 }

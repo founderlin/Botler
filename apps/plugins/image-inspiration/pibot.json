@@ -19,7 +19,7 @@
         "auth": "none",
         "capability": {
           "zh": "模板保存在本地，检索无需插件密钥。非英文搜索词可能由你配置的模型翻译。使用在线模型时，搜索词会发送给模型提供商。",
-          "en": "The catalog is stored locally and needs no plugin key. Pi Bot may translate non-English queries with your configured model. An online model receives the search query."
+          "en": "The catalog is stored locally and needs no plugin key. Botler may translate non-English queries with your configured model. An online model receives the search query."
         },
         "help": {
           "zh": "内置 MIT 开源图像提示词与风格模板，启用后 Bot 可在生成风格化图片前检索参考版式、光线与构图。",

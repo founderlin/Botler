@@ -31,7 +31,7 @@ const row = (label: string, value: string): ApprovalFact => ({
 });
 
 function piName(db: DatabaseSync) {
-  return new BotsRepo(db).getMain()?.name ?? "Pi";
+  return new BotsRepo(db).getMain()?.name ?? "Botler";
 }
 
 function modelText(language: Language, value: string | undefined) {
@@ -109,8 +109,8 @@ export function botCard(db: DatabaseSync): ToolCardDescriber {
           ? invalid(
               language,
               "pi_self",
-              "不能修改你自己（默认 Pi）",
-              "You cannot change yourself (the default Pi)",
+              "不能修改你自己（默认 Botler）",
+              "You cannot change yourself (the default Botler)",
             )
           : invalid(
               language,

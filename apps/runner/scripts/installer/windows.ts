@@ -29,7 +29,7 @@ export type InstallerBuild = {
 /** 产物名；arm64 不在本期范围，但 --all 会两个架构都试，加后缀免得互相覆盖。 */
 export function installerArtifact(output: string, version: string, arch: WindowsTarget["arch"]) {
   const suffix = arch === "x64" ? "" : ` (${arch})`;
-  return join(output, "installer", `Pi Bot Runner Setup ${version}${suffix}.exe`);
+  return join(output, "installer", `Botler Runner Setup ${version}${suffix}.exe`);
 }
 
 export async function buildWindowsInstaller(options: InstallerBuild) {

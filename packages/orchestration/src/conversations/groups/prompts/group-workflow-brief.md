@@ -1,6 +1,6 @@
 # group-workflow-brief
 
-Prompt text used by `group-workflow-brief.ts` (a plan step's brief). Each heading names a block sent to the model as written (blank lines around a block are ignored). The code fills in placeholders. After editing, run `pnpm gen:prompts`. The `summary.*` blocks head the lists Pi Bot builds from its own records of the stopped run (no model call); each list follows its heading as `- item` lines.
+Prompt text used by `group-workflow-brief.ts` (a plan step's brief). Each heading names a block sent to the model as written (blank lines around a block are ignored). The code fills in placeholders. After editing, run `pnpm gen:prompts`. The `summary.*` blocks head the lists Botler builds from its own records of the stopped run (no model call); each list follows its heading as `- item` lines.
 
 ## `resumed`
 
@@ -30,7 +30,7 @@ Prompt text used by `group-workflow-brief.ts` (a plan step's brief). Each headin
 
 同一成员在同一个群里一次只执行一个计划步骤。并行写入时，把互不重叠的文件范围分给不同的有能力成员，各自在独立工作区交付。尊重用户指定的负责人和工作区。只有一个实现成员时，写入按顺序安排，可把真正独立的只读核对交给该成员按需并行。 / A member runs one plan step at a time in a group. Assign disjoint write scopes to different capable members so they can deliver in isolated workspaces. Honor user-selected owners and workplaces. With one implementer, sequence writes and parallelize truly independent read-only checks when needed.
 
-开工时以 Pi Bot 提供的工作目录、分支、HEAD 和可写目录为准。只需确认初始位置时直接用这些字段。写入任务若要求独立工作区，而系统报告已退回共享目录，停在写入前并记录退回原因。 / Start from the working directory, branch, HEAD and writable roots supplied by Pi Bot. Use these fields to confirm the initial location. If a writing step requires an isolated workspace and the system reports a shared-folder fallback, stop before writing and record the fallback reason.
+开工时以 Botler 提供的工作目录、分支、HEAD 和可写目录为准。只需确认初始位置时直接用这些字段。写入任务若要求独立工作区，而系统报告已退回共享目录，停在写入前并记录退回原因。 / Start from the working directory, branch, HEAD and writable roots supplied by Botler. Use these fields to confirm the initial location. If a writing step requires an isolated workspace and the system reports a shared-folder fallback, stop before writing and record the fallback reason.
 
 实现负责定向自测，复验独立运行需求用例，审查核对差异和证据。任务或仓库规范要求完整变更检查时，指定一个步骤，在相应实现交付后对待合并快照执行一次。其他步骤引用该结果。检查步骤记录比较基线、待检快照（含未提交改动）、执行环境、命令、真实退出码和失败日志位置。快照变更、结果缺失或确需不同环境时才重新执行相应检查；失败后先定向复现。合并前须完成仓库规定的检查门槛。 / Implementation runs targeted self-checks, independent QA runs requirement cases, and review inspects the diff and evidence. When the task or repository requires a broad change check, assign one step to run it on the integrated snapshot after the relevant implementations land. Other steps reference that result. Record the comparison base, snapshot including uncommitted changes, environment, command, actual exit code and location of failure logs. Repeat the relevant check when its snapshot changed, the result is missing, or a different environment is required. Troubleshoot failures with targeted checks first. Complete the repository's merge requirements before merging.
 
@@ -52,15 +52,15 @@ Prompt text used by `group-workflow-brief.ts` (a plan step's brief). Each headin
 
 ## `deliveryLanguage.zh`
 
-Pi Bot 当前界面语言为中文。研发交接的改动说明、测试报告和审查报告等面向人的文档默认用中文写一份。保留交付合同指定的文件名、章节和结论格式，命令、路径及标识符用原文。用户指定交付语言时按其要求撰写。
+Botler 当前界面语言为中文。研发交接的改动说明、测试报告和审查报告等面向人的文档默认用中文写一份。保留交付合同指定的文件名、章节和结论格式，命令、路径及标识符用原文。用户指定交付语言时按其要求撰写。
 
 ## `deliveryLanguage.en`
 
-The Pi Bot interface language is English. Write one English document for each human-readable development handoff, such as a change note, test report, or review report. Preserve the contract's filename, headings, and verdict format. Keep commands, paths, and identifiers verbatim. Use any delivery language explicitly requested by the user.
+The Botler interface language is English. Write one English document for each human-readable development handoff, such as a change note, test report, or review report. Preserve the contract's filename, headings, and verdict format. Keep commands, paths, and identifiers verbatim. Use any delivery language explicitly requested by the user.
 
 ## `summary.files`
 
-上一次运行改过这些文件（Pi Bot 的记录，路径相对于你的工作文件夹）： / Files the previous run changed (Pi Bot's records; paths relative to your working folder):
+上一次运行改过这些文件（Botler 的记录，路径相对于你的工作文件夹）： / Files the previous run changed (Botler's records; paths relative to your working folder):
 
 ## `summary.filesLost`
 

@@ -41,7 +41,7 @@ export const routinesZh = {
   "routines.canDo.revokeShort": "撤回",
   "routines.canDo.nonRememberableTitle": "这些操作始终不能记住",
   "routines.canDo.nonRememberableNote":
-    "提权命令（sudo）、危险操作、离开沙箱或严格沙箱拦截、修改 Pi Bot 自身数据/密钥/其他 Bot、不限应用的电脑操作，以及发消息或花钱，每次都会拦住或单独问你。",
+    "提权命令（sudo）、危险操作、离开沙箱或严格沙箱拦截、修改 Botler 自身数据/密钥/其他 Bot、不限应用的电脑操作，以及发消息或花钱，每次都会拦住或单独问你。",
   "routines.nonRememberable.privilege_escalation": "涉及管理员提权（如 sudo），不能记住。",
   "routines.nonRememberable.danger": "属于高风险或危险操作，不能记住。",
   "routines.nonRememberable.strict_sandbox": "需要离开沙箱或受严格沙箱限制，不能记住。",
@@ -54,7 +54,7 @@ export const routinesZh = {
   "routines.nonRememberable.unsupported_scope": "这项操作没有可收窄的固定范围，不能记住。",
   "routines.autoApprove.title": "自动批准",
   "routines.autoApprove.description":
-    "这个任务在沙箱里要做的事都不再问你。sudo、危险操作、改 Pi Bot 自己的数据和密钥仍会拦下。打开前会再确认一次，每次自动放行都记进「记录」。",
+    "这个任务在沙箱里要做的事都不再问你。sudo、危险操作、改 Botler 自己的数据和密钥仍会拦下。打开前会再确认一次，每次自动放行都记进「记录」。",
   "routines.autoApprove.enabled": "已为这个任务开启自动批准",
   "routines.autoApprove.disabled": "已关闭（遇到新操作会先问你）",
   "routines.autoApprove.confirmTitle": "为这个例行任务开启「自动批准」？",
@@ -64,7 +64,7 @@ export const routinesZh = {
   "routines.autoApprove.row.willDoValue": "在工作文件夹里读写文件、运行命令、访问网站",
   "routines.autoApprove.row.willBlock": "仍会拦下",
   "routines.autoApprove.row.willBlockValue":
-    "sudo 和危险命令、工作文件夹外写文件、改 Pi Bot 自己的数据和密钥、碰别的 Bot",
+    "sudo 和危险命令、工作文件夹外写文件、改 Botler 自己的数据和密钥、碰别的 Bot",
   "routines.autoApprove.row.computer": "操作电脑",
   "routines.autoApprove.row.computerValue": "只按上面选的应用放行，操作条照常显示",
   "routines.autoApprove.row.audit": "怎么查、怎么关",
@@ -77,14 +77,14 @@ export const routinesZh = {
   "routines.autoApprove.confirmHardLimits": "以下硬限制仍然生效，不会自动放行：",
   "routines.autoApprove.limit.privilege_escalation": "提权命令（sudo / su / doas 等）",
   "routines.autoApprove.limit.danger": "危险命令和高风险操作",
-  "routines.autoApprove.limit.pibot_self_data": "读取或修改 Pi Bot 自身数据、密钥或其他 Bot",
+  "routines.autoApprove.limit.pibot_self_data": "读取或修改 Botler 自身数据、密钥或其他 Bot",
   "routines.autoApprove.limit.strict_sandbox": "离开沙箱或违反严格沙箱边界的操作",
   "routines.autoApprove.limit.unrestricted_computer":
     "未按应用预授权的操作电脑（其他应用照常询问）",
   "routines.autoApprove.limit.external_send_and_spend":
     "需要确认的对外发送、付费生成和敏感配置改动",
   "routines.autoApprove.windowsWarning":
-    "Windows 特别警告：这台 Windows 电脑目前没有命令沙箱隔离。开启自动批准后，这个任务的常规命令会直接在系统上运行而不再询问；危险命令、提权、工作文件夹外写入和 Pi Bot 自身数据保护仍会拦截。",
+    "Windows 特别警告：这台 Windows 电脑目前没有命令沙箱隔离。开启自动批准后，这个任务的常规命令会直接在系统上运行而不再询问；危险命令、提权、工作文件夹外写入和 Botler 自身数据保护仍会拦截。",
   "routines.autoApprove.windowsAcknowledge":
     "我了解 Windows 上没有命令隔离，仍为此任务开启自动批准",
   "routines.autoApprove.confirmButton": "确认开启自动批准",
@@ -228,7 +228,7 @@ export const routinesZh = {
   "routines.bot": "由哪个 Bot 做",
   "routines.noBots": "没有可用的 Bot，请先创建或恢复一个 Bot。",
   "routines.agentExecutor":
-    "外部 Agent 用它自己的程序和账号运行这个例行任务，费用记在它自己的账号上，不计入 Pi Bot 的费用预算；它要你确认时，例行任务会等你并通知你。",
+    "外部 Agent 用它自己的程序和账号运行这个例行任务，费用记在它自己的账号上，不计入 Botler 的费用预算；它要你确认时，例行任务会等你并通知你。",
   "routines.instructions": "每次运行的说明",
   "routines.triggers": "触发器",
   "routines.cron": "定时",
@@ -397,7 +397,7 @@ export const routinesZh = {
   "routines.output": "产出目录",
   "routines.output.enabled": "每期结果写入单独的目录，下一期自动拿到上一期做对比",
   "routines.output.folder": "目录（在任务主文件夹内）",
-  "routines.output.folderDefault": ".pibot/out/{name}",
+  "routines.output.folderDefault": "默认产出目录 / {name}",
   "routines.output.folderInvalid":
     "请填写主文件夹里的相对路径，用 / 分隔，不能有 ..、开头的 / 或盘符。",
   "routines.output.period": "每期",
@@ -419,7 +419,7 @@ export const routinesZh = {
   "routines.deleted": "任务已删除",
   "routines.leave": "放弃未保存的修改？",
   "routines.footer":
-    "关掉窗口照常运行；完全退出后的行为由设置 › 例行任务中的「完全退出 Pi Bot 后」决定。也可以在聊天里提议任务，由你确认。",
+    "关掉窗口照常运行；完全退出后的行为由设置 › 例行任务中的「完全退出 Botler 后」决定。也可以在聊天里提议任务，由你确认。",
   "routines.footerStop": "关掉窗口照常运行，完全退出则停止。也可以在聊天里提议任务，由你确认。",
   "routines.footerContinue":
     "关掉窗口照常运行，完全退出后仅例行任务继续运行；电脑睡眠时任务暂停。也可以在聊天里提议任务，由你确认。",
@@ -634,7 +634,7 @@ export const routinesZh = {
   "routines.checkFirst.error.check_access_required":
     "需要你确认一次，例行任务才能在后台读取这个地址",
   "routines.checkFirst.error.cloud_metadata_denied": "云服务器元数据地址不能读取",
-  "routines.checkFirst.error.pibot_local_service_denied": "不能读取 Pi Bot 自己的服务",
+  "routines.checkFirst.error.pibot_local_service_denied": "不能读取 Botler 自己的服务",
   "routines.checkFirst.error.local_network_denied": "这个本机或局域网地址不能读取",
   "routines.checkFirst.allowAccess": "允许读取…",
   "routines.checkAccess.title": "让这个例行任务在后台读取这个地址？",
@@ -646,7 +646,7 @@ export const routinesZh = {
   "routines.checkAccess.row.readsValue": "只读 {origin} 上你填的这个页面，不点击、不提交、不登录",
   "routines.checkAccess.row.data": "数据去向",
   "routines.checkAccess.row.dataValue":
-    "由这台电脑直接访问，内容只存在本机，不经过 Pi Bot 的任何服务",
+    "由这台电脑直接访问，内容只存在本机，不经过 Botler 的任何服务",
   "routines.checkAccess.row.scope": "范围",
   "routines.checkAccess.row.scopeValue": "只对这个例行任务、只对 {origin} 有效；换了地址要重新确认",
   "routines.checkAccess.row.undo": "怎么撤回",

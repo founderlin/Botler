@@ -75,7 +75,7 @@ const data = z.discriminatedUnion("action", [
     content: OfficeContentSchema,
     acceptValidationErrors: z.boolean(),
     images: z.record(z.string().max(4096), z.instanceof(Uint8Array)).optional(),
-    author: z.string().min(1).max(300).default("Pi Bot · Bot"),
+    author: z.string().min(1).max(300).default("Botler · Bot"),
   }),
   z.strictObject({
     action: z.literal("validate"),
@@ -95,7 +95,7 @@ const data = z.discriminatedUnion("action", [
     bytes: z.instanceof(Uint8Array),
     format: OfficeFormatSchema,
     operations: OfficeOperationsSchema,
-    author: z.string().min(1).max(300).default("Pi Bot · Bot"),
+    author: z.string().min(1).max(300).default("Botler · Bot"),
     images: z.record(z.string().max(4096), z.instanceof(Uint8Array)).optional(),
     acceptValidationErrors: z.boolean(),
   }),

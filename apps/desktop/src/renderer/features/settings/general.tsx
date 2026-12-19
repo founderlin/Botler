@@ -10,8 +10,10 @@ import {
 } from "@pibot/renderer-kit";
 import { SegmentedControl, Switch } from "@pibot/ui";
 import { LoginStartRow } from "../background/LoginStartRow.tsx";
+import { logos } from "../botler/brand.tsx";
 import { BackgroundLimit } from "./BackgroundLimit.tsx";
 import { DataStorageSection } from "./DataStorageSection.tsx";
+import styles from "./dialog.module.css";
 import { LanguagePacksSection } from "./LanguagePacksSection.tsx";
 import { LiveIslandSettings } from "./LiveIslandSettings.tsx";
 import { languageSegmentControl } from "./language-options.ts";
@@ -42,8 +44,28 @@ export function GeneralSettings({ showNetworkProxy = false }: { showNetworkProxy
   return (
     <SettingsPage>
       <TaskStatus task={task} />
-      <LiveIslandSettings disabled={disabled} change={change} />
       <SettingsSection title={t("settings.languageTheme")}>
+        <SettingsRow
+          icon="image"
+          tone="neutral"
+          label={t("botler.appearance")}
+          note={t("botler.appearanceNote")}
+        >
+          <fieldset className={styles.logos} aria-label={t("botler.appearance")}>
+            {(["hat", "bull", "horse"] as const).map((logo) => (
+              <button
+                key={logo}
+                type="button"
+                title={t(`botler.${logo}`)}
+                disabled={disabled}
+                aria-pressed={logo === (settings?.botlerLogo ?? "hat")}
+                onClick={() => change({ botlerLogo: logo })}
+              >
+                <img alt={t(`botler.${logo}`)} src={logos[logo]} width={36} height={36} />
+              </button>
+            ))}
+          </fieldset>
+        </SettingsRow>
         <SettingsRow icon="globe" tone="blue" label={t("language.label")} note={t("language.note")}>
           <SegmentedControl
             label={t("language.label")}
@@ -102,6 +124,7 @@ export function GeneralSettings({ showNetworkProxy = false }: { showNetworkProxy
           />
         </SettingsRow>
       </SettingsSection>
+      <LiveIslandSettings disabled={disabled} change={change} />
       <NetworkProxySettings focus={showNetworkProxy} />
       <BackgroundLimit />
       <DataStorageSection disabled={disabled} />

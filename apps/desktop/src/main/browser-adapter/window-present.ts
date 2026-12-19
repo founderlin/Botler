@@ -80,7 +80,7 @@ export async function redrawHidden(
 export function sendToBack(window: BrowserWindow) {
   window.hide();
   // mac: the owner stays the active app with no window left, so the keyboard would go nowhere;
-  // handing activation back returns it to the app the user was in before (usually Pi Bot).
+  // handing activation back returns it to the app the user was in before (usually Botler).
   if (
     process.platform === "darwin" &&
     !BrowserWindow.getAllWindows().some((other) => other.isVisible())

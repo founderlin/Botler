@@ -216,7 +216,7 @@ export function BlocklistSettings() {
     if (id.endsWith(".exe")) return platform === "win32";
     if (
       id.endsWith(".desktop") ||
-      /^(?:org\.(?:gnome|kde)\.|pi-bot$|xterm$|1password$|bitwarden$)/u.test(id)
+      /^(?:org\.(?:gnome|kde)\.|botler$|pi-bot$|xterm$|1password$|bitwarden$)/u.test(id)
     )
       return platform === "linux";
     if (id === "org.keepassxc.keepassxc") return platform === "darwin" || platform === "linux";

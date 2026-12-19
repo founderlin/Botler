@@ -2,7 +2,7 @@ import { PREVIEW_DATA_CHUNK } from "@pibot/protocol";
 import type { LinkConnection, PendingFile } from "../../transport/link-port.ts";
 
 /**
- * Files shared into Pi Bot or attached in a chat's composer, kept in app storage until their
+ * Files shared into Botler or attached in a chat's composer, kept in app storage until their
  * message is sent.
  */
 export interface ShareFiles {

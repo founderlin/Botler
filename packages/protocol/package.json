@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@pibot/botler-contract": "workspace:0.0.0",
     "@pibot/browser-contract": "workspace:0.0.0",
     "@pibot/channels-contract": "workspace:0.0.0",
     "@pibot/computer-use-contract": "workspace:0.0.0",

@@ -7,25 +7,25 @@ export const externalAgentsZh = {
   "externalAgents.memory.scopedNote":
     "将这个 Bot 自己的、当前群和当前项目的相关记忆发送给 Agent 及它的模型服务商。不会共享其他 Bot 或群的记忆；默认关闭，关闭后不再发送但无法收回之前发送的内容。",
   "externalAgents.memory.extractionNote":
-    "使用 Pi Bot 配置的记忆模型，从 Pi Bot 中保存的聊天整理新的记忆候选，须确认后才保存。不读取外部 Agent 的历史对话。默认关闭。",
+    "使用 Botler 配置的记忆模型，从 Botler 中保存的聊天整理新的记忆候选，须确认后才保存。不读取外部 Agent 的历史对话。默认关闭。",
   "externalAgents.category": "外部 Agent",
   "externalAgents.categoryHint":
-    "外部 Agent 是你电脑上已经装好的编程助手，在 Pi Bot 里作为 Bot 使用。",
+    "外部 Agent 是你电脑上已经装好的编程助手，在 Botler 里作为 Bot 使用。",
   "externalAgents.detectAgain": "重新检测",
   "externalAgents.detecting": "正在查看这台电脑上装了哪些……",
   "externalAgents.detectFailed": "没能查看这台电脑上的程序，请稍后重试。",
   "externalAgents.retry": "重试",
   "externalAgents.privacyNote":
-    "Pi Bot 在启动后不久和你打开这一类时查看这些程序装没装（只看程序路径和版本），不读它们的账号和对话。",
+    "Botler 在启动后不久和你打开这一类时查看这些程序装没装（只看程序路径和版本），不读它们的账号和对话。",
   "externalAgents.installed": "已安装",
   "externalAgents.notInstalled": "未安装",
   "externalAgents.installHelp": "安装说明",
   "externalAgents.notFound": "未在这台电脑上找到",
   "externalAgents.preview": "开发预览",
   "externalAgents.agentNote.dsh":
-    "DeepSeek 仍把 DeepSeek Harness 标为开发预览，版本之间可能不兼容，遇到问题先更新到最新版。第一次用前在终端运行 dsh web，在「设置 → 模型」里给要用的模型服务（如 DeepSeek、OpenRouter）填好 API 密钥并点「保存」。只放在终端环境变量里的密钥，Pi Bot 启动的 DeepSeek Harness 读不到。Pi Bot 不读、不保存这些密钥。",
+    "DeepSeek 仍把 DeepSeek Harness 标为开发预览，版本之间可能不兼容，遇到问题先更新到最新版。第一次用前在终端运行 dsh web，在「设置 → 模型」里给要用的模型服务（如 DeepSeek、OpenRouter）填好 API 密钥并点「保存」。只放在终端环境变量里的密钥，Botler 启动的 DeepSeek Harness 读不到。Botler 不读、不保存这些密钥。",
   "externalAgents.agentSandboxNote.dsh":
-    "在 Pi Bot 的沙箱里运行，不逐条询问：只能改这个话题的工作文件夹、只能连上面列出的网站；被沙箱挡住的命令，Pi Bot 会弹审批卡问你要不要代它执行。改了什么在「改动」里都能看到；它的全局配置和其他启动配置在沙箱里只读",
+    "在 Botler 的沙箱里运行，不逐条询问：只能改这个话题的工作文件夹、只能连上面列出的网站；被沙箱挡住的命令，Botler 会弹审批卡问你要不要代它执行。改了什么在「改动」里都能看到；它的全局配置和其他启动配置在沙箱里只读",
   "externalAgents.localProgram": "{vendor} · 本机 {version}",
   "externalAgents.localProgramNoVersion": "{vendor} · 已在这台电脑上找到",
   "externalAgents.custom": "自定义启动命令",
@@ -36,8 +36,8 @@ export const externalAgentsZh = {
   "externalAgents.create.subtitle": "使用你电脑上已安装的 {program}",
   "externalAgents.create.account": "账号与计费",
   "externalAgents.create.accountValue":
-    "用 {name} 自己的登录，由 {vendor} 计费；Pi Bot 不读、不保存它的令牌",
-  "externalAgents.create.accountValueCustom": "用它自己的登录和计费；Pi Bot 不读、不保存它的令牌",
+    "用 {name} 自己的登录，由 {vendor} 计费；Botler 不读、不保存它的令牌",
+  "externalAgents.create.accountValueCustom": "用它自己的登录和计费；Botler 不读、不保存它的令牌",
   "externalAgents.create.trustd":
     "系统证书服务（trustd：它在沙箱外按证书里的地址取中间证书，这条外发不受上面的域名限制）",
   "externalAgents.create.write": "能写的地方",
@@ -47,12 +47,12 @@ export const externalAgentsZh = {
   "externalAgents.create.allow": "需要放行",
   "externalAgents.create.allowNone": "不需要",
   "externalAgents.create.run": "运行方式",
-  "externalAgents.create.modeSandbox": "在 Pi Bot 沙箱里",
+  "externalAgents.create.modeSandbox": "在 Botler 沙箱里",
   "externalAgents.create.modeWindows": "不隔离（Windows）",
   "externalAgents.create.runSandbox":
-    "在 Pi Bot 的沙箱里运行；它要动手前会在 Pi Bot 里弹审批卡；改了什么在「改动」里都能看到。它的钩子、权限规则、插件配置和项目里的 .git 钩子在沙箱里只读",
+    "在 Botler 的沙箱里运行；它要动手前会在 Botler 里弹审批卡；改了什么在「改动」里都能看到。它的钩子、权限规则、插件配置和项目里的 .git 钩子在沙箱里只读",
   "externalAgents.create.runWindows":
-    "Windows 上没有命令沙箱：它会直接在这台电脑上运行，只靠它自己的审批；要动手前仍会在 Pi Bot 里弹审批卡",
+    "Windows 上没有命令沙箱：它会直接在这台电脑上运行，只靠它自己的审批；要动手前仍会在 Botler 里弹审批卡",
   "externalAgents.create.keychain": "钥匙串文件（只读）",
   "externalAgents.create.readOnlyPath": "{path}（只读）",
   "externalAgents.create.dnsSocket":
@@ -62,7 +62,7 @@ export const externalAgentsZh = {
   "externalAgents.create.pty":
     "终端设备（它在伪终端里运行每条命令；沙箱里的代码也能打开你这台电脑上其他终端窗口的设备）",
   "externalAgents.codexCommandApprovals":
-    "在 Pi Bot 沙箱模式下，{name} 会在执行未被 Codex 规则放行的命令前交给 Pi Bot 审批。你可以只允许这一次或允许本轮同类操作，也可以开启自动批准（YOLO）来放行符合条件的命令。",
+    "在 Botler 沙箱模式下，{name} 会在执行未被 Codex 规则放行的命令前交给 Botler 审批。你可以只允许这一次或允许本轮同类操作，也可以开启自动批准（YOLO）来放行符合条件的命令。",
   "externalAgents.create.adapter":
     "第一次使用需要下载 {name} 的 ACP 适配器 {package} {version}（{size}，固定版本，下载后校验）。",
   "externalAgents.create.footnote": "名字和头像之后可以改；头像默认是 {name} 的 logo。",
@@ -90,9 +90,9 @@ export const externalAgentsZh = {
   "externalAgents.custom.invalid": "请检查名字、程序、文件夹和域名的格式。",
   "externalAgents.windows.title": "在 Windows 上不隔离运行 {name}？",
   "externalAgents.windows.body":
-    "Windows 上 Pi Bot 没有命令沙箱。{name} 会以你的身份直接在这台电脑上读写文件、运行命令，只靠它自己的审批来拦。",
+    "Windows 上 Botler 没有命令沙箱。{name} 会以你的身份直接在这台电脑上读写文件、运行命令，只靠它自己的审批来拦。",
   "externalAgents.windows.advice":
-    "建议只在你信任的项目文件夹里用；它要动手前仍会在 Pi Bot 里弹审批卡。",
+    "建议只在你信任的项目文件夹里用；它要动手前仍会在 Botler 里弹审批卡。",
   "externalAgents.windows.band":
     "Windows 上没有命令沙箱：外部 Agent 会直接在这台电脑上运行，只靠它自己的审批。每个 agent 第一次使用前要你确认。",
   "externalAgents.settings.added": "已接入",
@@ -113,12 +113,12 @@ export const externalAgentsZh = {
   "externalAgents.settings.adapterMissing": "未下载",
   "externalAgents.settings.download": "下载",
   "externalAgents.settings.remove": "删除",
-  "externalAgents.settings.adapterNote": "适配器按固定版本下载并校验；Pi Bot 升级时随新版本更新。",
+  "externalAgents.settings.adapterNote": "适配器按固定版本下载并校验；Botler 升级时随新版本更新。",
   "externalAgents.profile.kind": "外部 Agent · {vendor}",
   "externalAgents.profile.program": "程序",
   "externalAgents.profile.account": "账号",
   "externalAgents.profile.accountValue": "用 {name} 自己的登录",
-  "externalAgents.profile.accountNote": "由 {vendor} 计费；Pi Bot 不读它的令牌",
+  "externalAgents.profile.accountNote": "由 {vendor} 计费；Botler 不读它的令牌",
   "externalAgents.profile.sandbox": "沙箱",
   "externalAgents.profile.canWrite": "能写",
   "externalAgents.profile.canReach": "能连",
@@ -138,13 +138,13 @@ export const externalAgentsZh = {
   "externalAgents.session.topicHint":
     "只改这个话题，也会成为新话题的默认；Agent 正在做事时，下一轮开始生效。",
   "externalAgents.session.botHint": "新话题默认用这些；已经开始的话题保留各自的选择。",
-  "externalAgents.session.none": "{name} 还没告诉 Pi Bot 它有哪些设置，第一次对话后这里会列出来。",
+  "externalAgents.session.none": "{name} 还没告诉 Botler 它有哪些设置，第一次对话后这里会列出来。",
   "externalAgents.session.failed": "没改成，稍后再试一次。",
   "externalAgents.noAskMode.title": "切到「{mode}」模式？",
   "externalAgents.noAskMode.body":
-    "在这个模式下，{name} 改文件、运行命令前不会再逐条问 Pi Bot，Pi Bot 的权限规则和审批卡就拦不到这些操作了。它做过的命令和改动仍会记在审计里。",
+    "在这个模式下，{name} 改文件、运行命令前不会再逐条问 Botler，Botler 的权限规则和审批卡就拦不到这些操作了。它做过的命令和改动仍会记在审计里。",
   "externalAgents.noAskMode.sandbox":
-    "它仍在 Pi Bot 的沙箱里：只能写放行的文件夹、只能连放行的网站。",
+    "它仍在 Botler 的沙箱里：只能写放行的文件夹、只能连放行的网站。",
   "externalAgents.noAskMode.windows":
     "Windows 上没有沙箱：它会以你的身份直接动这台电脑上的文件和程序，没有任何东西替你拦。",
   "externalAgents.noAskMode.undo": "随时可以在这里把模式切回来。",
@@ -180,9 +180,9 @@ export const externalAgentsZh = {
     "这个 Bot 的权限不允许启动外部 Agent：它的「运行命令」或「改文件」设成了「从不」。在 Bot 的权限里调整后再试。",
   "externalAgents.errors.agentSaid": "{name} 的原话：{detail}",
   "externalAgents.errors.dshProviderKeyMissing":
-    "DeepSeek Harness 里的 {provider} 没有保存 API 密钥。如果它在终端里能用，那是因为密钥放在终端的环境变量里，而 Pi Bot 启动的 DeepSeek Harness 读不到这些环境变量。请在终端运行 dsh web，打开「设置 → 模型」，点 {provider} 旁的「编辑」，在「API 密钥」里填好密钥并点「保存」（这样密钥存在 DeepSeek Harness 自己那里，不靠环境变量），然后回来再发一次。",
+    "DeepSeek Harness 里的 {provider} 没有保存 API 密钥。如果它在终端里能用，那是因为密钥放在终端的环境变量里，而 Botler 启动的 DeepSeek Harness 读不到这些环境变量。请在终端运行 dsh web，打开「设置 → 模型」，点 {provider} 旁的「编辑」，在「API 密钥」里填好密钥并点「保存」（这样密钥存在 DeepSeek Harness 自己那里，不靠环境变量），然后回来再发一次。",
   "externalAgents.errors.providerKeyMissing":
-    "{agent} 里的模型服务 {provider} 没有保存 API 密钥。如果它在终端里能用，那是因为密钥放在终端的环境变量里，而 Pi Bot 启动的 {agent} 读不到这些环境变量。请在 {agent} 自己的设置里保存这个密钥，然后回来再发一次。",
+    "{agent} 里的模型服务 {provider} 没有保存 API 密钥。如果它在终端里能用，那是因为密钥放在终端的环境变量里，而 Botler 启动的 {agent} 读不到这些环境变量。请在 {agent} 自己的设置里保存这个密钥，然后回来再发一次。",
   "externalAgents.panel.botDefaults": "这个 Bot 的默认",
   "externalAgents.panel.thisTopic": "这个话题",
   "externalAgents.panel.signIn": "没登录时在终端运行 {command}",
@@ -195,10 +195,10 @@ export const externalAgentsZh = {
   "externalAgents.unisolated.hint":
     "Windows 上没有命令沙箱：它直接在这台电脑上运行，只靠它自己的审批。",
   "externalAgents.unisolated.note":
-    "直接在这台电脑上运行，不经 Pi Bot 的沙箱；第一次使用前要你确认，它要动手前仍会在 Pi Bot 里弹审批卡。",
+    "直接在这台电脑上运行，不经 Botler 的沙箱；第一次使用前要你确认，它要动手前仍会在 Botler 里弹审批卡。",
   "externalAgents.commands.title": "{name} 的命令",
   "externalAgents.commands.noMatch": "{name} 没有匹配「{query}」的命令",
-  "externalAgents.commands.none": "{name} 还没告诉 Pi Bot 它有哪些命令",
+  "externalAgents.commands.none": "{name} 还没告诉 Botler 它有哪些命令",
   "externalAgents.commands.noneHint": "第一次对话后这里会列出它自己的命令；也可以直接输入后发送。",
   "externalAgents.commands.hint": "接着输入：{hint}",
   "externalAgents.commands.more": "还有 {count} 个，继续输入可以缩小范围",
@@ -232,12 +232,12 @@ export const externalAgentsZh = {
   "externalAgents.receipt.toolOutput": "步骤输出",
   "externalAgents.receipt.locations": "涉及的路径",
   "externalAgents.receipt.billing": "费用由 {name} 账号承担",
-  "externalAgents.receipt.billingCustom": "费用按 {name} 自己的设置计算，不经过 Pi Bot",
+  "externalAgents.receipt.billingCustom": "费用按 {name} 自己的设置计算，不经过 Botler",
   "externalAgents.receipt.plan": "{name} 的计划",
   "errors.agent_unavailable":
     "这个外部 Agent 现在启动不了：程序、适配器或沙箱不可用。请到这个 Bot 资料的「Agent」标签查看。",
   "errors.agent_external_request":
-    "这个外部 Agent 无法为受授权联系人的请求逐步审批。请选普通 Bot，或请主人在 Pi Bot 中发起。",
+    "这个外部 Agent 无法为已授权联系人的请求逐步审批。请选普通 Bot，或请主账号本人在 Botler 中发起。",
   "errors.agent_group_task_required":
     "这轮群聊没有分配任务。请在群聊中 @ 这个外部 Agent，或让统筹在计划里给它分配一个步骤。",
   "errors.agent_folder_required":
@@ -272,25 +272,25 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.memory.scopedNote":
     "Sends relevant notes of this Bot, the current group and the current project to the agent and its model provider. Never shares other Bots' or groups' notes. Off by default; turning it off cannot recall notes already sent.",
   "externalAgents.memory.extractionNote":
-    "Uses Pi Bot's configured memory model to propose notes from chats saved in Pi Bot. Notes require confirmation. Does not read the external agent's conversation history. Off by default.",
+    "Uses Botler's configured memory model to propose notes from chats saved in Botler. Notes require confirmation. Does not read the external agent's conversation history. Off by default.",
   "externalAgents.category": "External agents",
   "externalAgents.categoryHint":
-    "External agents are coding assistants already installed on your computer, used as Bots in Pi Bot.",
+    "External agents are coding assistants already installed on your computer, used as Bots in Botler.",
   "externalAgents.detectAgain": "Detect again",
   "externalAgents.detecting": "Checking what is installed on this computer…",
   "externalAgents.detectFailed": "Could not check the programs on this computer. Try again later.",
   "externalAgents.retry": "Retry",
   "externalAgents.privacyNote":
-    "Pi Bot checks whether these programs are installed (their paths and versions only) shortly after it starts and when you open this category. It never reads their accounts or chats.",
+    "Botler checks whether these programs are installed (their paths and versions only) shortly after it starts and when you open this category. It never reads their accounts or chats.",
   "externalAgents.installed": "Installed",
   "externalAgents.notInstalled": "Not installed",
   "externalAgents.installHelp": "How to install",
   "externalAgents.notFound": "Not found on this computer",
   "externalAgents.preview": "Preview",
   "externalAgents.agentNote.dsh":
-    "DeepSeek still calls DeepSeek Harness a developer preview: versions may not work with each other, so update to the latest one first if something goes wrong. Before the first use, run dsh web in a terminal, open Settings → Models and enter the API key for each provider you use (such as DeepSeek or OpenRouter), then click Apply. A key kept only in the terminal's environment variables cannot be seen by the DeepSeek Harness that Pi Bot starts. Pi Bot never reads or stores these keys.",
+    "DeepSeek still calls DeepSeek Harness a developer preview: versions may not work with each other, so update to the latest one first if something goes wrong. Before the first use, run dsh web in a terminal, open Settings → Models and enter the API key for each provider you use (such as DeepSeek or OpenRouter), then click Apply. A key kept only in the terminal's environment variables cannot be seen by the DeepSeek Harness that Botler starts. Botler never reads or stores these keys.",
   "externalAgents.agentSandboxNote.dsh":
-    "Runs in Pi Bot's sandbox without asking before each step: it can only change this topic's working folder and reach the websites listed above. When the sandbox blocks one of its commands, Pi Bot shows an approval card asking whether to run it for the agent. Everything it changes shows under Changes; its global settings and other launch profiles are read-only in the sandbox",
+    "Runs in Botler's sandbox without asking before each step: it can only change this topic's working folder and reach the websites listed above. When the sandbox blocks one of its commands, Botler shows an approval card asking whether to run it for the agent. Everything it changes shows under Changes; its global settings and other launch profiles are read-only in the sandbox",
   "externalAgents.localProgram": "{vendor} · installed {version}",
   "externalAgents.localProgramNoVersion": "{vendor} · found on this computer",
   "externalAgents.custom": "Custom launch command",
@@ -301,9 +301,9 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.create.subtitle": "Uses the {program} installed on your computer",
   "externalAgents.create.account": "Account and billing",
   "externalAgents.create.accountValue":
-    "{name}'s own sign-in, billed by {vendor}; Pi Bot never reads or stores its tokens",
+    "{name}'s own sign-in, billed by {vendor}; Botler never reads or stores its tokens",
   "externalAgents.create.accountValueCustom":
-    "Its own sign-in and billing; Pi Bot never reads or stores its tokens",
+    "Its own sign-in and billing; Botler never reads or stores its tokens",
   "externalAgents.create.trustd":
     "system certificate service (trustd: it fetches intermediate certificates outside the sandbox from addresses in the certificate, which the domain list above does not limit)",
   "externalAgents.create.write": "Where it can write",
@@ -313,12 +313,12 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.create.allow": "Also allowed",
   "externalAgents.create.allowNone": "Nothing",
   "externalAgents.create.run": "How it runs",
-  "externalAgents.create.modeSandbox": "In Pi Bot’s sandbox",
+  "externalAgents.create.modeSandbox": "In Botler’s sandbox",
   "externalAgents.create.modeWindows": "Unisolated (Windows)",
   "externalAgents.create.runSandbox":
-    "Inside Pi Bot's sandbox; before it acts it asks in Pi Bot with an approval card; what it changed shows in Changes. Its hooks, permission rules, plugin settings and the project's .git hooks are read-only there",
+    "Inside Botler's sandbox; before it acts it asks in Botler with an approval card; what it changed shows in Changes. Its hooks, permission rules, plugin settings and the project's .git hooks are read-only there",
   "externalAgents.create.runWindows":
-    "Windows has no command sandbox: it runs directly on this computer, guarded only by its own approvals; it still asks in Pi Bot before it acts",
+    "Windows has no command sandbox: it runs directly on this computer, guarded only by its own approvals; it still asks in Botler before it acts",
   "externalAgents.create.keychain": "keychain file (read-only)",
   "externalAgents.create.readOnlyPath": "{path} (read-only)",
   "externalAgents.create.dnsSocket":
@@ -328,7 +328,7 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.create.pty":
     "terminal devices (it runs every command in a pseudo-terminal; code in the sandbox can also open the devices of your other terminal windows on this computer)",
   "externalAgents.codexCommandApprovals":
-    "In Pi Bot sandbox mode, {name} sends commands to Pi Bot for approval before running them, unless a Codex rule already allows them. You can allow a command once, allow similar actions for this round, or use auto-approve (YOLO) for eligible commands.",
+    "In Botler sandbox mode, {name} sends commands to Botler for approval before running them, unless a Codex rule already allows them. You can allow a command once, allow similar actions for this round, or use auto-approve (YOLO) for eligible commands.",
   "externalAgents.create.adapter":
     "First use downloads {name}'s ACP adapter {package} {version} ({size}, pinned version, checked after download).",
   "externalAgents.create.footnote":
@@ -358,9 +358,9 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.custom.invalid": "Check the name, program, folders and domains.",
   "externalAgents.windows.title": "Run {name} without isolation on Windows?",
   "externalAgents.windows.body":
-    "Pi Bot has no command sandbox on Windows. {name} will read and write files and run commands directly on this computer as you, guarded only by its own approvals.",
+    "Botler has no command sandbox on Windows. {name} will read and write files and run commands directly on this computer as you, guarded only by its own approvals.",
   "externalAgents.windows.advice":
-    "Use it only in project folders you trust; it still asks in Pi Bot before it acts.",
+    "Use it only in project folders you trust; it still asks in Botler before it acts.",
   "externalAgents.windows.band":
     "Windows has no command sandbox: external agents run directly on this computer, guarded only by their own approvals. Each agent needs your confirmation before its first use.",
   "externalAgents.settings.added": "Added",
@@ -382,12 +382,12 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.settings.download": "Download",
   "externalAgents.settings.remove": "Remove",
   "externalAgents.settings.adapterNote":
-    "Adapters are downloaded at a pinned version and checked; a Pi Bot update brings newer ones.",
+    "Adapters are downloaded at a pinned version and checked; a Botler update brings newer ones.",
   "externalAgents.profile.kind": "External agent · {vendor}",
   "externalAgents.profile.program": "Program",
   "externalAgents.profile.account": "Account",
   "externalAgents.profile.accountValue": "{name}'s own sign-in",
-  "externalAgents.profile.accountNote": "Billed by {vendor}; Pi Bot never reads its tokens",
+  "externalAgents.profile.accountNote": "Billed by {vendor}; Botler never reads its tokens",
   "externalAgents.profile.sandbox": "Sandbox",
   "externalAgents.profile.canWrite": "Can write",
   "externalAgents.profile.canReach": "Can reach",
@@ -410,13 +410,13 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.session.botHint":
     "New topics start with these; topics already started keep their own choices.",
   "externalAgents.session.none":
-    "{name} has not told Pi Bot its settings yet; they appear here after the first turn.",
+    "{name} has not told Botler its settings yet; they appear here after the first turn.",
   "externalAgents.session.failed": "That did not change. Try again in a moment.",
   "externalAgents.noAskMode.title": "Switch to {mode}?",
   "externalAgents.noAskMode.body":
-    "In this mode {name} edits files and runs commands without asking Pi Bot first, so Pi Bot's permission rules and approval cards no longer stop them. Its commands and edits are still recorded in the audit log.",
+    "In this mode {name} edits files and runs commands without asking Botler first, so Botler's permission rules and approval cards no longer stop them. Its commands and edits are still recorded in the audit log.",
   "externalAgents.noAskMode.sandbox":
-    "It still runs in Pi Bot's sandbox: it can write only the folders allowed and reach only the sites allowed.",
+    "It still runs in Botler's sandbox: it can write only the folders allowed and reach only the sites allowed.",
   "externalAgents.noAskMode.windows":
     "Windows has no sandbox: it works directly on this computer's files and programs as you, and nothing stops it.",
   "externalAgents.noAskMode.undo": "You can switch the mode back here at any time.",
@@ -456,9 +456,9 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
     'This Bot\'s permissions do not allow starting an external agent: its "run commands" or "edit files" is set to Never. Change it in the Bot\'s permissions and try again.',
   "externalAgents.errors.agentSaid": "{name} said: {detail}",
   "externalAgents.errors.dshProviderKeyMissing":
-    "{provider} has no API key saved in DeepSeek Harness. If it works in your terminal, that is because the key is in the terminal's environment variables, which the DeepSeek Harness that Pi Bot starts cannot see. In a terminal, run dsh web, open Settings → Models, click Edit next to {provider}, enter the key under API key and click Apply (this saves it inside DeepSeek Harness instead of relying on environment variables), then come back and send again.",
+    "{provider} has no API key saved in DeepSeek Harness. If it works in your terminal, that is because the key is in the terminal's environment variables, which the DeepSeek Harness that Botler starts cannot see. In a terminal, run dsh web, open Settings → Models, click Edit next to {provider}, enter the key under API key and click Apply (this saves it inside DeepSeek Harness instead of relying on environment variables), then come back and send again.",
   "externalAgents.errors.providerKeyMissing":
-    "The model provider {provider} has no API key saved in {agent}. If it works in your terminal, that is because the key is in the terminal's environment variables, which the {agent} that Pi Bot starts cannot see. Save the key in {agent}'s own settings, then come back and send again.",
+    "The model provider {provider} has no API key saved in {agent}. If it works in your terminal, that is because the key is in the terminal's environment variables, which the {agent} that Botler starts cannot see. Save the key in {agent}'s own settings, then come back and send again.",
   "externalAgents.panel.botDefaults": "This Bot's defaults",
   "externalAgents.panel.thisTopic": "This topic",
   "externalAgents.panel.signIn": "If it is not signed in, run {command} in a terminal",
@@ -472,7 +472,7 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.unisolated.hint":
     "Windows has no command sandbox: it runs directly on this computer, guarded only by its own approvals.",
   "externalAgents.unisolated.note":
-    "Runs directly on this computer, outside Pi Bot's sandbox; you confirm it before its first use, and it still asks in Pi Bot before it acts.",
+    "Runs directly on this computer, outside Botler's sandbox; you confirm it before its first use, and it still asks in Botler before it acts.",
   "externalAgents.commands.title": "{name} commands",
   "externalAgents.commands.noMatch": "No {name} command matches “{query}”",
   "externalAgents.commands.none": "{name} has not listed its commands yet",
@@ -511,12 +511,12 @@ export const externalAgentsEn: { [K in keyof typeof externalAgentsZh]: string } 
   "externalAgents.receipt.toolOutput": "Step output",
   "externalAgents.receipt.locations": "Paths involved",
   "externalAgents.receipt.billing": "Billed to your {name} account",
-  "externalAgents.receipt.billingCustom": "Any cost follows {name}'s own setup, not Pi Bot",
+  "externalAgents.receipt.billingCustom": "Any cost follows {name}'s own setup, not Botler",
   "externalAgents.receipt.plan": "{name}'s plan",
   "errors.agent_unavailable":
     "This external agent cannot start right now: its program, adapter or sandbox is unavailable. See the Agent tab of this Bot's panel.",
   "errors.agent_external_request":
-    "This external agent cannot ask for approval on each action for an authorized contact. Choose a regular Bot or ask the owner to start it in Pi Bot.",
+    "This external agent cannot ask for approval on each action for an authorized contact. Choose a regular Bot or ask the owner to start it in Botler.",
   "errors.agent_group_task_required":
     "This group turn had no assigned task. Mention the external agent in the group or have the coordinator assign it a plan step.",
   "errors.agent_folder_required":

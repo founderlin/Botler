@@ -144,7 +144,7 @@ export function startBrainHost(options: BrainHostOptions) {
   // The user's own browser lives as long as this process, across brain restarts. Created in
   // the background so startup never waits on it; until then nothing is routed to it.
   // Run the native-messaging bridge on the bundled console Node runtime (unpacked from app.asar)
-  // rather than Pi Bot's GUI-subsystem Electron executable so binary stdio pipes work on Windows.
+  // rather than Botler's GUI-subsystem Electron executable so binary stdio pipes work on Windows.
   const nativeHost = (() => {
     try {
       const entry = unpackedPath(join(options.outputDir, "browser-native-host.js"));

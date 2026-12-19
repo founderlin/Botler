@@ -26,7 +26,7 @@ function item(asset: Asset): PhoneMediaItem {
       ? { durationMs: Math.round(Math.max(0, asset.duration) * 1000) }
       : {}),
     // iOS lists location presence for every asset; Android hides it without the media-location
-    // permission, which Pi Bot never requests, so there the phone cannot tell.
+    // permission, which Botler never requests, so there the phone cannot tell.
     hasLocation: Platform.OS === "ios" ? !!asset.location : null,
   };
 }
@@ -37,7 +37,7 @@ export async function requestMediaRead() {
   return answer.granted;
 }
 
-/** iPhone "selected photos only": the system picker adds (or removes) photos Pi Bot may see. */
+/** iPhone "selected photos only": the system picker adds (or removes) photos Botler may see. */
 export async function pickMoreMedia() {
   await presentPermissionsPickerAsync([...KINDS]);
 }
@@ -45,7 +45,7 @@ export async function pickMoreMedia() {
 /**
  * Maintainers 2026-11-12: viewing a listed photo always failed on Android with "not found". On Android
  * 10+ getAssetInfoAsync always reads the photo's GPS location and throws without the
- * media-location permission, which Pi Bot deliberately never requests. Android prepares the image
+ * media-location permission, which Botler deliberately never requests. Android prepares the image
  * from the address the list returned instead (no location is read); the computer lists before it
  * views, and an unknown id is answered "not found, list again".
  */

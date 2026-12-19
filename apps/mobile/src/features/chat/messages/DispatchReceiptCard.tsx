@@ -105,7 +105,7 @@ function DispatchReceipt({ item }: { item: PiDispatch }) {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Icon name={ICONS[item.status]} color={tone} size={16} />
           <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: colors.text }}>
-            {t(`dispatch.title.${item.status}`, { target: item.targetName, pi: "Pi" })}
+            {t(`dispatch.title.${item.status}`, { target: item.targetName, pi: "Botler" })}
           </Text>
         </View>
         {rows.map(([label, value]) => (

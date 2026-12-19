@@ -264,3 +264,20 @@
   color: var(--on-tone);
   font-size: 12px;
 }
+
+[data-brief] .card {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+[data-brief] .card .top {
+  background: transparent;
+  padding: 0;
+  color: var(--text2);
+}
+[data-brief] .card .icon {
+  display: none;
+}
+[data-brief] .card:not(:has([aria-expanded="true"])) .origin {
+  display: none;
+}

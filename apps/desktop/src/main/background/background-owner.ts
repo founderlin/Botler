@@ -37,7 +37,7 @@ import { isAppUrl, parseAppUrl } from "../window/app-url.ts";
 import { desktopLaunchEnvironment, loginItemSyncEnabled } from "../window/login-item-scope.ts";
 import type { ProviderLinkInbox } from "../window/provider-link-inbox.ts";
 import { readSystemLocale } from "../window/system-locale.ts";
-import { createTray, notifyKeyringRestart, notifyLoginDefault } from "../window/tray.ts";
+import { createTray, notifyKeyringRestart } from "../window/tray.ts";
 import { createBackgroundBrainCycle } from "./background-brain-cycle.ts";
 import { createBackgroundClientLifetime } from "./background-client-lifetime.ts";
 import { reserveDescriptor } from "./background-directory.ts";
@@ -52,6 +52,7 @@ import { createBackgroundServer } from "./background-server.ts";
 import { createBackgroundSleepOwner } from "./background-sleep-owner.ts";
 import { createKeyringRecovery, createKeyringSessionGate } from "./keyring-recovery.ts";
 import { watchKeyringSession } from "./keyring-session.ts";
+import { macKeychainAccess } from "./mac-keychain-access.ts";
 import { watchMainLoop } from "./main-loop-watch.ts";
 import { createProviderImportReview } from "./provider-import-review.ts";
 import { createWindowsBackgroundSecurity } from "./windows-background-security.ts";
@@ -116,7 +117,7 @@ export async function startBackgroundOwner(options: {
   let foreground = false;
   let island: ReturnType<typeof createLiveIsland> | undefined;
   // The window whose focus hides the live island. Another client (a second window, the CLI)
-  // leaving must not bring the island over a Pi Bot window that is still in front.
+  // leaving must not bring the island over a Botler window that is still in front.
   let focusedClient: string | undefined;
   const setForeground = (client: string, focused: boolean) => {
     if (focused) focusedClient = client;
@@ -212,11 +213,23 @@ export async function startBackgroundOwner(options: {
       return accepted ? "committed" : "deferred";
     },
   });
+  const keychain =
+    process.platform === "darwin"
+      ? await macKeychainAccess(options.dataDir, options.version, () =>
+          options.logger.warn("Unable to persist local Keychain preference"),
+        )
+      : undefined;
   const storage = createSecureStorage(safeStorage, options.logger, {
     platform: process.platform,
+    permitted: keychain?.permitted,
     health: {
       ready: () => !stopped && gate.ready(),
       failed: (reason) => {
+        if (keychain) {
+          // A slow or declined system sheet must never trigger an unattended restart.
+          if (reason !== "timeout") keychain.denied();
+          return;
+        }
         // A timeout while a GUI window is attached or auto-restart is unsupported typically means
         // the OS keyring is waiting for the user to create or unlock it—do not ask for a restart.
         if (reason === "timeout" && (!sleepOwner || clients.size > 0)) {
@@ -227,7 +240,10 @@ export async function startBackgroundOwner(options: {
         }
         recovery.failed(reason);
       },
-      healthy: () => recovery.healthy(),
+      healthy: () => {
+        keychain?.healthy();
+        recovery.healthy();
+      },
     },
   });
 
@@ -338,7 +354,10 @@ export async function startBackgroundOwner(options: {
       instance: reservation?.descriptor.instance,
       version: options.version,
       startedAt,
-      preferences,
+      preferences: keychain
+        ? { ...preferences, keychainEnabled: keychain.state() !== "off" }
+        : preferences,
+      ...(keychain ? { keychainState: keychain.state() } : {}),
       effectiveExitBehavior:
         process.platform === "darwin" || process.platform === "win32"
           ? preferences.exitBehavior
@@ -405,7 +424,6 @@ export async function startBackgroundOwner(options: {
     const current = brain;
     if (loginPolicyStarted || stopped || !childReady || !current || !settings) return;
     loginPolicyStarted = true;
-    const onboardingCompleted = settings.onboardingCompleted;
     // Not in the control lane: a window's attach right after ready must not queue behind OS
     // service-manager calls. Preference changes wait for it through managementWork instead.
     const previous = managementWork;
@@ -413,9 +431,7 @@ export async function startBackgroundOwner(options: {
       await previous;
       if (stopped || brain !== current) return;
       const result = await applyLoginPolicy({
-        platform: process.platform,
         preferences,
-        onboardingCompleted,
         management,
         write: (value) => current.preferences(value),
       });
@@ -423,10 +439,6 @@ export async function startBackgroundOwner(options: {
       preferences = result.preferences;
       managementState = result.management;
       syncTray();
-      if (result.defaulted) {
-        options.logger.info("audit background start-at-login default applied");
-        notifyLoginDefault(language);
-      }
     })();
     managementWork = pending.then(
       () => {},
@@ -572,7 +584,7 @@ export async function startBackgroundOwner(options: {
     /* Only isolated file converters may have windows here. */
   };
   app.on("window-all-closed", windowsClosed);
-  // With no window open, macOS may hand a pibot:// link to this process instead of the GUI.
+  // With no window open, macOS may hand a botler:// link to this process instead of the GUI.
   const openUrl = (event: Electron.Event, url: string) => {
     event.preventDefault();
     if (!isAppUrl(url)) return;
@@ -622,6 +634,7 @@ export async function startBackgroundOwner(options: {
       options.providerLinks?.subscribe((intent) => providerImport.offer(intent)) ?? (() => {}),
     );
     lifetime.own(() => storage.dispose());
+    if (keychain) lifetime.own(() => keychain.flushed());
     lifetime.own(() => recovery.dispose());
     lifetime.own(
       watchKeyringSession({
@@ -799,6 +812,36 @@ export async function startBackgroundOwner(options: {
               current.navigate(control.target);
               return null;
             case "preferences": {
+              if (control.patch.keychainEnabled !== undefined) {
+                if (!keychain || Object.keys(control.patch).length !== 1)
+                  throw new RpcError(RpcErrorCodes.unsupported, "keychain_preference_unavailable");
+                const enabled = control.patch.keychainEnabled;
+                if (enabled && !gate.ready())
+                  throw new RpcError(
+                    RpcErrorCodes.secretsUnavailable,
+                    "secure_storage_session_pending",
+                  );
+                await keychain.set(enabled);
+                options.logger.info(
+                  JSON.stringify({
+                    module: "host",
+                    event: "keychain_preference",
+                    enabled,
+                    audit: true,
+                  }),
+                );
+                if (enabled && keychain.state() === "checking") {
+                  // Never block the owner control queue on the system authorization sheet.
+                  void storage.isAsyncEncryptionAvailable().then(
+                    (ok) => (ok ? keychain.healthy() : keychain.denied()),
+                    (error) => {
+                      // The native probe can still settle after the caller's timeout.
+                      if (error?.message !== "secure_storage_timeout") keychain.denied();
+                    },
+                  );
+                }
+                return state();
+              }
               // The sign-in policy may still be writing the same preferences.
               await managementWork;
               const current = brain;
@@ -884,6 +927,7 @@ export async function startBackgroundOwner(options: {
     const makeTray = () =>
       createTray({
         resourcesDir: fileURLToPath(new URL("../../resources/", import.meta.url)),
+        logo: settings?.botlerLogo,
         language,
         open,
         show: (view) => navigate({ view }),
@@ -981,6 +1025,7 @@ export async function startBackgroundOwner(options: {
       createWindow: (input) => ownedIsland.createGuardWindow(input),
       createOverlay: (input) =>
         createAgentOverlayWindow({
+          logo: () => settings?.botlerLogo,
           outputDir: options.outputDir,
           logger: options.logger,
           onAction: input.onAction,
@@ -1047,6 +1092,7 @@ export async function startBackgroundOwner(options: {
         onLoginItem: () => {},
         onSettings: (next) => {
           if (stopped) return;
+          const logoChanged = settings?.botlerLogo !== next.botlerLogo;
           settings = next;
           runLoginPolicy();
           nativeTheme.themeSource = next.theme;
@@ -1054,7 +1100,7 @@ export async function startBackgroundOwner(options: {
           const changed = language !== nextLanguage;
           language = nextLanguage;
           island?.settings(next, nextLanguage);
-          syncTray(changed);
+          syncTray(changed || logoChanged);
           tray?.refresh();
           server?.broadcast({ kind: "settings", settings: next });
         },

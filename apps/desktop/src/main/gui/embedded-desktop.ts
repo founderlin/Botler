@@ -17,6 +17,7 @@ import { createComputerHost } from "../computer/computer-host.ts";
 import { createLiveIsland } from "../island/live-island.ts";
 import { startAppUpdates } from "../updates/update-bridge.ts";
 import { installAppMenu } from "../window/app-menu.ts";
+import { setBotlerDockIcon } from "../window/botler-brand.ts";
 import { readSystemLocale } from "../window/system-locale.ts";
 import { createTray, notifyBackground } from "../window/tray.ts";
 import { createWindow } from "../window/window.ts";
@@ -100,6 +101,7 @@ export async function startEmbeddedDesktop(options: {
     logger,
     signal: startup.signal,
   });
+  let logo: Parameters<typeof createTray>[0]["logo"];
   let language = resolveLanguage("system", systemLocale);
   if (quitting) return;
   const { window, takeSkillDrop, reloadWindow } = createWindow({
@@ -156,6 +158,7 @@ export async function startEmbeddedDesktop(options: {
   let trayBackground: BackgroundPresentation = { lifecycle: "starting" };
   const trayOptions = (): Parameters<typeof createTray>[0] => ({
     resourcesDir: fileURLToPath(new URL("../../resources/", import.meta.url)),
+    logo,
     language,
     open: () => openWindow?.(),
     show: (view) => {
@@ -251,7 +254,7 @@ export async function startEmbeddedDesktop(options: {
     outputDir,
     createWindow: (input) => ownedIsland.createGuardWindow(input),
     createOverlay: (input) =>
-      createAgentOverlayWindow({ outputDir, logger, onAction: input.onAction }),
+      createAgentOverlayWindow({ outputDir, logger, logo: () => logo, onAction: input.onAction }),
   });
   computer = createComputerHost({
     logger,
@@ -305,8 +308,14 @@ export async function startEmbeddedDesktop(options: {
       nativeTheme.themeSource = settings.theme;
       const nextLanguage = resolveLanguage(settings.language, systemLocale);
       ownedIsland.settings(settings, nextLanguage);
+      if (logo !== settings.botlerLogo) setBotlerDockIcon(settings.botlerLogo);
       installAppMenu(nextLanguage, menuNavigation, reloadWindow, options.dev);
-      if (language !== nextLanguage || trayVisible !== settings.showTrayIcon) {
+      if (
+        language !== nextLanguage ||
+        trayVisible !== settings.showTrayIcon ||
+        logo !== settings.botlerLogo
+      ) {
+        logo = settings.botlerLogo;
         language = nextLanguage;
         trayVisible = settings.showTrayIcon;
         tray?.destroy();

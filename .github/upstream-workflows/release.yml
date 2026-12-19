@@ -518,7 +518,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: resident-linux
-          path: dist/resident/PiBot-Resident-*-linux-*.tar.gz
+          path: dist/resident/Botler-Resident-*-linux-*.tar.gz
           if-no-files-found: error
 
   build-android:
@@ -685,7 +685,7 @@ jobs:
           [ -f "dist/runner/installer/Pi Bot Runner Setup ${VERSION}.exe" ] && cp "dist/runner/installer/Pi Bot Runner Setup ${VERSION}.exe" "release-assets/PiBot-Runner-${VERSION}-win-x64.exe"
           [ -f "dist/runner/installer/pibot-runner_${VERSION}_amd64.deb" ] && cp "dist/runner/installer/pibot-runner_${VERSION}_amd64.deb" "release-assets/PiBot-Runner-${VERSION}-linux-x64.deb"
           [ -f "apps/mobile/android/app/build/outputs/apk/release/app-release.apk" ] && cp "apps/mobile/android/app/build/outputs/apk/release/app-release.apk" "release-assets/PiBot-${VERSION}-android.apk"
-          if [ -d dist/resident ]; then cp dist/resident/PiBot-Resident-*-linux-*.tar.gz release-assets/; fi
+          if [ -d dist/resident ]; then cp dist/resident/Botler-Resident-*-linux-*.tar.gz release-assets/; fi
           (cd release-assets && sha256sum * > SHA256SUMS)
           node - <<'EOF'
           import { readFileSync, writeFileSync } from "node:fs";

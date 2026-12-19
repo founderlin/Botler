@@ -139,7 +139,7 @@ export function createAppUpdater(options: AppUpdaterOptions) {
   const updater: Promise<ElectronUpdater | undefined> = loaded.then((module) => {
     if (!module) return undefined;
     const instance = module.autoUpdater;
-    // electron-updater logs feed URLs and file paths; Pi Bot logs its own state changes.
+    // electron-updater logs feed URLs and file paths; Botler logs its own state changes.
     instance.logger = null;
     instance.autoDownload = false;
     // After 「稍后」 on the second prompt the staged update installs on the next normal quit.
@@ -155,7 +155,7 @@ export function createAppUpdater(options: AppUpdaterOptions) {
     const feedUrl = options.channel === "rc" ? RC_UPDATE_FEED_URL : UPDATE_FEED_URL;
     instance.setFeedURL({ provider: "generic", url: feedUrl });
     // Electron-updater adds a persistent random `x-user-staging-id` to every check (staged
-    // rollouts, which Pi Bot does not use); request headers override it with a constant, and the
+    // rollouts, which Botler does not use); request headers override it with a constant, and the
     // User-Agent carries only version and platform so the update server can count checks.
     instance.requestHeaders = baseHeaders;
     const progress = (info: ProgressInfo) => {
@@ -384,7 +384,7 @@ export function createAppUpdater(options: AppUpdaterOptions) {
     logger.info(`Installing update ${state.version} and restarting`);
     if (options.platform === "win32") {
       // Non-silent NSIS with --force-run: build/installer.nsh skips wizard prompts, shows the
-      // native install progress bar during extraction, and relaunches Pi Bot automatically.
+      // native install progress bar during extraction, and relaunches Botler automatically.
       instance.autoRunAppAfterInstall = true;
       instance.quitAndInstall(false, true);
     } else {

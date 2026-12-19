@@ -20,7 +20,7 @@ export function piSystemPrompt(
   model: ModelInfo,
   providerName: string,
   persona: string = piPersonas[language],
-  botName = "Pi",
+  botName = "Botler",
   capabilities = "",
 ): string {
   const provider = runtimeLabel(providerName, 80);

@@ -13,7 +13,10 @@ import {
 import { Button, SegmentedControl } from "@pibot/ui";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
-import { browserExtensionStores } from "../../app/browser-extension-store.ts";
+import {
+  browserExtensionBundles,
+  openExtensionBundle,
+} from "../../app/browser-extension-bundles.ts";
 
 type BrowserExtensionStatus = z.infer<typeof BrowserExtensionStatusSchema>;
 type ExtensionState = BrowserExtensionStatus["extension"];
@@ -89,7 +92,7 @@ export function BrowserSettings() {
   }[extension];
   const browser = status?.defaultBrowser;
   const browserName = browser?.name || t("settings.browserUnknown");
-  const store = browser && browserExtensionStores[browser.id];
+  const bundle = browser && browserExtensionBundles[browser.id];
   return (
     <SettingsPage>
       <TaskStatus task={task} />
@@ -111,10 +114,9 @@ export function BrowserSettings() {
                 {status.needsApproval && ` · ${t("settings.browserExtensionNeedsApproval")}`}
                 {status.activeBrowser &&
                   ` · ${t("settings.browserExtensionActive", { name: status.activeBrowser.name })}`}
-                {browser?.id === "edge" &&
-                  store &&
+                {bundle &&
                   extension === "not_installed" &&
-                  ` · ${t("settings.browserExtensionEdgeHelp")}`}
+                  ` · ${t(bundle === "firefox" ? "settings.browserExtensionFirefoxHelp" : "settings.browserExtensionStoreHelp")}`}
                 {browser?.id === "safari" &&
                   extension === "unsupported" &&
                   ` · ${t("settings.browserExtensionSafariHelp")}`}
@@ -131,10 +133,11 @@ export function BrowserSettings() {
               {t("settings.browserExtensionCheck")}
             </Button>
           )}
-          {store && extension === "not_installed" && (
+          {bundle && extension === "not_installed" && (
             <Button
               variant="secondary"
-              onClick={() => window.open(store, "_blank", "noopener,noreferrer")}
+              disabled={task.busy}
+              onClick={() => void task.run(() => openExtensionBundle(bundle))}
             >
               {t("settings.browserExtensionInstall")}
             </Button>

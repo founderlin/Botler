@@ -23,7 +23,9 @@ export function RoutineItem({
   pausedUntil,
   asOf,
   open,
+  readOnly = false,
 }: {
+  readOnly?: boolean;
   routine: Routine;
   /** Loaded once per Bot by the list (useRoutineBots). */
   bot: RoutineBot | undefined;
@@ -109,7 +111,7 @@ export function RoutineItem({
         }
         label={`${bot?.name ?? routine.botId} · ${stateLabel}`}
       />
-      <button type="button" className={styles.open} onClick={open}>
+      <button type="button" className={styles.open} disabled={readOnly} onClick={open}>
         <strong className={styles.itemTitle}>{routine.name}</strong>
         <span className={styles.note}>{bot?.name ?? routine.botId}</span>
         <Chip
@@ -125,6 +127,7 @@ export function RoutineItem({
           )}
           {stateLabel}
         </Chip>
+        <span className={styles.itemSummary}>{routine.instructions}</span>
         <span className={styles.note}>{routineScheduleSummary(routine, language, t)}</span>
         {checkSummary && (
           <span className={styles.checkStats}>{routineCheckStatsLine(checkSummary, t)}</span>
@@ -193,11 +196,13 @@ export function RoutineItem({
         <span className={styles.itemNext}>
           {t("routines.next")} · {nextLabel}
         </span>
+        {!readOnly && <span className={styles.detailLink}>{t("botler.routine.manage")}</span>}
       </button>
       <Switch
         label={`${t("routines.enabled")} · ${routine.name}`}
         checked={routine.enabled}
         disabled={
+          readOnly ||
           action.disabled ||
           !!routine.deletedAt ||
           (!routine.enabled && (enablingBlocked || !!consumed))
@@ -207,7 +212,7 @@ export function RoutineItem({
             void action.run(() => peer.call("routines.setEnabled", { id: routine.id, enabled }));
         }}
       />
-      {checkSummary?.failureNoticeActive && (
+      {!readOnly && checkSummary?.failureNoticeActive && (
         <div role="alert" className={styles.checkFailureStrip}>
           <p className={styles.checkFailureText}>
             {t("routines.checkFirst.failureNoticeInline", {

@@ -10,6 +10,6 @@ The open-source release does not offer Google OAuth as a ready-to-use Gmail logi
 
 - 应用专用密码 / App password：填写邮箱和 16 位应用专用密码。
 
-应用专用密码只用于本机 IMAP/SMTP 连接，保存在 Pi Bot 的访问令牌中。请在 Google 账号开启两步验证后创建应用专用密码，不要填写普通登录密码。
+应用专用密码只用于本机 IMAP/SMTP 连接，保存在 Botler 的访问令牌中。请在 Google 账号开启两步验证后创建应用专用密码，不要填写普通登录密码。
 
-The app password is used only for the local IMAP/SMTP connection and is stored in Pi Bot's access-token store. Enable 2-Step Verification in Google before creating it; do not enter your normal sign-in password.
+The app password is used only for the local IMAP/SMTP connection and is stored in Botler's access-token store. Enable 2-Step Verification in Google before creating it; do not enter your normal sign-in password.

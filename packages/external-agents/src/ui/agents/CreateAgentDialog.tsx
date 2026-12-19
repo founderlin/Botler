@@ -219,7 +219,7 @@ export function CreateAgentDialog({
             onValueChange={() => undefined}
           />
           <p className={styles.note}>
-            {/* An agent that does not ask inside Pi Bot's sandbox says so in place of the usual line. */}
+            {/* An agent that does not ask inside Botler's sandbox says so in place of the usual line. */}
             {t(
               windows
                 ? "externalAgents.create.runWindows"

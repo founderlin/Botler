@@ -50,7 +50,8 @@ export async function exerciseTray(f: M3Fixture) {
                 "const c=globalThis.__pibotM3TrayFixture;" +
                 "export const Menu={buildFromTemplate:r=>(c.rows=r,{on(){}})};" +
                 "export const nativeTheme={shouldUseDarkColors:false,on(){c.listeners++},off(){c.listeners--}};" +
-                "export const nativeImage={createFromPath:()=>({setTemplateImage(){},toPNG(){return Buffer.alloc(0)}}),createEmpty:()=>({addRepresentation(){}})};" +
+                "export const app={getAppPath:()=>process.cwd()};" +
+                "export const nativeImage={createFromPath:()=>({isEmpty:()=>true,setTemplateImage(){},toPNG(){return Buffer.alloc(0)}}),createEmpty:()=>({addRepresentation(){}})};" +
                 "export class Tray{setToolTip(){}setContextMenu(){}setImage(){}on(){}destroy(){c.destroyed=true}}" +
                 "export class Notification{static isSupported(){return false}show(){}}",
             }));

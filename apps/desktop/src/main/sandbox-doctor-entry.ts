@@ -42,7 +42,7 @@ export async function startSandboxDoctor(env: Readonly<NodeJS.ProcessEnv>, resou
   process.once("SIGTERM", interrupt);
   try {
     process.stdout.write(
-      "Pi Bot 沙箱自检 / Sandbox doctor\n固定诊断规则（仅 example.com）；不读取或改变应用设置。 / Fixed diagnostic profile (example.com only); app settings are not read or changed.\n",
+      "Botler 沙箱自检 / Sandbox doctor\n固定诊断规则（仅 example.com）；不读取或改变应用设置。 / Fixed diagnostic profile (example.com only); app settings are not read or changed.\n",
     );
     if (process.platform === "win32")
       process.stdout.write(

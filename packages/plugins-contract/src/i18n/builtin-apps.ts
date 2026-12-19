@@ -27,7 +27,7 @@ export const builtinAppsZh = {
   "builtinApps.media-desk.description":
     "从一句话灵感生成口播脚本或文章、标题、封面与配图提示词、分镜脚本，并从样稿提炼写作风格",
   "builtinApps.language-packs.name": "语言包",
-  "builtinApps.language-packs.description": "用中文、English 以外的语言显示 Pi Bot",
+  "builtinApps.language-packs.description": "用中文、English 以外的语言显示 Botler",
 } as const;
 
 export const builtinAppsEn: Record<keyof typeof builtinAppsZh, string> = {
@@ -47,5 +47,5 @@ export const builtinAppsEn: Record<keyof typeof builtinAppsZh, string> = {
   "builtinApps.media-desk.description":
     "Turn one idea into a voiceover script or article, titles, cover and illustration prompts, a storyboard, and an extracted writing style",
   "builtinApps.language-packs.name": "Language packs",
-  "builtinApps.language-packs.description": "Show Pi Bot in a language other than 中文 or English",
+  "builtinApps.language-packs.description": "Show Botler in a language other than 中文 or English",
 };

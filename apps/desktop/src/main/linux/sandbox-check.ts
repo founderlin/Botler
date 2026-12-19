@@ -11,8 +11,8 @@ import { type TranslationKey, t } from "@pibot/i18n";
 import { installedFromDeb } from "./package-type.ts";
 
 /**
- * This check runs on the bundled helper Node (Pi Bot's executable has RunAsNode off);
- * the launcher names Pi Bot's own binary for the Chromium probe.
+ * This check runs on the bundled helper Node (Botler's executable has RunAsNode off);
+ * the launcher names Botler's own binary for the Chromium probe.
  */
 function appBinary() {
   const binary = process.env.PIBOT_APP_BINARY;

@@ -263,7 +263,7 @@ export class Notices {
     const botName =
       (await this.directory
         .name({ kind: "bot", botId: routine?.botId ?? botId }, this.signal)
-        .catch(() => undefined)) ?? "Pi";
+        .catch(() => undefined)) ?? "Botler";
 
     // 1. Explicit Routine IM Delivery: post result directly to configured IM chat under Bot identity.
     const imDelivery = routine?.imDelivery;
@@ -422,7 +422,7 @@ export class Notices {
     if (!settings.events.background_done) return;
     const bot =
       (await this.directory.name({ kind: "bot", botId }, this.signal).catch(() => undefined)) ??
-      "Pi";
+      "Botler";
     this.deliver(this.t()["channels.im.notice.background_done"].replace("{bot}", bot));
   }
 
@@ -437,7 +437,7 @@ export class Notices {
     if (!settings.events.background_done) return;
     const bot =
       (await this.directory.name({ kind: "bot", botId }, this.signal).catch(() => undefined)) ??
-      "Pi";
+      "Botler";
     const head = this.t()["channels.im.notice.background_done"].replace("{bot}", bot);
     this.deliver(settings.summaries && title ? `${head}\n${title}` : head);
   }
@@ -517,7 +517,7 @@ export class Notices {
     const t = this.t();
     const bot =
       (await this.directory.name({ kind: "bot", botId }, this.signal).catch(() => undefined)) ??
-      "Pi";
+      "Botler";
     const key =
       kind === "run_failed" ? "channels.im.notice.run_failed" : "channels.im.notice.reply_done";
     const head = t[key].replace("{bot}", bot);

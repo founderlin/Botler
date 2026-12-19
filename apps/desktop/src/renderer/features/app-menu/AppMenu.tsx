@@ -1,11 +1,19 @@
 import { ChatFontSizeSchema } from "@pibot/protocol";
 import { useNavigation, useRpc, useSettings } from "@pibot/renderer-kit";
-import { Avatar, Button, type IconName, IconTile, SegmentedControl, type Tone } from "@pibot/ui";
+import {
+  Avatar,
+  Button,
+  Icon,
+  type IconName,
+  IconTile,
+  SegmentedControl,
+  type Tone,
+} from "@pibot/ui";
 import { useState } from "react";
 import { languageSegmentControl } from "../settings/language-options.ts";
 import { AboutYouMenuItem } from "./AboutYouMenuItem.tsx";
 import { AppDialog } from "./AppDialog.tsx";
-import { AboutPanel, FeedbackPanel, openWebsite } from "./AppPanels.tsx";
+import { AboutPanel, FeedbackPanel } from "./AppPanels.tsx";
 import { AvatarUpload } from "./AvatarUpload.tsx";
 import styles from "./app-menu.module.css";
 import { ConversationImportDialog } from "./conversation-import/ConversationImportDialog.tsx";
@@ -34,8 +42,15 @@ export function AppMenu() {
     enLabel: t("language.en"),
   });
   const [menu, setMenu] = useState<{ opener: HTMLElement; x: number; y: number }>(),
-    [panel, setPanel] = useState<MenuPanel>(),
-    [failed, setFailed] = useState(false);
+    [panel, setPanel] = useState<MenuPanel>();
+  const profile = (size: number) =>
+    settings?.userAvatar ? (
+      <Avatar size={size} image={settings.userAvatar} label={t("appMenu.profile")} />
+    ) : (
+      <span className={styles.profileIcon} style={{ width: size, height: size }}>
+        <Icon name="user" size={Math.round(size * 0.52)} />
+      </span>
+    );
   const show = (next: MenuPanel) => {
     setMenu(undefined);
     setPanel(next);
@@ -51,20 +66,12 @@ export function AppMenu() {
         aria-expanded={!!menu}
         onClick={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
-          setFailed(false);
           setMenu(
             menu ? undefined : { opener: event.currentTarget, x: rect.left, y: rect.top - 360 },
           );
         }}
       >
-        <Avatar
-          size={36}
-          shape="blob"
-          color="violet"
-          eyes="marks"
-          image={settings?.userAvatar}
-          label={t("appMenu.profile")}
-        />
+        {profile(36)}
       </button>
       {menu && (
         <MenuPopover {...menu} close={() => setMenu(undefined)}>
@@ -74,7 +81,7 @@ export function AppMenu() {
             className={styles.profile}
             onClick={() => show("profile")}
           >
-            <Avatar size={38} image={settings?.userAvatar} label={t("appMenu.profile")} />
+            {profile(38)}
             <span>
               {t("appMenu.profile")}
               <small>{t("appMenu.editAvatar")}</small>
@@ -131,20 +138,6 @@ export function AppMenu() {
             <IconTile icon="settings" tone="blue" size="sm" />
             {t("settings.title")}
           </Button>
-          <Button
-            variant="ghost"
-            role="menuitem"
-            disabled={!peer}
-            onClick={() =>
-              void openWebsite(peer).then(
-                () => setMenu(undefined),
-                () => setFailed(true),
-              )
-            }
-          >
-            <IconTile icon="globe" tone="teal" size="sm" />
-            {t("appMenu.website")}
-          </Button>
           <AboutYouMenuItem close={() => setMenu(undefined)} />
           <Button
             variant="ghost"
@@ -164,15 +157,6 @@ export function AppMenu() {
             {t("appMenu.feedback")}
           </Button>
           <div className={styles.separator} />
-          <Button variant="ghost" role="menuitem" disabled={!peer} onClick={() => show("updates")}>
-            <IconTile icon="refresh" tone="green" size="sm" />
-            {t("appMenu.updates")}
-          </Button>
-          {failed && (
-            <p role="alert" className={styles.error}>
-              {t("workspace.failed")}
-            </p>
-          )}
         </MenuPopover>
       )}
       <ConversationImportDialog
@@ -190,9 +174,7 @@ export function AppMenu() {
           {panel === "updates" && <UpdatesPanel />}
           {panel === "profile" && (
             <>
-              <div className={styles.brand}>
-                <Avatar size={80} image={settings?.userAvatar} label={t("appMenu.profile")} />
-              </div>
+              <div className={styles.brand}>{profile(80)}</div>
               <AvatarUpload
                 image={settings?.userAvatar}
                 disabled={!peer}

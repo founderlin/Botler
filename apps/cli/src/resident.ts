@@ -151,7 +151,7 @@ async function serve(dataDir: string, name?: string, container = false) {
     const current = await brain.client.call("remote.settings.get", undefined);
     await updateRemote(
       brain,
-      name ?? (current.desktopName === "Pi Bot" ? hostname().slice(0, 80) : undefined),
+      name ?? (current.desktopName === "Botler" ? hostname().slice(0, 80) : undefined),
     );
     async function handle(request: ControlRequest) {
       stopping.signal.throwIfAborted();
@@ -201,7 +201,7 @@ async function serve(dataDir: string, name?: string, container = false) {
       try {
         await showPair(await handle({ operation: "pair" }));
       } catch {
-        output({ module: "resident", event: "pair_unavailable", retry: "pibot brain pair" });
+        output({ module: "resident", event: "pair_unavailable", retry: "botler brain pair" });
       }
     }
     if (!stopping.signal.aborted)
@@ -233,7 +233,7 @@ export async function residentMain(argv: string[]) {
   const [operation, ...args] = argv;
   if (operation === "--help" || operation === "help" || !operation) {
     process.stdout.write(
-      "pibot brain serve|setup|pair|status|devices|revoke <device> [--data <dir>] [--name <host>] [--json] [--lang zh|en]\n",
+      "botler brain serve|setup|pair|status|devices|revoke <device> [--data <dir>] [--name <host>] [--json] [--lang zh|en]\n",
     );
     return 0;
   }

@@ -1,5 +1,5 @@
 .sidebar {
-  width: 300px;
+  width: 246px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -7,7 +7,7 @@
   border-right: 1px solid var(--b1);
 }
 .titlebar {
-  height: 64px;
+  height: 52px;
   flex: none;
   display: flex;
   align-items: center;
@@ -58,8 +58,8 @@
   height: 16px;
   border: 2px solid var(--side);
   border-radius: 50%;
-  background: var(--brand);
-  color: var(--avatar-eye);
+  background: var(--paper-ink);
+  color: var(--paper-card);
   font-size: 10px;
 }
 .summary {
@@ -200,19 +200,7 @@
   font-size: 13px;
 }
 .bot[aria-current="page"] {
-  position: relative;
-  background: color-mix(in srgb, var(--row-c, var(--text2)) 13%, transparent);
-}
-/* A short bar in the Bot's colour marks the open chat. */
-.bot[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  left: -6px;
-  top: 14px;
-  bottom: 14px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--row-c, var(--text2));
+  background: var(--paper-edge);
 }
 .nameLine strong {
   min-width: 0;
@@ -414,52 +402,36 @@
   align-items: center;
   gap: 8px;
 }
+.shortcuts,
+.botlerNav {
+  display: grid;
+  gap: 1px;
+  padding: 0 10px 10px;
+}
 .shortcuts {
-  /* Three coloured pills. Equal thirds cut the English "Routines" (with its icon) to
-     "Routin…" while "Log" had room to spare, so each pill starts from its own label width and
-     shares what is left; an ellipsis remains only for a very narrow sidebar. */
-  display: flex;
-  gap: 6px;
-  padding: 0 12px 10px;
+  border-bottom: 1px solid var(--paper-edge);
 }
-.shortcuts .shortcut {
-  flex: 1 1 auto;
+.shortcuts .shortcut,
+.botlerNav button {
   min-width: 0;
-  height: 32px;
-  min-height: 32px;
-  padding: 0 8px;
-  border-radius: 10px;
-  gap: 5px;
-  font-size: 12.5px;
-  font-weight: 600;
-  justify-content: center;
-  color: var(--tone-ink);
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
-  transition:
-    transform 150ms ease,
-    background-color 200ms ease;
+  padding: 6px 10px;
+  min-height: 33px;
+  gap: 10px;
+  font-size: 13px;
+  text-align: start;
+  font-weight: 450;
+  justify-content: flex-start;
+  border-radius: 8px;
 }
-.shortcuts .shortcut:hover {
-  transform: translateY(-1px);
-  background: color-mix(in srgb, var(--tone) 20%, transparent);
-}
-.shortcut[data-tone="amber"] {
-  --tone: var(--avatar-amber);
-  --tone-ink: var(--ink-amber);
-}
-.shortcut[data-tone="orange"] {
-  --tone: var(--avatar-orange);
-  --tone-ink: var(--ink-orange);
-}
-.shortcut[data-tone="teal"] {
-  --tone: var(--avatar-teal);
-  --tone-ink: var(--ink-teal);
-}
-.shortcut > svg {
+.shortcuts .shortcut svg,
+.botlerNav button svg {
   flex: none;
+  color: var(--paper-muted);
 }
-.shortcuts .shortcut[aria-current="page"] {
-  background: color-mix(in srgb, var(--tone) 26%, transparent);
+.shortcuts .shortcut[aria-current="page"],
+.botlerNav button[aria-current="page"] {
+  background: var(--paper-edge);
+  font-weight: 600;
 }
 .shortcutLabel {
   min-width: 0;
@@ -471,13 +443,6 @@
   background: var(--tert);
   border: 1px solid var(--b2);
 }
-.pendingDot {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--tone);
-}
 .count {
   flex: none;
   min-width: 16px;
@@ -488,11 +453,10 @@
   place-items: center;
   border-radius: var(--radius-pill);
   font-size: 10.5px;
-  color: var(--on-tone);
-  background: var(--tone);
+  color: var(--paper-card);
+  background: var(--paper-ink);
 }
-.shortcut[data-empty] .count,
-.shortcut[data-empty] .pendingDot {
+.shortcut[data-empty] .count {
   display: none;
 }
 /* Placed after base shortcut rules so narrow-sidebar spacing wins the cascade at <=1050px. */
@@ -797,4 +761,28 @@
   background: var(--tert);
   color: var(--text2);
   font: 11.5px var(--font-mono, ui-monospace, monospace);
+}
+.workCount {
+  padding-inline: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--todo-lemon);
+}
+
+@media (max-height: 630px) {
+  .botlerNav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shortcuts {
+    display: flex;
+    gap: 2px;
+  }
+  .shortcuts .shortcut {
+    flex: 1;
+    padding: 5px 3px;
+    justify-content: center;
+    gap: 3px;
+  }
+  .shortcuts .shortcut svg {
+    display: none;
+  }
 }

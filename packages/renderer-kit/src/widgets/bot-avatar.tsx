@@ -1,5 +1,5 @@
 import type { Bot } from "@pibot/protocol";
-import { Avatar, type AvatarProps } from "@pibot/ui";
+import { Avatar, type AvatarProps, Logo } from "@pibot/ui";
 
 export const avatarShapes = [
   "blob",
@@ -52,19 +52,28 @@ export function groupColor(coordinator?: { avatarColor?: string }) {
 export type BotAvatarSource = Pick<
   Bot,
   "name" | "avatarShape" | "avatarColor" | "avatarEyes" | "avatarImage"
->;
+> & { isMain?: boolean };
 
 export function BotAvatar({
   bot,
   unknown,
   ...props
 }: { bot?: BotAvatarSource; unknown?: boolean } & Omit<AvatarProps, "shape" | "color" | "eyes">) {
+  if (
+    bot?.name === "Botler" &&
+    !bot.avatarImage &&
+    bot.avatarShape === "blob" &&
+    bot.avatarColor === "violet" &&
+    bot.avatarEyes === "marks" &&
+    bot.isMain !== false
+  )
+    return <Logo size={props.size} label={props.label} className={props.className} />;
   return (
     <Avatar
       {...props}
       image={bot?.avatarImage}
       {...botAvatarLook(bot, unknown)}
-      label={props.label ?? bot?.name ?? "Pi"}
+      label={props.label ?? bot?.name ?? "Botler"}
     />
   );
 }

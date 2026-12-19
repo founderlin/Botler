@@ -13,4 +13,7 @@ export const historicalPiPersonas = [
   // 76364fc0 / 062ab4c0: first tools, retained later.
   piHistoryPrompts.historicalPiPersonas.item7,
   piHistoryPrompts.historicalPiPersonas.item8,
+  // Last stock personas before Botler 0.0.9. Match exactly to protect personal prompts.
+  piHistoryPrompts.historicalPiPersonas.item9,
+  piHistoryPrompts.historicalPiPersonas.item10,
 ] as const;

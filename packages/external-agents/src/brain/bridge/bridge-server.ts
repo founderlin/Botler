@@ -248,7 +248,7 @@ export class PibotBridge {
   private async serve(socket: Socket, entry: SessionEntry) {
     await serveToolsOnStream(socket, {
       name: "pibot",
-      title: "Pi Bot",
+      title: "Botler",
       version: "1",
       listTools: () => bridgeToolListing(this.deps.local),
       callTool: async (name, args, signal) => {

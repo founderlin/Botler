@@ -73,7 +73,7 @@ export function AgentSettingsForm({
   agentId: ExternalAgentId;
   botName: string;
   topic?: boolean;
-  /** A no-ask mode saved before Pi Bot asked for confirmation was not applied. */
+  /** A no-ask mode saved before Botler asked for confirmation was not applied. */
   needsConfirmation?: boolean;
 }) {
   const t = useT();

@@ -1,8 +1,9 @@
 import { hostPlatform, TaskStatus, useRpc, useSettings, useTask } from "@pibot/renderer-kit";
 import { type FirstBotHandle, type FirstBotStatus, FirstBotStep } from "@pibot/teams/ui";
-import { Avatar, Button, IconTile, Logo } from "@pibot/ui";
+import { Avatar, Button, IconTile } from "@pibot/ui";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import shared from "../../../../../../packages/renderer-kit/src/widgets/setup/setup.module.css";
+import { BotlerAvatar } from "../botler/brand.tsx";
 import { StarterCards } from "../chat/screen/StarterCards.tsx";
 import { AppearanceControls } from "../settings/appearance.tsx";
 import { requirePeer } from "../settings/operations.ts";
@@ -112,7 +113,7 @@ export function WelcomeFlow({ onDone: finishWelcome }: { onDone(): void }) {
           <TaskStatus task={task} />
           {step === 0 && (
             <>
-              <Logo size={104} className={styles.logo} />
+              <BotlerAvatar size={104} />
               <div>
                 <h1>{t("welcome.title")}</h1>
                 <p className={shared.note}>{t("welcome.subtitle")}</p>
@@ -221,6 +222,11 @@ export function WelcomeFlow({ onDone: finishWelcome }: { onDone(): void }) {
             <li key={dot} className={styles.dot} aria-current={dot === step ? "step" : undefined} />
           ))}
         </ol>
+        {step === 0 && (
+          <Button variant="ghost" disabled={!peer || task.busy} onClick={onDone}>
+            {t("botler.offlineWelcome")}
+          </Button>
+        )}
         {step > 0 && (
           <Button variant="ghost" disabled={task.busy || stepBusy} onClick={back}>
             {t("common.back")}

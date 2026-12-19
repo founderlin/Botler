@@ -41,6 +41,7 @@ import { autoCheckZh } from "./sections/auto-check.ts";
 import { backgroundZh } from "./sections/background.ts";
 import { backgroundRecordsZh } from "./sections/background-records.ts";
 import { botHooksZh } from "./sections/bot-hooks.ts";
+import { botlerZh } from "./sections/botler.ts";
 import { capabilitiesZh } from "./sections/capabilities.ts";
 import { chatZh } from "./sections/chat.ts";
 import { commandAccessZh } from "./sections/command-access.ts";
@@ -78,7 +79,7 @@ import { workspaceZh } from "./sections/workspace.ts";
 import { yoloZh } from "./sections/yolo.ts";
 
 const common = {
-  "app.name": "Pi Bot",
+  "app.name": "Botler",
   "common.back": "上一步",
   "common.continue": "继续",
   "common.getStarted": "开始使用",
@@ -123,17 +124,18 @@ const common = {
   "chatFont.small": "小",
   "chatFont.medium": "中",
   "chatFont.large": "大",
-  "welcome.title": "认识一下 Pi Bot",
+  "welcome.title": "认识一下 Botler",
   "welcome.subtitle": "你的 Bot 团队，在你自己的电脑上干活",
   "welcome.progress": "第 {step} 步，共 {total} 步",
   "welcome.value.team.title": "一群 Bot 帮你干活",
-  "welcome.value.team.body": "先和 Pi 聊起来；之后可以在侧栏新建更多 Bot、拉群聊，让它们分工干活。",
+  "welcome.value.team.body":
+    "先和 Botler 聊起来；之后可以在侧栏新建更多 Bot、拉群聊，让它们分工干活。",
   "welcome.value.local.title": "在你自己的电脑上",
   "welcome.value.local.body": "聊天记录和设置留在本机。使用在线模型时，消息会发送给你选择的厂商。",
   "welcome.value.approval.title": "要动手时先问你",
   "welcome.value.approval.body":
     "列目录、读写文件、运行命令和读网页时按权限设置处理，需要时会先问你。",
-  "welcome.model.title": "Pi 用哪个模型",
+  "welcome.model.title": "Botler 用哪个模型",
   "welcome.model.subtitle": "之后可以在设置里更换。",
   "welcome.model.route": "模型来源",
   "welcome.model.recommended": "推荐 · OpenRouter",
@@ -178,15 +180,15 @@ const common = {
   "welcome.computer.title": "系统权限",
   "welcome.computer.body": "让 Bot 能操作电脑上的应用；每次操作仍按权限设置确认。",
   "welcome.computer.later": "稍后再说",
-  "welcome.computer.restartHint": "开启屏幕录制后，如果仍未生效，请重启 Pi Bot。",
-  "welcome.computer.restart": "重启 Pi Bot",
-  "welcome.computer.restartFailed": "没能重启 Pi Bot，请完全退出后重新打开。",
+  "welcome.computer.restartHint": "开启屏幕录制后，如果仍未生效，请重启 Botler。",
+  "welcome.computer.restart": "重启 Botler",
+  "welcome.computer.restartFailed": "没能重启 Botler，请完全退出后重新打开。",
   "welcome.pi.title": "认识你的主 Bot",
   "welcome.pi.subtitle":
-    "Pi 是你的主 Bot。先聊聊你的想法；之后可以在侧栏新建更多 Bot、拉群聊或设置例行任务。",
+    "Botler 是你的主 Bot。先聊聊你的想法；之后可以在侧栏新建更多 Bot、拉群聊或设置例行任务。",
   "welcome.pi.hello":
-    "你好，我是 Pi。告诉我你想做什么，我们可以一起梳理思路、起草文字或讨论问题。我可以在工作位置里读写文件、运行命令，也可以读网页；需要时会先征求你的同意。",
-  "welcome.pi.chat": "和 Pi 聊聊",
+    "你好，我是 Botler。告诉我你想做什么，我们可以一起梳理思路、起草文字或讨论问题。我可以在工作位置里读写文件、运行命令，也可以读网页；需要时会先征求你的同意。",
+  "welcome.pi.chat": "和 Botler 聊聊",
   "suggestion.plan": "帮我规划今天的工作",
   "suggestion.write": "帮我起草一封邮件",
   "suggestion.learn": "用简单的话解释一个概念",
@@ -202,20 +204,20 @@ const common = {
     "帮我整理「{folder}」这个文件夹：先看看里面都有什么，按类型和用途给出整理方案（建哪些子文件夹、每类文件放哪、哪些像是重复或过期的）。先把方案列给我，等我同意后再移动；不要删除任何文件，看起来可以清理的只列出来，由我决定。",
   "welcomeCards.browser.title": "用我的浏览器帮我办件事",
   "welcomeCards.browser.detail": "用你已登录的网站，比如看看当前打开的网页",
-  "welcomeCards.browser.detailSetup": "先连上 Pi Bot 浏览器扩展，一分钟装好",
+  "welcomeCards.browser.detailSetup": "先连上 Botler 浏览器扩展，一分钟装好",
   "welcomeCards.browser.prompt":
     "用我自己的浏览器看一下我当前打开的网页，总结要点，再告诉我你能接着帮我做什么。",
   "welcomeCards.browser.optedOutTitle": "你选了让 Bot 用它自己的浏览器",
   "welcomeCards.browser.optedOutBody":
     "想让 Bot 用你的浏览器和已登录的网站，在 设置 › 浏览器 里切换过来。",
-  "welcomeCards.browser.unsupportedTitle": "你的默认浏览器还装不了 Pi Bot 扩展",
+  "welcomeCards.browser.unsupportedTitle": "你的默认浏览器还装不了 Botler 扩展",
   "welcomeCards.browser.unsupportedBody":
     "扩展支持 Chrome、Edge、Brave 和 Firefox，在 设置 › 浏览器 里可以看怎么连接；在这之前，Bot 会用它自己的浏览器。",
   "welcomeCards.browser.failed": "暂时读不到浏览器扩展的状态。",
   "welcomeCards.browser.settings": "打开浏览器设置",
   "welcomeCards.team.title": "一键拉起一支小队",
   "welcomeCards.team.detail": "两三个 Bot 组成一个群，分工合作",
-  "welcomeCards.team.agentTitle": "把你的 {agent} 和 Pi Bot 的审查、测试拉进一个群",
+  "welcomeCards.team.agentTitle": "把你的 {agent} 和 Botler 的审查、测试拉进一个群",
   "welcomeCards.team.agentDetail": "{agent} 写代码，审查和测试把关",
   "welcomeCards.team.pickTitle": "选一支小队",
   "welcomeCards.team.pickBody": "点一支看看成员和分工，确认后才会创建。",
@@ -242,27 +244,24 @@ const common = {
   "suggestion.image.avatar": "画一个扁平风格的卡通头像",
   "sidebar.chats": "会话",
   "sidebar.mainBot": "主 Bot",
-  "sidebar.piLabel": "Pi · 你的主 Bot",
+  "sidebar.piLabel": "Botler · 你的主 Bot",
   "sidebar.settings": "设置",
-  "startup.cached": "上次的界面（只读缓存）",
-  "startup.connecting": "正在连接后台…",
-  "startup.connectingPhase": "正在连接后台…（{step}）",
   "startup.startingPhase": "正在启动…（{step}）",
   "startup.step.recovery": "恢复数据",
   "startup.step.network": "准备网络",
   "startup.step.capabilities": "准备功能",
   "startup.step.services": "准备各项服务",
-  "startup.refreshing": "正在更新界面…",
-  "startup.readonly": "连接完成前无法发送、审批或修改设置。缓存不代表已发送。",
+  "startup.settingsFailed": "无法读取 Botler 设置，请重试。",
+  "startup.refreshing": "正在打开工作台…",
   "startup.clearFailed": "界面缓存未能清除，旧预览可能仍在磁盘上。请重试；运行历史尚未清理。",
   "startup.installIncomplete":
-    "Pi Bot 的安装不完整，缺了一部分程序文件（常见原因是更新时安装被打断）。重新下载安装包覆盖安装就能恢复，聊天、Bot 和设置都在，不会丢。",
-  "startup.installDownload": "下载安装包",
+    "Botler 缺少部分程序文件。请用完整的 Botler 安装包重新安装，保留现有数据目录。",
+  "startup.installDownload": "显示安装位置",
   "startup.newerData":
-    "此数据由更新版本的 Pi Bot 创建，当前版本无法打开。请升级 Pi Bot 后重试；不要删除数据。",
-  "startup.clear": "清除启动快速预览",
+    "此数据由更新版本的 Botler 创建，当前版本无法打开。请升级 Botler 后重试；不要删除数据。",
+  "startup.clear": "清除启动页缓存",
   "startup.clearNote":
-    "仅清除下次打开软件时的侧栏和最近消息快速预览缓存，不会删除任何聊天记录或数据。",
+    "清除启动页记住的形象、语言和主题，以及旧版的预览缓存。你的设置和聊天记录会保留。",
   "brain.starting": "后台服务启动中…",
   "brain.ready": "后台服务已就绪",
   "brain.restarting": "后台服务重启中…",
@@ -305,7 +304,7 @@ const common = {
   "settings.browserSection": "浏览器",
   "settings.browserDefault": "默认浏览器",
   "settings.browserUnknown": "未知",
-  "settings.browserExtension": "Pi Bot 浏览器扩展",
+  "settings.browserExtension": "Botler 浏览器扩展",
   "settings.browserExtensionNeedsApproval":
     "浏览器更新了插件，需要你在扩展页面点「重新启用」同意新权限",
   "settings.browserExtensionStatus.connected": "已连接",
@@ -314,31 +313,31 @@ const common = {
   "settings.browserExtensionStatus.not_installed": "尚未检测到扩展",
   "settings.browserExtensionStatus.unsupported": "使用 Bot 自带浏览器",
   "settings.browserExtensionStatus.separate_data_dir":
-    "请在使用默认数据目录的已安装 Pi Bot 中注册浏览器扩展。",
+    "请在使用默认数据目录的已安装 Botler 中注册浏览器扩展。",
   "settings.browserExtensionStatus.other_instance":
-    "浏览器扩展已连接到另一个 Pi Bot。点「在这里连接」可改为连接这里。",
-  "settings.browserExtensionInstall": "打开商店页",
+    "浏览器扩展已连接到另一个 Botler。点「在这里连接」可改为连接这里。",
+  "settings.browserExtensionInstall": "打开扩展文件夹",
   "settings.browserExtensionCheck": "检查连接",
   "settings.browserExtensionRetry": "重试连接",
-  "settings.browserExtensionEdgeHelp":
-    "可从 Chrome 网上应用店安装。Edge 如有提示，请选择允许来自其他商店的扩展。",
+  "settings.browserExtensionFirefoxHelp":
+    "进入 about:debugging → 此 Firefox，临时加载文件夹里的 manifest.json。重启后需重新加载。",
   "settings.browserExtensionSafariHelp":
-    "Safari 没有 Pi Bot 扩展。Bot 会自动用自带浏览器。如果想用你已有的登录状态，可以在 Chrome 或 Firefox 中安装扩展。",
+    "Safari 没有 Botler 扩展。Bot 会自动用自带浏览器。如果想用你已有的登录状态，可以在 Chrome 或 Firefox 中安装扩展。",
   "settings.browserExtensionStoreHelp":
-    "如果 Chrome 网上应用店打不开，请检查浏览器的网络或代理设置。也可以在 Firefox 中安装 Pi Bot 浏览器扩展，或继续用 Bot 自带的浏览器。",
-  "settings.browserExtensionCheckHelp": "在浏览器工具栏打开 Pi Bot 扩展，再点「检查连接」。",
+    "在浏览器扩展管理页开启开发者模式，选择「加载已解压的扩展程序」，选中打开的 chrome 文件夹。",
+  "settings.browserExtensionCheckHelp": "在浏览器工具栏打开 Botler 扩展，再点「检查连接」。",
   "settings.browserExtensionStatus.registration_failed":
-    "Pi Bot 没能设置与浏览器的连接。请点「重试连接」。",
+    "Botler 没能设置与浏览器的连接。请点「重试连接」。",
   "settings.browserExtensionConnectHere": "在这里连接",
   "settings.browserPreference": "使用方式",
   "settings.browserPreferenceUser": "优先用你的浏览器（用你的登录）",
-  "settings.browserPreferenceBot": "只用 Pi Bot 自带的 Bot 浏览器",
+  "settings.browserPreferenceBot": "只用 Botler 自带的 Bot 浏览器",
   "settings.startup": "启动",
   "settings.openAtLogin": "登录时启动",
-  "settings.openAtLoginNote": "登录这台电脑后自动启动 Pi Bot。",
+  "settings.openAtLoginNote": "登录这台电脑后自动启动 Botler。",
   "settings.showTrayIcon": "显示托盘图标",
   "settings.showTrayIconNote":
-    "关闭窗口后 Pi Bot 继续在后台运行，可以从托盘或菜单栏打开；要完全退出，用托盘菜单里的「完全退出」。",
+    "关闭窗口后 Botler 继续在后台运行，可以从托盘或菜单栏打开；要完全退出，用托盘菜单里的「完全退出」。",
   "settings.about": "关于",
   "settings.exportLogs": "导出日志",
   "settings.exportLogsNote":
@@ -364,15 +363,15 @@ const common = {
   "settings.storageUsageRefresh": "重新统计",
   "settings.runCleanup": "清理旧的任务记录与临时文件",
   "settings.runCleanupNote":
-    "清理符合条件的旧任务记录及未使用的临时文件。聊天记录和有文件恢复记录的任务会保留。被清理的任务将无法再撤销文件改动。清理还会清空启动预览，移除已闲置至少 10 分钟的临时结果文件。操作审计保留 90 天。",
+    "清理符合条件的旧任务记录及未使用的临时文件。聊天记录和有文件恢复记录的任务会保留。被清理的任务将无法再撤销文件改动。清理还会清空启动页缓存，移除已闲置至少 10 分钟的临时结果文件。操作审计保留 90 天。",
   "settings.runCleanupEstimateLoading": "正在估算清理 {days} 天前的任务记录可腾出的空间…",
   "settings.runCleanupEstimate":
-    "预计可清理 {runs} 条旧任务记录和 {files} 个临时文件。临时文件共约 {size}，启动预览也会清空。",
+    "预计可清理 {runs} 条旧任务记录和 {files} 个临时文件。临时文件共约 {size}，启动页缓存也会清空。",
   "settings.runCleanupEstimateEmpty":
-    "没有找到可清理的 {days} 天前的任务记录或临时文件。清理时仍会清空启动预览。",
+    "没有找到可清理的 {days} 天前的任务记录或临时文件。清理时仍会清空启动页缓存。",
   "settings.runCleanupEstimateError": "暂时无法估算可清理大小，你可以重试估算，或直接继续清理。",
   "settings.runCleanupEstimateIncomplete":
-    "目前只估算了 Pi Bot 能检查的文件。可以重试，获取更完整的估算。",
+    "目前只估算了 Botler 能检查的文件。可以重试，获取更完整的估算。",
   "settings.runCleanupEstimateRetry": "重试估算",
   "settings.runCleanupDays": "天数",
   "settings.backgroundCommands": "后台命令",
@@ -388,7 +387,7 @@ const common = {
   "settings.runCleanupInvalid": "请输入 1 到 36500 之间的整数天数。",
   "settings.runCleanupError": "未能完成旧任务记录和临时文件的清理，请重试。",
   "settings.runCleanupDone":
-    "已清理 {runs} 条旧任务记录和 {files} 个临时文件（这些文件共 {size}），并清空了启动预览。聊天记录仍可查看。",
+    "已清理 {runs} 条旧任务记录和 {files} 个临时文件（这些文件共 {size}），并清空了启动页缓存。聊天记录仍可查看。",
   "audit.runRetention.cleaned":
     "清理 {days} 天前的运行记录：{runs} 条运行、{events} 条事件、{executions} 条执行登记、{files} 个文件",
   "audit.commandLogs.requested": "按保留设置清理命令日志（{count} 个）",
@@ -399,7 +398,7 @@ const common = {
   "errors.import_format_claude": "无法识别 Claude 导出文件的格式。",
   "errors.no_model": "还没有可用的模型。请先在设置里配置厂商并为这个 Bot 选择模型。",
   "errors.secrets_unavailable":
-    "暂时无法读取系统密钥库里的凭据（更新应用后可能需要重新授权）。请重试并在系统弹窗中选择允许；如仍失败，请完全退出 Pi Bot 后重新打开。",
+    "暂时无法读取系统密钥库里的凭据（更新应用后可能需要重新授权）。请重试并在系统弹窗中选择允许；如仍失败，请完全退出 Botler 后重新打开。",
   "errors.subscription_unsupported": "订阅登录暂不支持，请改用 API Key。",
   "errors.claude_subscription_unsupported": "Claude 订阅登录已停止支持，请改用 API Key。",
   "errors.chatgpt_reconnect_required": "订阅登录暂不支持，请改用 API Key。",
@@ -419,10 +418,10 @@ const common = {
     "模型厂商拒绝了这次请求（模型名或参数不被支持）。直接重试不会成功，请换一个模型或检查模型设置。",
   "errors.aborted": "回复已停止，已生成的内容会保留。",
   "errors.internal": "出现了内部错误。请重试；如果仍然失败，请导出日志联系开发者。",
-  "tray.open": "打开 Pi Bot",
+  "tray.open": "打开 Botler",
   "tray.quit": "退出",
-  "tray.backgroundTitle": "Pi Bot 仍在后台运行",
-  "tray.backgroundBody": "可以从托盘打开 Pi Bot。要完全退出，请使用托盘菜单中的「完全退出」。",
+  "tray.backgroundTitle": "Botler 仍在后台运行",
+  "tray.backgroundBody": "可以从托盘打开 Botler。要完全退出，请使用托盘菜单中的「完全退出」。",
 } as const;
 
 export const zhSections = {
@@ -436,7 +435,7 @@ export const zhSections = {
     "audit.topicFolderRemoved": "话题移除可写文件夹",
     "audit.topicFolderMoved": "话题工作文件夹换到执行端「{name}」的 {folder}",
     "audit.topicFolderMoveDeclined": "拒绝把话题换到执行端「{name}」的 {folder}",
-    "audit.outputsMigrated": "旧产出移到 .pibot/out：{moved} 项，{skipped} 项因同名留在原处",
+    "audit.outputsMigrated": "旧产出移到默认产出目录，{moved} 项，{skipped} 项因同名留在原处",
   },
   policyExplanationZh,
   providersZh,
@@ -491,6 +490,7 @@ export const zhSections = {
   computerGuardZh,
   backgroundZh,
   backgroundRecordsZh,
+  botlerZh,
   common,
   permissionsZh,
   chatZh,

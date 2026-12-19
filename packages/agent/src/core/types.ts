@@ -703,6 +703,12 @@ export interface AgentRuntime {
   extractPage?(request: PageExtractRequest): Promise<PageExtractResult>;
   /** Parsed JSON from the model; brain validates it before anything uses it. */
   draftSkill?(request: SkillDraftRequest): Promise<unknown>;
+  draftStructured?(request: {
+    instruction: string;
+    text: string;
+    model: { provider: string; id: string };
+    signal: AbortSignal;
+  }): Promise<unknown>;
   /** 0–5 memory candidates plus the cost the daily cap accounts for. */
   draftMemories?(request: MemoryDraftRequest): Promise<MemoryDraftResult>;
   /** Translate a fixed batch of English interface strings into a target language. */
@@ -825,7 +831,8 @@ export type AuxiliaryPurpose =
   | "skill"
   | "memory"
   | "workflow"
-  | "web_page";
+  | "web_page"
+  | "structured_draft";
 
 /**
  * Downloads an image link an image service returned instead of bytes. The link is supplier

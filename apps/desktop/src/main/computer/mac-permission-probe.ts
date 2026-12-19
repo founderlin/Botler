@@ -5,7 +5,7 @@ import { z } from "zod";
  * Maintainers 2026-11-13: Accessibility and Screen Recording turned off in System Settings still read
  * 已开启. Electron's checks keep the process's first answer (CGPreflightScreenCaptureAccess in
  * particular), so the status the UI asks for is confirmed live by a short JXA probe, the allowed
- * system-script route; osascript runs as Pi Bot's child, so TCC answers for Pi Bot:
+ * system-script route; osascript runs as Botler's child, so TCC answers for Botler:
  * - Accessibility: one real AX call — kAXErrorAPIDisabled (-25211) means not trusted.
  * - Screen Recording: other apps' window titles are only visible with the permission.
  * Nothing here prompts.

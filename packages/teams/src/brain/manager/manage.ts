@@ -120,7 +120,7 @@ function appendManaged(
     botId: context.botId,
     runId: context.runId,
     kind: "pi.managed",
-    summary: `Pi ${code.replace("_", " ")} / Pi 管理 Bot 和群组`,
+    summary: `Botler ${code.replace("_", " ")} / Botler 管理 Bot 和群组`,
     detail: {
       // The person approved it (card or Pi's own "always"); Pi carried it out.
       actor: "automatic",
@@ -339,7 +339,11 @@ export async function botManage(
     // Pi never changes itself: its permissions and persona are the person's own.
     if (bot.isMain)
       return refusal(
-        say(language, "不能修改你自己（默认 Pi）", "You cannot change yourself (the default Pi)"),
+        say(
+          language,
+          "不能修改你自己（默认 Botler）",
+          "You cannot change yourself (the default Botler)",
+        ),
       );
     if (a.action === "archive") {
       if (bot.archivedAt) return done(say(language, "它已经归档了", "Already archived"), bot.name);

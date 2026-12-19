@@ -41,6 +41,7 @@ import { autoCheckEn } from "./sections/auto-check.ts";
 import { backgroundEn } from "./sections/background.ts";
 import { backgroundRecordsEn } from "./sections/background-records.ts";
 import { botHooksEn } from "./sections/bot-hooks.ts";
+import { botlerEn } from "./sections/botler.ts";
 import { capabilitiesEn } from "./sections/capabilities.ts";
 import { chatEn } from "./sections/chat.ts";
 import { commandAccessEn } from "./sections/command-access.ts";
@@ -79,7 +80,7 @@ import { yoloEn } from "./sections/yolo.ts";
 import type { TranslationTable } from "./zh.ts";
 
 const common = {
-  "app.name": "Pi Bot",
+  "app.name": "Botler",
   "common.back": "Back",
   "common.continue": "Continue",
   "common.getStarted": "Get started",
@@ -124,19 +125,19 @@ const common = {
   "chatFont.small": "Small",
   "chatFont.medium": "Medium",
   "chatFont.large": "Large",
-  "welcome.title": "Meet Pi Bot",
+  "welcome.title": "Meet Botler",
   "welcome.subtitle": "Your bot team, working on your own computer",
   "welcome.progress": "Step {step} of {total}",
   "welcome.value.team.title": "A team of bots",
   "welcome.value.team.body":
-    "Start by talking with Pi. Later, create more bots and group chats from the sidebar and let them split the work.",
+    "Start by talking with Botler. Later, create more bots and group chats from the sidebar and let them split the work.",
   "welcome.value.local.title": "On your own computer",
   "welcome.value.local.body":
     "Chat history and settings stay on your computer. When you use an online model, messages go to the provider you choose.",
   "welcome.value.approval.title": "Asks before it acts",
   "welcome.value.approval.body":
     "Folder access, file operations, commands, and webpage requests follow your permission settings and ask when needed.",
-  "welcome.model.title": "Which model should Pi use?",
+  "welcome.model.title": "Which model should Botler use?",
   "welcome.model.subtitle": "You can change this later in Settings.",
   "welcome.model.route": "Model source",
   "welcome.model.recommended": "Recommended · OpenRouter",
@@ -189,15 +190,15 @@ const common = {
     "Let bots operate apps on this computer. Each operation still follows your permission settings.",
   "welcome.computer.later": "Not now",
   "welcome.computer.restartHint":
-    "If Screen Recording still has not taken effect after you enable it, restart Pi Bot.",
-  "welcome.computer.restart": "Restart Pi Bot",
-  "welcome.computer.restartFailed": "Couldn’t restart Pi Bot. Fully quit and reopen it.",
+    "If Screen Recording still has not taken effect after you enable it, restart Botler.",
+  "welcome.computer.restart": "Restart Botler",
+  "welcome.computer.restartFailed": "Couldn’t restart Botler. Fully quit and reopen it.",
   "welcome.pi.title": "Meet your main bot",
   "welcome.pi.subtitle":
-    "Pi is your main bot. Start by sharing your ideas. Later you can create more bots, group chats and scheduled tasks from the sidebar.",
+    "Botler is your main bot. Start by sharing your ideas. Later you can create more bots, group chats and scheduled tasks from the sidebar.",
   "welcome.pi.hello":
-    "Hi, I’m Pi. Tell me what you have in mind. We can organize ideas, draft text, or talk through a problem. I can read and write files in working folders, run commands, and read webpages, asking for your permission when needed.",
-  "welcome.pi.chat": "Chat with Pi",
+    "Hi, I’m Botler. Tell me what you have in mind. We can organize ideas, draft text, or talk through a problem. I can read and write files in working folders, run commands, and read webpages, asking for your permission when needed.",
+  "welcome.pi.chat": "Chat with Botler",
   "suggestion.plan": "Help me plan my workday",
   "suggestion.write": "Help me draft an email",
   "suggestion.learn": "Explain a concept in plain language",
@@ -214,21 +215,21 @@ const common = {
   "welcomeCards.browser.title": "Do something in my browser",
   "welcomeCards.browser.detail": "Uses the sites you're signed in to, like the page you have open",
   "welcomeCards.browser.detailSetup":
-    "Connect the Pi Bot browser extension first; it takes a minute",
+    "Connect the Botler browser extension first; it takes a minute",
   "welcomeCards.browser.prompt":
     "Use my own browser to look at the page I have open, sum up the key points, then tell me what you could do next with it.",
   "welcomeCards.browser.optedOutTitle": "You chose the Bot's own browser",
   "welcomeCards.browser.optedOutBody":
     "To let the Bot use your browser and the sites you're signed in to, switch in Settings › Browser.",
   "welcomeCards.browser.unsupportedTitle":
-    "Your default browser can't take the Pi Bot extension yet",
+    "Your default browser can't take the Botler extension yet",
   "welcomeCards.browser.unsupportedBody":
     "The extension works in Chrome, Edge, Brave and Firefox; Settings › Browser shows how to connect. Until then the Bot uses its own browser.",
   "welcomeCards.browser.failed": "Couldn't read the browser extension's status right now.",
   "welcomeCards.browser.settings": "Open browser settings",
   "welcomeCards.team.title": "Set up a team in one tap",
   "welcomeCards.team.detail": "Two or three Bots in one group, each with a job",
-  "welcomeCards.team.agentTitle": "Put your {agent} in a group with Pi Bot's reviewer and tester",
+  "welcomeCards.team.agentTitle": "Put your {agent} in a group with Botler's reviewer and tester",
   "welcomeCards.team.agentDetail": "{agent} writes the code; review and testing keep it in check",
   "welcomeCards.team.pickTitle": "Pick a team",
   "welcomeCards.team.pickBody":
@@ -257,29 +258,25 @@ const common = {
   "suggestion.image.avatar": "Draw a flat-style cartoon avatar",
   "sidebar.chats": "Chats",
   "sidebar.mainBot": "Main bot",
-  "sidebar.piLabel": "Pi · your main bot",
+  "sidebar.piLabel": "Botler · your main bot",
   "sidebar.settings": "Settings",
-  "startup.cached": "Previous interface (read-only cache)",
-  "startup.connecting": "Connecting to the background service…",
-  "startup.connectingPhase": "Connecting to the background service… ({step})",
   "startup.startingPhase": "Starting… ({step})",
   "startup.step.recovery": "recovering data",
   "startup.step.network": "preparing the network",
   "startup.step.capabilities": "preparing features",
   "startup.step.services": "preparing services",
-  "startup.refreshing": "Updating the interface…",
-  "startup.readonly":
-    "Sending, approvals and settings are disabled until connected. Cached messages are not send receipts.",
+  "startup.settingsFailed": "Could not load Botler settings. Please try again.",
+  "startup.refreshing": "Opening your workspace…",
   "startup.clearFailed":
     "The interface cache could not be cleared; old previews may remain on disk. Retry; run history has not been cleaned.",
   "startup.installIncomplete":
-    "Pi Bot's installation is incomplete: some program files are missing (usually because an update was interrupted). Download the installer and install over it to fix this. Your chats, Bots and settings stay as they are.",
-  "startup.installDownload": "Download installer",
+    "Some Botler files are missing. Reinstall from a complete Botler package and keep your data folder.",
+  "startup.installDownload": "Show installation",
   "startup.newerData":
-    "This data was created by a newer version of Pi Bot and cannot be opened by this version. Update Pi Bot and retry; do not delete the data.",
-  "startup.clear": "Clear startup preview cache",
+    "This data was created by a newer version of Botler and cannot be opened by this version. Update Botler and retry; do not delete the data.",
+  "startup.clear": "Clear startup cache",
   "startup.clearNote":
-    "Clears only the cached sidebar and recent-message preview used during startup. Does not delete chats or data.",
+    "Clears the startup logo, language and theme cache and any older previews. Your settings and chats are kept.",
   "brain.starting": "Starting the background service…",
   "brain.ready": "Background service ready",
   "brain.restarting": "Restarting the background service…",
@@ -325,7 +322,7 @@ const common = {
   "settings.browserSection": "Browser",
   "settings.browserDefault": "Default browser",
   "settings.browserUnknown": "Unknown",
-  "settings.browserExtension": "Pi Bot browser extension",
+  "settings.browserExtension": "Botler browser extension",
   "settings.browserExtensionNeedsApproval":
     "The browser updated the extension: choose “Re-enable” on its extensions page to accept the new permission",
   "settings.browserExtensionStatus.connected": "Connected",
@@ -335,32 +332,32 @@ const common = {
   "settings.browserExtensionStatus.not_installed": "Extension not detected yet",
   "settings.browserExtensionStatus.unsupported": "Uses built-in Bot browser",
   "settings.browserExtensionStatus.separate_data_dir":
-    "The browser extension can be registered from the installed Pi Bot using its default data folder.",
+    "The browser extension can be registered from the installed Botler using its default data folder.",
   "settings.browserExtensionStatus.other_instance":
-    "The browser extension is connected to another Pi Bot. Choose Connect here to switch it to this one.",
-  "settings.browserExtensionInstall": "Open store",
+    "The browser extension is connected to another Botler. Choose Connect here to switch it to this one.",
+  "settings.browserExtensionInstall": "Open extension folder",
   "settings.browserExtensionCheck": "Check connection",
   "settings.browserExtensionRetry": "Retry connection",
-  "settings.browserExtensionEdgeHelp":
-    "Install from the Chrome Web Store. If Edge asks, allow extensions from other stores.",
+  "settings.browserExtensionFirefoxHelp":
+    "In about:debugging → This Firefox, temporarily load manifest.json. Load it again after restarting Firefox.",
   "settings.browserExtensionSafariHelp":
-    "There is no Pi Bot extension for Safari. Bots use their built-in browser automatically. Install the extension in Chrome or Firefox to use your existing sign-ins.",
+    "There is no Botler extension for Safari. Bots use their built-in browser automatically. Install the extension in Chrome or Firefox to use your existing sign-ins.",
   "settings.browserExtensionStoreHelp":
-    "If the Chrome Web Store is unavailable, check your browser’s network or proxy settings. You can also install the Pi Bot extension in Firefox or keep using the built-in Bot browser.",
+    "Turn on developer mode on the extensions page. Choose Load unpacked and select the chrome folder.",
   "settings.browserExtensionCheckHelp":
-    "Open the Pi Bot extension from your browser toolbar, then choose Check connection again.",
+    "Open the Botler extension from your browser toolbar, then choose Check connection again.",
   "settings.browserExtensionStatus.registration_failed":
-    "Pi Bot could not set up the browser connection. Choose Retry connection.",
+    "Botler could not set up the browser connection. Choose Retry connection.",
   "settings.browserExtensionConnectHere": "Connect here",
   "settings.browserPreference": "Use browser",
   "settings.browserPreferenceUser": "Prefer your browser (use your sign-in)",
-  "settings.browserPreferenceBot": "Use only Pi Bot's built-in Bot browser",
+  "settings.browserPreferenceBot": "Use only Botler's built-in Bot browser",
   "settings.startup": "Startup",
   "settings.openAtLogin": "Open at login",
-  "settings.openAtLoginNote": "Start Pi Bot automatically when you log in to this computer.",
+  "settings.openAtLoginNote": "Start Botler automatically when you log in to this computer.",
   "settings.showTrayIcon": "Show tray icon",
   "settings.showTrayIconNote":
-    "After you close the window, Pi Bot keeps running in the background; open it from the tray or menu bar. To quit completely, use Quit completely in the tray menu.",
+    "After you close the window, Botler keeps running in the background; open it from the tray or menu bar. To quit completely, use Quit completely in the tray menu.",
   "settings.about": "About",
   "settings.exportLogs": "Export logs",
   "settings.exportLogsNote":
@@ -386,17 +383,17 @@ const common = {
   "settings.storageUsageRefresh": "Refresh",
   "settings.runCleanup": "Clean up old task records & temp files",
   "settings.runCleanupNote":
-    "Removes eligible old task records and unused temporary files. Chat history and tasks with a record of a file restore are kept. You’ll lose the option to undo file changes for tasks that are removed. Cleanup also clears the startup preview and removes unused result files that have sat for at least 10 minutes. Audit records stay for 90 days.",
+    "Removes eligible old task records and unused temporary files. Chat history and tasks with a record of a file restore are kept. You’ll lose the option to undo file changes for tasks that are removed. Cleanup also clears the startup cache and removes unused result files that have sat for at least 10 minutes. Audit records stay for 90 days.",
   "settings.runCleanupEstimateLoading":
     "Estimating cleanup for task records older than {days} days…",
   "settings.runCleanupEstimate":
-    "About {size} in {files} temporary files and {runs} old task records to clean up. The size counts files only. The startup preview is also cleared.",
+    "About {size} in {files} temporary files and {runs} old task records to clean up. The size counts files only. The startup cache is also cleared.",
   "settings.runCleanupEstimateEmpty":
-    "No eligible task records older than {days} days or temporary files found. Cleanup will still clear the startup preview.",
+    "No eligible task records older than {days} days or temporary files found. Cleanup will still clear the startup cache.",
   "settings.runCleanupEstimateError":
     "Couldn’t estimate reclaimable space right now. You can retry the estimate or still proceed with cleanup.",
   "settings.runCleanupEstimateIncomplete":
-    "This estimate only counts files Pi Bot could check. Retry for a fuller estimate.",
+    "This estimate only counts files Botler could check. Retry for a fuller estimate.",
   "settings.runCleanupEstimateRetry": "Retry estimate",
   "settings.runCleanupDays": "Days",
   "settings.backgroundCommands": "Background commands",
@@ -413,7 +410,7 @@ const common = {
   "settings.runCleanupError":
     "Couldn’t finish cleaning old task records and temporary files. Try again.",
   "settings.runCleanupDone":
-    "Cleaned {runs} old task records and {files} temporary files ({size} from those files). The startup preview was also cleared. Your chats are still available.",
+    "Cleaned {runs} old task records and {files} temporary files ({size} from those files). The startup cache was also cleared. Your chats are still available.",
   "audit.runRetention.cleaned":
     "Cleaned run records older than {days} days: {runs} runs, {events} events, {executions} execution records, and {files} files",
   "audit.commandLogs.requested": "Requested command log retention cleanup ({count} files)",
@@ -426,7 +423,7 @@ const common = {
   "errors.no_model":
     "No model is available. Configure a provider in Settings and choose a model for this Bot first.",
   "errors.secrets_unavailable":
-    "Couldn’t access credentials in the system secret store (re-approval may be needed after an app update). Retry and approve any system prompt, or quit Pi Bot completely and reopen it.",
+    "Couldn’t access credentials in the system secret store (re-approval may be needed after an app update). Retry and approve any system prompt, or quit Botler completely and reopen it.",
   "errors.subscription_unsupported":
     "Subscription sign-in is temporarily unavailable. Use an API key instead.",
   "errors.claude_subscription_unsupported":
@@ -456,11 +453,11 @@ const common = {
   "errors.aborted": "The reply was stopped. The text generated so far has been kept.",
   "errors.internal":
     "Something went wrong internally. Try again. If the problem continues, export the logs and contact the developer.",
-  "tray.open": "Open Pi Bot",
+  "tray.open": "Open Botler",
   "tray.quit": "Quit",
-  "tray.backgroundTitle": "Pi Bot is still running in the background",
+  "tray.backgroundTitle": "Botler is still running in the background",
   "tray.backgroundBody":
-    "Open Pi Bot from the tray. To exit completely, choose Quit completely from the tray menu.",
+    "Open Botler from the tray. To exit completely, choose Quit completely from the tray menu.",
 } as const;
 
 export const enSections = {
@@ -475,7 +472,7 @@ export const enSections = {
     "audit.topicFolderMoved": 'Topic moved to {folder} on runner "{name}"',
     "audit.topicFolderMoveDeclined": 'Declined moving the topic to {folder} on runner "{name}"',
     "audit.outputsMigrated":
-      "Old outputs moved to .pibot/out: {moved} moved, {skipped} left in place (name taken)",
+      "Old outputs moved to the default output folder. {moved} moved, {skipped} left in place (name taken)",
   },
   policyExplanationEn,
   providersEn,
@@ -530,6 +527,7 @@ export const enSections = {
   computerGuardEn,
   backgroundEn,
   backgroundRecordsEn,
+  botlerEn,
   common,
   permissionsEn,
   chatEn,

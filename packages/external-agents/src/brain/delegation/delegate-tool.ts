@@ -31,8 +31,8 @@ export function delegationTools(ctx: CapabilityContext, service: ExternalAgentsS
       refusal: "pi_use_send_to_bot",
       refusalText: say(
         context.language,
-        "在 Pi 私聊中，请用 send_to_bot 派活，bot 填 team_directory 里的接手 Bot ID。",
-        "Use send_to_bot in Pi's direct chat with the recipient Bot ID from team_directory.",
+        "在 Botler 私聊中，请用 send_to_bot 派活，bot 填 team_directory 里的接手 Bot ID。",
+        "Use send_to_bot in Botler's direct chat with the recipient Bot ID from team_directory.",
       ),
     };
   });
@@ -160,8 +160,8 @@ function handOver(ctx: CapabilityContext, context: ToolRunContext, handoff: Hand
   const { from, agent } = handoff;
   const lead = say(
     context.language,
-    `这是 Pi Bot 里的「${from.name}」交给你的一项工作：${args.title}。在当前文件夹里完成它；做完后用一段话说明结果和改了哪些文件，这段话会交回给「${from.name}」。`,
-    `"${from.name}" in Pi Bot handed you this piece of work: ${args.title}. Do it in the current folder; when you are done, reply with the result and the files you changed. That reply goes back to "${from.name}".`,
+    `这是 Botler 里的「${from.name}」交给你的一项工作：${args.title}。在当前文件夹里完成它；做完后用一段话说明结果和改了哪些文件，这段话会交回给「${from.name}」。`,
+    `"${from.name}" in Botler handed you this piece of work: ${args.title}. Do it in the current folder; when you are done, reply with the result and the files you changed. That reply goes back to "${from.name}".`,
   );
   const shown = ctx.redactor.redact(args.prompt);
   // The title goes first: the agent's new topic is named from its first line.

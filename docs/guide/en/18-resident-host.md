@@ -1,12 +1,12 @@
 # 18 · Resident hosts (NAS and Raspberry Pi)
 
-You do not need to keep a desktop computer awake to use Pi Bot. A resident host runs the Pi Bot brain on your own always-on, 64-bit Linux machine. Your phone is the interface.
+You do not need to keep a desktop computer awake to use Botler. A resident host runs the Botler brain on your own always-on, 64-bit Linux machine. Your phone is the interface.
 
 | Part | Where it runs | What it does |
 |---|---|---|
-| Brain | NAS, Pi, or Linux server | Bots, models and keys, conversations, groups, routines, approvals and data |
+| Brain | NAS, Botler, or Linux server | Bots, models and keys, conversations, groups, routines, approvals and data |
 | Runner | Optional separate computer | Executes permitted tasks in its own working folders; see [Runners](10-runners.md) |
-| Phone | Pi Bot app | Chat, initial model setup, approvals, managing the host |
+| Phone | Botler app | Chat, initial model setup, approvals, managing the host |
 
 A runner is not a brain: installing only the runner on a server does not create a team of Bots. A resident brain also has local execution, subject to its own permissions. Neither a desktop app nor a public web console needs to be running. There is no open web administration port.
 
@@ -21,23 +21,23 @@ On Debian-based systems (including Raspberry Pi OS 64-bit), install the system d
 ```sh
 sudo apt install bubblewrap socat git ca-certificates libstdc++6 libatomic1 procps
 sudo mkdir -p /opt/pibot-resident
-sudo tar --no-same-owner -xzf PiBot-Resident-VERSION-linux-ARCH.tar.gz -C /opt/pibot-resident
+sudo tar --no-same-owner -xzf Botler-Resident-VERSION-linux-ARCH.tar.gz -C /opt/pibot-resident
 mkdir -m 700 -p "$HOME/.local/share/pibot-brain"
 /opt/pibot-resident/linux-ARCH/pibot brain serve --data "$HOME/.local/share/pibot-brain"
 ```
 
-Install the program files as root so the service user cannot modify them, then run the brain as a normal dedicated user, not root. On the Pi, replace the data path with a dedicated private directory on the SSD. The terminal asks for a passphrase without echo unless a passphrase source is supplied. Use the same data path for other commands. To keep it running across reboots, adapt the packaged `apps/cli/systemd/pibot-brain.service` user service to your installed executable and data/secret paths, put it in `~/.config/systemd/user/` and use `systemctl --user enable --now pibot-brain`. Create the private passphrase file under `~/.config/pibot-brain/` before enabling the service. File-based passphrases are accepted only there or under `/run/secrets/` on Linux: these are hard-protected paths. The file must be owned by the service user, have no group/other permission bits or other hard links, and must not link outside the protected directory. On systems where the user must run while logged out, an administrator can enable lingering for that dedicated user.
+Install the program files as root so the service user cannot modify them, then run the brain as a normal dedicated user, not root. On the Botler, replace the data path with a dedicated private directory on the SSD. The terminal asks for a passphrase without echo unless a passphrase source is supplied. Use the same data path for other commands. To keep it running across reboots, adapt the packaged `apps/cli/systemd/pibot-brain.service` user service to your installed executable and data/secret paths, put it in `~/.config/systemd/user/` and use `systemctl --user enable --now pibot-brain`. Create the private passphrase file under `~/.config/pibot-brain/` before enabling the service. File-based passphrases are accepted only there or under `/run/secrets/` on Linux: these are hard-protected paths. The file must be owned by the service user, have no group/other permission bits or other hard links, and must not link outside the protected directory. On systems where the user must run while logged out, an administrator can enable lingering for that dedicated user.
 
 ## Pair and set up
 
-1. Open Pi Bot on your phone, choose **Connect to your computer**, scan the QR or enter the pairing code printed in the terminal. Compare any confirmation codes shown by both devices.
+1. Open Botler on your phone, choose **Connect to your computer**, scan the QR or enter the pairing code printed in the terminal. Compare any confirmation codes shown by both devices.
 2. After pairing, follow **Set up this host** to choose the model provider, enter your API key, test the connection and select the default model. The brain stores its credentials on the host. See [Models and keys](09-models-and-keys.md).
 3. If you prefer a terminal, while the brain is running use `pibot brain setup --data <your-data-directory> --lang en`. The interactive wizard uses the same host setup operations, hides key input, tests the connection, lets you select a model, and prints a pairing QR/code. A non-interactive invocation only directs you to the phone.
 4. Manage devices, update model settings and approve jobs from the phone. Pairing codes and logs containing them are private. To generate a fresh code use `pibot brain pair`; list or revoke paired devices with `pibot brain devices` and `pibot brain revoke <id-or-name>` using the same data directory.
 
 ## Isolation, networking and feature limits
 
-Command isolation uses bubblewrap on Linux, and Pi Bot also applies its own command policy and approvals. The brain runs as a normal dedicated user and needs no root or extra privileges. If your kernel does not support unprivileged user namespaces or a system security policy (such as AppArmor) prevents the sandbox from starting, the host reports **command isolation unavailable**. Commands cannot be automatically approved, and a missing sandbox is not silently bypassed. Restore command isolation before running commands that need it. Do not weaken the host's security policy to hide the warning.
+Command isolation uses bubblewrap on Linux, and Botler also applies its own command policy and approvals. The brain runs as a normal dedicated user and needs no root or extra privileges. If your kernel does not support unprivileged user namespaces or a system security policy (such as AppArmor) prevents the sandbox from starting, the host reports **command isolation unavailable**. Commands cannot be automatically approved, and a missing sandbox is not silently bypassed. Restore command isolation before running commands that need it. Do not weaken the host's security policy to hide the warning.
 
 The brain needs outbound connectivity only; do not configure router port forwarding. Your phone reaches it over the normal remote connection (direct where possible, relay if needed).
 
@@ -49,7 +49,7 @@ The resident package does not bundle any third-party agent. A person can organiz
 
 Install the external agent on the host from its vendor's official instructions, and make sure the installed executable is on the PATH of the dedicated user that runs the brain.
 
-Sign in using the vendor's own terminal command as the same service user. The wizard and status report detected agents, their installation, known version and sign-in information when available. Unknown sign-in status means Pi Bot has not verified it. The wizard offers to add a detected agent as a Bot, and prints the agent's own login command if necessary. Pi Bot does not read or save those credentials. If an agent needs an adapter, the wizard asks before downloading its pinned adapter. Other vendor-specific setup still follows the vendor’s instructions.
+Sign in using the vendor's own terminal command as the same service user. The wizard and status report detected agents, their installation, known version and sign-in information when available. Unknown sign-in status means Botler has not verified it. The wizard offers to add a detected agent as a Bot, and prints the agent's own login command if necessary. Botler does not read or save those credentials. If an agent needs an adapter, the wizard asks before downloading its pinned adapter. Other vendor-specific setup still follows the vendor’s instructions.
 
 ## Backup, upgrade, troubleshooting
 

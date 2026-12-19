@@ -37,7 +37,7 @@ import { MessageImageResults } from "./MessageImageResults.tsx";
 import { RunRecordsLink } from "./RunReceiptCard.tsx";
 import { ToolSteps } from "./ToolSteps.tsx";
 
-/** ACP vendor counts are not Pi Bot's model budget; never substitute zero for missing facts. */
+/** ACP vendor counts are not Botler's model budget; never substitute zero for missing facts. */
 function agentUsageText(facts: AgentTurnFacts, shared: ReturnType<typeof useSharedText>) {
   const money = (value: NonNullable<AgentTurnFacts["cost"]>) =>
     value.currency === "USD"

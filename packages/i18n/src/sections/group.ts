@@ -551,8 +551,8 @@ export const groupZh = {
   "group.brief.open": "打开 {path}",
   "group.brief.openAction": "打开",
   "group.brief.pass": "怎么算通过",
-  "group.brief.passNote": "交上来后由 Pi Bot 检查",
-  "group.brief.passNoteManual": "交上来后由 Pi Bot 检查，人工项等你确认",
+  "group.brief.passNote": "交上来后由 Botler 检查",
+  "group.brief.passNoteManual": "交上来后由 Botler 检查，人工项等你确认",
   "group.brief.byProgram": "程序检查",
   "group.brief.byYou": "你确认",
   "group.brief.state.pending": "还没检查",
@@ -961,7 +961,7 @@ export const groupEn: Record<keyof typeof groupZh, string> = {
   "group.workflow.sleepInterruptedHelp":
     "This step was interrupted around system sleep. Check its existing outputs before resuming.",
   "group.workflow.sleepUncertainHelp":
-    "After system sleep, Pi Bot could not confirm that the previous execution ended safely. Check changes, commands, or approvals before resuming.",
+    "After system sleep, Botler could not confirm that the previous execution ended safely. Check changes, commands, or approvals before resuming.",
   "group.workflow.blockedHelp":
     "This step cannot continue yet. Check its run, then retry, skip, or reassign.",
   "group.workflow.cycleReplacedHelp":
@@ -1019,7 +1019,7 @@ export const groupEn: Record<keyof typeof groupZh, string> = {
   "group.workflow.stepActive":
     "This step already has an active run. Open the task details to see its progress.",
   "group.workflow.workspaceChangedHelp":
-    "Pi Bot could not verify the previous workspace. Check the task's working folder before retrying.",
+    "Botler could not verify the previous workspace. Check the task's working folder before retrying.",
   "group.workflow.membersError":
     "Group members could not be loaded. Retry or skip is still available; refresh before reassigning.",
   "group.limited":
@@ -1183,8 +1183,8 @@ export const groupEn: Record<keyof typeof groupZh, string> = {
   "group.brief.open": "Open {path}",
   "group.brief.openAction": "Open",
   "group.brief.pass": "How it passes",
-  "group.brief.passNote": "Pi Bot checks it once delivered",
-  "group.brief.passNoteManual": "Pi Bot checks it once delivered; manual items wait for you",
+  "group.brief.passNote": "Botler checks it once delivered",
+  "group.brief.passNoteManual": "Botler checks it once delivered; manual items wait for you",
   "group.brief.byProgram": "Program check",
   "group.brief.byYou": "You confirm",
   "group.brief.state.pending": "Not checked yet",

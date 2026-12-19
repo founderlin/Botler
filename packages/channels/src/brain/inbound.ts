@@ -9,12 +9,15 @@ import {
 } from "../store/index.ts";
 import { splitText } from "./adapters/markdown.ts";
 import type { ChannelConnection, InboundMessage, OutboundMessage } from "./adapters/types.ts";
+import { ChannelError } from "./adapters/types.ts";
 import type { ChannelChatPort, ChannelKernelPort, ChannelLog, ChannelRepos } from "./context.ts";
 import type { ReplyDelivery } from "./delivery.ts";
 import type { ChannelDirectory } from "./directory.ts";
+import { type HistoryResult, historyWindow } from "./feishu-history.ts";
 import { attachmentSendErrorNotice, prepareInboundAttachments } from "./inbound-files.ts";
 import type { OnboardingCards } from "./onboarding.ts";
 import type { OutboundQueue } from "./outbound.ts";
+import { type OwnerWork, ownerCommand, ownerKey } from "./owner-work.ts";
 import type { PendingPicker, PickerCards } from "./picker.ts";
 import { type DirectoryEntry, sameTarget } from "./router.ts";
 import { channelHello, channelHelp, channelUnknownCommand, switchCard } from "./switch-card.ts";
@@ -79,6 +82,7 @@ export class InboundHandler {
         label?: string;
       };
     }) => void,
+    private readonly ownerWork?: OwnerWork,
   ) {
     this.menus = new ScopedCommandMenus(repos, kernel, log);
   }
@@ -228,6 +232,34 @@ export class InboundHandler {
       }
     }
 
+    const command = account.platform === "feishu" ? ownerCommand(m.text) : null;
+    if (command && this.ownerWork) {
+      if (
+        conversation.kind !== "dm" ||
+        conversation.status !== "active" ||
+        m.topic ||
+        m.attachments?.length ||
+        person.role !== "owner" ||
+        conversation.personId !== person.id ||
+        this.repos.people.owner(account.id)?.id !== person.id
+      )
+        return;
+      const current = this.repos.accounts.get(account.id);
+      if (
+        !current?.enabled ||
+        current.platform !== "feishu" ||
+        current.platformAccountId !== platformAccountId
+      )
+        return;
+      const ok = this.ownerWork.confirm(
+        ownerKey(current, conversation),
+        command.code,
+        command.release,
+      );
+      this.reply(account, m, t[ok ? "channels.im.workConfirmed" : "channels.im.workStale"]);
+      return;
+    }
+
     // Numbered approval/picker answers must work even when the Bot directory is unavailable.
     const numbered = /^\s*\d+\s*$/.test(m.text);
     if (numbered) {
@@ -248,7 +280,7 @@ export class InboundHandler {
       );
     } catch {
       this.log.warn({ module: "channels.inbound", code: "route_unavailable" });
-      return this.reply(account, m, t["channels.im.failed"].replace("{name}", "Pi"));
+      return this.reply(account, m, t["channels.im.failed"].replace("{name}", "Botler"));
     }
     const { decided, directory, commands, current, fallback, fallbackAvailable } = routing;
     // An explicit command / named address is not an implicit answer to an unrelated open
@@ -299,7 +331,7 @@ export class InboundHandler {
     if (decided.kind === "help") {
       if (decided.start) return this.reply(account, m, channelHello(account.platform, language));
       if (!this.allowed(person, current, directory.pi.target)) {
-        const name = (await this.directory.name(current, this.signal)) ?? "Pi";
+        const name = (await this.directory.name(current, this.signal)) ?? "Botler";
         return this.reply(account, m, t["channels.im.notAllowed"].replace("{name}", name));
       }
       return this.reply(account, m, channelHelp(account.platform, language, commands));
@@ -324,7 +356,7 @@ export class InboundHandler {
 
     if (decided.kind === "unknown_command") {
       if (!this.allowed(person, current, directory.pi.target)) {
-        const name = (await this.directory.name(current, this.signal)) ?? "Pi";
+        const name = (await this.directory.name(current, this.signal)) ?? "Botler";
         return this.reply(account, m, t["channels.im.notAllowed"].replace("{name}", name));
       }
       return this.reply(account, m, channelUnknownCommand(decided.name, commands, language));
@@ -365,12 +397,110 @@ export class InboundHandler {
     }
 
     const target = decided.target;
-    const name = (await this.directory.name(target, this.signal)) ?? "Pi";
+    const name = (await this.directory.name(target, this.signal)) ?? "Botler";
     // Directing an IM group never widens what an authorized person may reach (spec §6).
     if (!this.allowed(person, target, directory.pi.target))
       return this.reply(account, m, t["channels.im.notAllowed"].replace("{name}", name));
     if (!decided.text && !m.attachments?.length)
       return this.reply(account, m, channelHello(account.platform, language));
+
+    const requested =
+      account.platform === "feishu" &&
+      conversation.kind === "group" &&
+      person.role === "owner" &&
+      m.addressed &&
+      !m.attachments?.length &&
+      historyWindow(decided.text, this.repos.settings.joinedAt(conversation.id));
+    if (requested) {
+      if (typeof requested === "string")
+        return this.reply(account, m, t[`channels.history.${requested}`]);
+      if (
+        !connection?.groupHistory ||
+        !conversation.target ||
+        target.kind !== "bot" ||
+        !sameTarget(target, conversation.target) ||
+        this.repos.people.owner(account.id)?.id !== person.id
+      )
+        return this.reply(account, m, t["channels.history.denied"]);
+      const stillAllowed = () => {
+        const group = this.repos.conversations.get(conversation.id);
+        return (
+          !this.signal.aborted &&
+          this.connection(account.id) === connection &&
+          this.platformAccountId(account.id) === platformAccountId &&
+          this.repos.accounts.get(account.id)?.enabled &&
+          this.repos.people.owner(account.id)?.id === person.id &&
+          group?.status === "active" &&
+          group.platformChatId === m.chatId &&
+          group.target &&
+          sameTarget(group.target, target)
+        );
+      };
+      if (!stillAllowed()) return;
+      this.audit?.({
+        kind: "channels.history.read",
+        platform: "feishu",
+        detail: { conversationId: conversation.id, botId: target.botId },
+      });
+      let result: HistoryResult;
+      try {
+        result = await connection.groupHistory(
+          m.chatId,
+          { ...requested, omit: m.messageId },
+          this.signal,
+        );
+      } catch (error) {
+        if (!stillAllowed()) return;
+        const denied = error instanceof ChannelError && error.failure === "permission_missing";
+        return this.reply(
+          account,
+          m,
+          t[denied ? "channels.history.denied" : "channels.history.failed"],
+        );
+      }
+      if (!stillAllowed()) return;
+      const { rows, limited } = result;
+      this.groupBuffer.delete(this.bufferKey(account.id, m.chatId, m.topic));
+      if (!rows.length)
+        return this.reply(
+          account,
+          m,
+          t[limited ? "channels.history.limitedEmpty" : "channels.history.empty"],
+        );
+      const range =
+        t["channels.history.result"]
+          .replace("{count}", String(rows.length))
+          .replace("{first}", rows[0]?.time ?? "")
+          .replace("{last}", rows.at(-1)?.time ?? "") +
+        (limited ? t["channels.history.limited"] : "");
+      if (
+        /(?:能否|能不能|可以|有没有|是否|有权限|能).{0,8}(?:看到|看见|查看|获取|读取|回溯).{0,32}(?:历史记录|历史消息|聊天记录|历史聊天记录)[吗么嘛啊呢?？。！! ]*$/u.test(
+          decided.text,
+        ) &&
+        !/总结|分析|整理|列出|概括|复盘|梳理/.test(decided.text)
+      )
+        return this.reply(account, m, range);
+      const context = [
+        range,
+        t["channels.history.instructions"],
+        JSON.stringify({ messages: rows }),
+        t["channels.history.question"],
+        decided.text,
+      ].join("\n");
+      return this.send(
+        account,
+        m,
+        person,
+        conversation.id,
+        conversation.kind,
+        target,
+        context,
+        name,
+        directory.pi.target,
+        platformAccountId,
+        true,
+      );
+    }
 
     const contextPrefix =
       conversation.kind === "group" && !decided.text.trimStart().startsWith("/")
@@ -650,7 +780,14 @@ export class InboundHandler {
     untrustedContext: boolean,
   ) {
     this.directory.recordUsage(person.id, target);
-    const originName = knownChannelName(person.platformUserId, person.displayName);
+    const preferred =
+      account.platform === "feishu" &&
+      person.role === "owner" &&
+      this.repos.settings.preferredName(person.id);
+    const originName = preferred || knownChannelName(person.platformUserId, person.displayName);
+    if (preferred && !text.trimStart().startsWith("/")) {
+      text = `${this.t()["channels.im.preferredName"].replace("{name}", preferred)}\n${text}`;
+    }
     const display = {
       ...(originName ? { originName } : {}),
       inputOrigin: "channel" as const,
@@ -801,7 +938,7 @@ export class InboundHandler {
   }
 
   /**
-   * Someone not paired yet: in a private chat they receive "需要主人授权" (or owner pairing code
+   * Someone not paired yet: in a private chat they receive "需要主账号授权" (or owner pairing code
    * when no owner exists yet) and a pending pairing card is sent to the owner (throttled: 1/hour
    * per stranger, max 3 pending).
    */

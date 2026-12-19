@@ -31,7 +31,7 @@ export type RunnerArguments =
 
 export function usage() {
   return [
-    runnerText("用法：pibot runner <命令>", "Usage: pibot runner <command>"),
+    runnerText("用法：botler runner <命令>", "Usage: botler runner <command>"),
     runnerText(
       "  start / stop / status             启动、停止或查看状态",
       "  start / stop / status             Start, stop or check status",

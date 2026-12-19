@@ -41,7 +41,7 @@ describe("brain environment", () => {
       ]),
     );
   });
-  it("requires an explicit Pi Bot data directory", () => {
+  it("requires an explicit Botler data directory", () => {
     expect(() => sanitizeBrainEnv({})).toThrow("dataDir");
   });
 });

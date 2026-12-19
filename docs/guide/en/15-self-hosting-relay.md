@@ -1,6 +1,6 @@
 # 15 · Self-hosting the relay
 
-> Deploying your own relay requires the Pi Bot source code (open source on [GitHub](https://github.com/pibotspace/PiBot)). The steps below cover deployment and verification from source.
+> Deploying your own relay requires the Botler source code (open source on [GitHub](https://github.com/pibotspace/PiBot)). The steps below cover deployment and verification from source.
 
 When the phone or a runner connects to your computer, they connect directly whenever they can (over the LAN or through NAT, see chapter 11); when a direct connection is not possible, traffic goes through the **relay**. The relay only forwards end-to-end encrypted data: it cannot see chats, files or approvals, and it stores no messages. The official relay `wss://relay.pibot.space` is the default. To use only your own infrastructure, deploy the relay to your own Cloudflare account.
 
@@ -15,7 +15,7 @@ When the phone or a runner connects to your computer, they connect directly when
 
 - A Cloudflare account (the free plan is enough: the relay's Durable Objects use the free SQLite-backed kind and keep no application storage).
 - A domain on Cloudflare, to give the relay a fixed `wss://` address such as `relay.example.com`.
-- The Pi Bot open-source repository, Node (the version in the repository's `.nvmrc`) and pnpm.
+- The Botler open-source repository, Node (the version in the repository's `.nvmrc`) and pnpm.
 - For phone push notifications (approvals, finished tasks), an Expo access token. Without one the relay works, just without push.
 
 ## Deploy
@@ -62,7 +62,7 @@ Your relay address is now `wss://relay.example.com`.
 
 Open `https://relay.example.com/room/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA` (a room id has 43 characters) in a browser. A 400 or 426 response (bad parameters / not a WebSocket upgrade) means the Worker runs on your domain. The real connection is confirmed by the client setup below: afterwards Settings › Remote access should show "Connected".
 
-## Point Pi Bot at your relay
+## Point Botler at your relay
 
 The computer, the phone and every runner must use the **same** relay.
 

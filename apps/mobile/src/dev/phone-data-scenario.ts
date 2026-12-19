@@ -428,7 +428,7 @@ export async function runPhoneDataScenario(desktop: PhoneDataDesktop) {
   desktop.reconnectPhone();
   await new Promise((r) => setTimeout(r, 100));
 
-  // 6. Share to Pi Bot: a text file through the outbox, uploaded in slices, then chat.send.
+  // 6. Share to Botler: a text file through the outbox, uploaded in slices, then chat.send.
   const content = new TextEncoder().encode("shared notes line\n".repeat(60_000)); // ~1 MB: two slices
   const blob = share.add(content);
   await ios.runtime.send(

@@ -26,7 +26,7 @@ export type TokensSlot = (controls: {
 }) => ReactNode;
 
 /**
- * 访问令牌: one dialog for every token Pi Bot keeps for connections
+ * 访问令牌: one dialog for every token Botler keeps for connections
  * and commands. Tokens a connection carries (typed when connecting or brought over) are listed
  * here; the ones the person added come from the credentials capability through `secrets`.
  */

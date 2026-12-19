@@ -3,7 +3,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
   min-width: 0;
 }
 .page p {
@@ -16,7 +16,7 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 .title {
@@ -28,8 +28,8 @@
 .title h2 {
   flex: 1;
   margin: 0;
-  color: var(--text2);
-  font-size: 13px;
+  color: var(--paper-ink);
+  font-size: 15px;
   font-weight: 600;
   line-height: 20px;
 }
@@ -48,7 +48,7 @@
   box-sizing: border-box;
   padding: 11px 16px;
 }
-.card > * + * {
+.card:not(.hero) > * + * {
   border-top: 1px solid var(--b1);
 }
 .row[data-stacked] {
@@ -241,37 +241,13 @@ button.small {
   max-width: 46ch;
 }
 
-/* Lively settings: the page colour (--page-c, set by the settings dialog) marks section titles
-   and tints switches; cards float on a soft shadow; rows may lead with a coloured icon tile. */
-.title h2 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  letter-spacing: 0.03em;
-  font-weight: 700;
-}
-.title h2::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--page-c, var(--text2));
-}
-.card {
-  border: 1px solid var(--b1);
-  box-shadow: var(--shadow-soft);
-}
 .row {
   transition: background-color 150ms ease;
 }
 .row:hover {
-  background: color-mix(in srgb, var(--page-c, var(--text2)) 4%, transparent);
+  background: color-mix(in srgb, var(--paper-rail) 50%, transparent);
 }
-.rowIcon {
-  align-self: center;
-}
+
 .row[data-stacked]:has(> .rowIcon) {
   padding-left: 58px;
   position: relative;
@@ -401,7 +377,6 @@ button.small {
   font-weight: 700;
 }
 
-/* Hero card: the page colour as a gradient mark. */
 .hero {
   display: flex;
   align-items: center;
@@ -416,12 +391,8 @@ button.small {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    var(--page-c, var(--text2)),
-    color-mix(in srgb, var(--page-c, var(--text2)) 60%, var(--card))
-  );
-  color: var(--on-tone);
+  background: var(--paper-soft);
+  color: var(--paper-muted);
 }
 .heroText {
   display: flex;
@@ -446,7 +417,7 @@ button.small {
   border: 1px solid var(--b1);
   border-radius: var(--radius-card);
   background: var(--card);
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
   overflow: hidden;
 }
 .foldCard > .card {
@@ -476,7 +447,7 @@ button.small {
   cursor: pointer;
 }
 .fold:hover {
-  background: color-mix(in srgb, var(--page-c, var(--text2)) 4%, transparent);
+  background: color-mix(in srgb, var(--paper-rail) 50%, transparent);
 }
 .foldTitle {
   font-weight: 600;
@@ -588,23 +559,4 @@ button.small {
 .back:disabled {
   opacity: 0.5;
   cursor: default;
-}
-
-/* A service that is up breathes (例行任务 · 后台服务, devices). */
-.row > .dot[data-tone="ok"] {
-  animation: settingsPulse 2.2s ease-out infinite;
-}
-@keyframes settingsPulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 7px transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .row > .dot[data-tone="ok"] {
-    animation: none;
-  }
 }

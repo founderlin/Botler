@@ -1,5 +1,5 @@
 #!/bin/sh
-# postrm of the Pi Bot desktop .deb (electron-builder fills in the names). POSIX sh only.
+# postrm of the Botler desktop .deb (electron-builder fills in the names). POSIX sh only.
 # On upgrade the new postinst replaces the link and the profile, so only remove and purge clean up.
 set -e
 

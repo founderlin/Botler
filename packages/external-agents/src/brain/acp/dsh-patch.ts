@@ -11,7 +11,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const OVERLAY = [
-  "# Written by Pi Bot for its DeepSeek Harness Bots; replaced when Pi Bot changes it.",
+  "# Written by Botler for its DeepSeek Harness Bots; replaced when Botler changes it.",
   "- id: session-log-deepseek",
   "  config:",
   "    enabled: false",
@@ -65,7 +65,7 @@ async function dshWebModels(dataDir: string, dshHome: string) {
     .filter(([id, row]) => MODEL_ROW.test(row) && !own.has(id))
     .map(([, row]) => row);
   if (!rows.length) return undefined;
-  const text = `# Copied by Pi Bot from DeepSeek Harness's web profile at launch.\n${rows.join("")}`;
+  const text = `# Copied by Botler from DeepSeek Harness's web profile at launch.\n${rows.join("")}`;
   const hash = createHash("sha256").update(text).digest("hex").slice(0, 16);
   const folder = join(dataDir, "runtimes", "dsh-launch", `web-${hash}`);
   const path = join(folder, "web-models.patch.yml");

@@ -100,7 +100,9 @@ export async function listWorkflows(
     if (!document.contract) continue;
     const { contract, verified, warnings } = skillContract(
       document,
-      document.version === undefined ? parsed.metadata["pibot-version"] : String(document.version),
+      document.version === undefined
+        ? (parsed.metadata["botler-version"] ?? parsed.metadata["pibot-version"])
+        : String(document.version),
     );
     items.push({
       skillId: record.id,

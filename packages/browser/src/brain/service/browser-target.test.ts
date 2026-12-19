@@ -28,7 +28,7 @@ describe("snapshotCandidates", () => {
 
   it("preserves raw quotes, backslashes, and trailing refs in extension snapshot lines", () => {
     const tree = [
-      'button "Search "Pi Bot"" [ref=e12]',
+      'button "Search "Botler"" [ref=e12]',
       'link "C:\\Users\\demo\\" [ref=e9]',
       'link "C:\\new\\tab" [ref=e10]',
       'link "Fix "[ref=e1]" parser" [disabled] [ref=e42]',
@@ -39,9 +39,9 @@ describe("snapshotCandidates", () => {
     expect(snapshotCandidates(tree)).toEqual([
       {
         role: "button",
-        name: 'Search "Pi Bot"',
+        name: 'Search "Botler"',
         ref: "e12",
-        line: 'button "Search "Pi Bot"" [ref=e12]',
+        line: 'button "Search "Botler"" [ref=e12]',
       },
       {
         role: "link",

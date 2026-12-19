@@ -169,10 +169,25 @@ export function UpdatesPanel() {
   useEffect(() => holdNotice(), [holdNotice]);
   // Opening the panel is a manual check, once the bridge says which check applies.
   useEffect(() => {
-    if (checked.current || (!state && !bridgeFailed)) return;
+    if (state?.reason === "unsupported_copy" || checked.current || (!state && !bridgeFailed))
+      return;
     checked.current = true;
     if (!state || !["downloading", "downloaded", "installing"].includes(state.phase)) check();
   }, [state, bridgeFailed, check]);
+  if (state?.reason === "unsupported_copy") {
+    return (
+      <>
+        <div className={styles.brand}>
+          <Logo size={64} />
+        </div>
+        <p>
+          {t("appMenu.productName")} ·{" "}
+          {t("appMenu.currentVersion", { version: state.currentVersion })}
+        </p>
+        <p className={styles.note}>{t("appMenu.manualUpdates")}</p>
+      </>
+    );
+  }
   const legacy = state?.reason === "dev" || (!state && bridgeFailed);
   const result = fallback.result;
   const idle = !state || ["idle", "current", "available", "error"].includes(state.phase);
@@ -211,7 +226,6 @@ export function UpdatesPanel() {
           version: state?.currentVersion ?? result?.currentVersion.split(":")[0] ?? "",
         })}
       </p>
-      <p className={styles.note}>{t("appMenu.manualUpdates")}</p>
       <div className={styles.actions}>
         <Button
           variant="secondary"

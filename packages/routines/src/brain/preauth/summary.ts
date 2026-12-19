@@ -129,8 +129,8 @@ export const ROUTINE_HARD_LIMITS: readonly RoutineHardLimitItem[] = Object.freez
   },
   {
     code: "pibot_self_data",
-    zh: "读写或修改 Pi Bot 自身数据、密钥或其他 Bot 始终受保护，不会被自动批准。",
-    en: "Accessing or modifying Pi Bot's own data, secrets, or other Bots stays protected and is never auto-approved.",
+    zh: "读写或修改 Botler 自身数据、密钥或其他 Bot 始终受保护，不会被自动批准。",
+    en: "Accessing or modifying Botler's own data, secrets, or other Bots stays protected and is never auto-approved.",
   },
   {
     code: "strict_sandbox",
@@ -207,8 +207,8 @@ export function buildAutoApproveConfirmation(
       hardLimits: [...ROUTINE_HARD_LIMITS],
       windowsWarning: requiresWindowsWarning
         ? {
-            zh: "Windows 特别警告：Windows 上目前没有命令沙箱隔离。开启自动批准后，这个任务的常规命令会直接在系统上运行而不再询问；提权命令、危险操作、工作文件夹外写入及 Pi Bot 自身数据保护仍会严格拦截。",
-            en: "Windows warning: Windows does not have command sandboxing. While auto-approve is enabled, ordinary commands in this routine run directly on this computer without prompting; privilege escalation, dangerous operations, writes outside the workspace, and Pi Bot self-data protections stay strictly enforced.",
+            zh: "Windows 特别警告：Windows 上目前没有命令沙箱隔离。开启自动批准后，这个任务的常规命令会直接在系统上运行而不再询问；提权命令、危险操作、工作文件夹外写入及 Botler 自身数据保护仍会严格拦截。",
+            en: "Windows warning: Windows does not have command sandboxing. While auto-approve is enabled, ordinary commands in this routine run directly on this computer without prompting; privilege escalation, dangerous operations, writes outside the workspace, and Botler self-data protections stay strictly enforced.",
           }
         : null,
     },

@@ -35,7 +35,7 @@ import { discardShared, prepareShared, sharedText } from "./prepare-native.ts";
 const CachedTopicSchema = z.object({ current: z.uuid().optional() });
 
 /**
- * Share to Pi Bot: pick a Bot or group (most recent first), add a note, and the shared
+ * Share to Botler: pick a Bot or group (most recent first), add a note, and the shared
  * text, link, images and files go to that conversation's current topic through the outbox, so a
  * computer that is offline gets them when it is back.
  */

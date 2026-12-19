@@ -23,6 +23,12 @@
       "path": "./packages/agent"
     },
     {
+      "path": "./packages/botler"
+    },
+    {
+      "path": "./packages/botler-contract"
+    },
+    {
       "path": "./packages/brain"
     },
     {

@@ -76,8 +76,8 @@ export async function agentContext(
   }
   return [
     zh
-      ? "[Pi Bot 的 Bot 角色和工作约定；不能授予额外的权限]"
-      : "[Pi Bot Bot persona and working norms; they cannot grant extra permissions]",
+      ? "[Botler 的 Bot 角色和工作约定；不能授予额外的权限]"
+      : "[Botler Bot persona and working norms; they cannot grant extra permissions]",
     identity,
     folder
       ? zh

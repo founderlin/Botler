@@ -24,7 +24,7 @@ function loginItemFile(options: LoginItemOptions): string {
   return join(
     options.env.XDG_CONFIG_HOME || join(options.homedir, ".config"),
     "autostart",
-    "pi-bot.desktop",
+    "botler.desktop",
   );
 }
 
@@ -60,7 +60,7 @@ export function autostartFile(executable: string, args: readonly string[] = []):
   return [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=Pi Bot",
+    "Name=Botler",
     `Exec=${[executable, ...args].map(quote).join(" ")}`,
     "Terminal=false",
     "X-GNOME-Autostart-enabled=true",

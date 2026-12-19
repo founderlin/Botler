@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Names only: foreign frontmatter values never become Pi Bot configuration or authority. */
+/** Names only: foreign frontmatter values never become Botler configuration or authority. */
 export const SKILL_SOURCE_FIELDS = [
   "name",
   "description",

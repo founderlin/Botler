@@ -71,7 +71,7 @@ ObjC.registerSubclass({
         alert.messageText = l("解除配对？", "Unpair this computer?");
         alert.informativeText = l(
           "这台执行端会停止接收已配对设备的任务。要再次使用，请重新配对。",
-          "Pi Bot Runner will stop accepting work from paired devices. Pair again to use it.",
+          "Botler Runner will stop accepting work from paired devices. Pair again to use it.",
         );
         alert.addButtonWithTitle(l("解除配对", "Unpair"));
         alert.addButtonWithTitle(l("取消", "Cancel"));
@@ -137,7 +137,7 @@ ObjC.registerSubclass({
 const actions = $.PiRunnerTrayActions.alloc.init;
 status = $.NSStatusBar.systemStatusBar.statusItemWithLength($.NSVariableStatusItemLength);
 const menu = $.NSMenu.alloc.init;
-const state = item("Pi Bot Runner");
+const state = item("Botler Runner");
 state.enabled = false;
 menu.addItem(state);
 const pairItem = item(l("配对…", "Pair…"), "pair", actions);

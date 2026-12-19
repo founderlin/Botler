@@ -10,39 +10,20 @@
   border-top: 0;
 }
 .platformTile {
-  --tile: var(--text2);
   display: inline-grid;
   place-items: center;
   flex: none;
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  color: var(--on-tone);
-  background: var(--tile);
+  color: var(--paper-ink);
+  background: var(--paper-rail);
+  border: 1px solid var(--paper-edge);
   font-weight: 700;
   font-size: 15px;
   line-height: 1;
   user-select: none;
 }
-.platformTile[data-tone="blue"] {
-  --tile: var(--avatar-blue);
-}
-.platformTile[data-tone="teal"] {
-  --tile: var(--avatar-teal);
-}
-.platformTile[data-tone="green"] {
-  --tile: var(--avatar-green);
-}
-.platformTile[data-tone="violet"] {
-  --tile: var(--avatar-violet);
-}
-.platformTile[data-tone="amber"] {
-  --tile: var(--avatar-amber);
-}
-.platformTile[data-tone="neutral"] {
-  --tile: var(--text2);
-}
-
 .rowText {
   display: grid;
   gap: 3px;

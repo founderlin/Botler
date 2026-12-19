@@ -4,7 +4,7 @@ import { join, win32 } from "node:path";
 import type { Logger } from "@pibot/observability";
 
 /**
- * Exists from 「立即重启」 until a Pi Bot (the new version, or the old one coming back) starts and
+ * Exists from 「立即重启」 until a Botler (the new version, or the old one coming back) starts and
  * removes it; the 「正在更新」 helper closes as soon as it is gone.
  */
 const MARKER = "update-in-progress";
@@ -24,14 +24,14 @@ export interface UpdatingWindowContent {
   font: string;
 }
 
-/** Called by every starting Pi Bot: whichever version comes up, the update wait is over. */
+/** Called by every starting Botler: whichever version comes up, the update wait is over. */
 export async function clearUpdatingWindow(dataDir: string) {
   await rm(join(dataDir, MARKER), { force: true });
 }
 
 /**
  * Windows runs the NSIS installer only after this process has quit, and the install takes a few
- * minutes with nothing of Pi Bot on screen. A small window from the PowerShell that ships with
+ * minutes with nothing of Botler on screen. A small window from the PowerShell that ships with
  * Windows outlives the app without locking any installed file (a second Electron process would run
  * from the folder being replaced, and the installer stops every process started from there).
  *
@@ -44,7 +44,7 @@ export async function showUpdatingWindow(options: {
   appPid: number;
   /** The downloaded installer; its process tells the helper the install is still going. */
   installer: string | undefined;
-  /** Pi Bot's executable, for the window's icon. */
+  /** Botler's executable, for the window's icon. */
   icon: string;
   content: UpdatingWindowContent;
   logger: Pick<Logger, "info" | "warn">;
@@ -131,7 +131,7 @@ function updatingWindowScript(payload: object) {
     // In-memory P/Invoke (no Add-Type C# compile); every use below is optional.
     "$u = $null",
     "try {",
-    "  $asm = [AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('PiBotUpdatingWin32'), [Reflection.Emit.AssemblyBuilderAccess]::Run)",
+    "  $asm = [AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('BotlerUpdatingWin32'), [Reflection.Emit.AssemblyBuilderAccess]::Run)",
     "  $tb = $asm.DefineDynamicModule('M').DefineType('U32', 'Public,Abstract,Sealed')",
     "  function Def($dll, $name, $ret, [Type[]]$params) {",
     "    $m = $tb.DefinePInvokeMethod($name, $dll, [Reflection.MethodAttributes]'Public,Static,PinvokeImpl', [Reflection.CallingConventions]::Standard, $ret, $params, [Runtime.InteropServices.CallingConvention]::Winapi, [Runtime.InteropServices.CharSet]::Unicode)",

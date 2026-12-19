@@ -6,7 +6,7 @@ export const SYSTEM_PROXY_URL =
 
 /**
  * Chromium's answer for one URL ("PROXY 127.0.0.1:7890; DIRECT", "HTTPS proxy.corp:443") to the
- * first HTTP(S) proxy as a URL. SOCKS is skipped: Pi Bot's model proxy only speaks HTTP(S).
+ * first HTTP(S) proxy as a URL. SOCKS is skipped: Botler's model proxy only speaks HTTP(S).
  */
 export function parseSystemProxy(rules: string): string | null {
   for (const entry of rules.split(";")) {

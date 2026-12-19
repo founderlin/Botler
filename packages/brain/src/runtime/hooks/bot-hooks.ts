@@ -114,7 +114,7 @@ export async function notifyCompletedRun(
       const zh = context.language === "zh";
       const result = await local.deps.host.notify(
         {
-          title: "Pi Bot",
+          title: "Botler",
           body: zh ? "任务已完成。" : "Task completed.",
           botId: record.botId,
           conversationId: record.conversationId,

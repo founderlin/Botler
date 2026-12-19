@@ -125,7 +125,7 @@ function options(model = { provider: "ollama", id: "fake-model" }): OpenSessionO
     sessionDir: join(dataDir, "bots", "test", "sessions"),
     model,
     thinkingLevel: "off",
-    systemPrompt: "Pi Bot test prompt",
+    systemPrompt: "Botler test prompt",
   };
 }
 async function open(opts = options()) {
@@ -352,7 +352,7 @@ describe("real pi SDK isolation", () => {
     expect(actual?.agent.state.systemPrompt).toBe(
       // pi writes the cwd section with forward slashes on Windows (system-prompt.js); since
       // 1.9.1 it names the request's model in its own section before cwd.
-      `Pi Bot test prompt\n\n<model>\nYou are powered by the model fake-model (provider: ollama).\n</model>\n\n<cwd>\n${options().homeDir.replaceAll("\\", "/")}\n</cwd>`,
+      `Botler test prompt\n\n<model>\nYou are powered by the model fake-model (provider: ollama).\n</model>\n\n<cwd>\n${options().homeDir.replaceAll("\\", "/")}\n</cwd>`,
     );
     expect(actual?.settingsManager.getEnableAnalytics()).toBe(false);
     const file = session.sessionFile;

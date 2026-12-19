@@ -16,7 +16,7 @@ On this page:
 
 ## Install
 
-Download the Android app package (APK) from the [official download page](https://pibot.space/en/download/). After installation, open Pi Bot and pair it from the first-launch screen.
+Download the Android app package (APK) from the [official download page](https://pibot.space/en/download/). After installation, open Botler and pair it from the first-launch screen.
 
 ### iPhone: public beta (TestFlight)
 
@@ -24,7 +24,7 @@ The iOS app is in public beta through Apple's TestFlight and shares its code wit
 
 1. On your iPhone, install Apple's TestFlight app from the App Store.
 2. On the iPhone, open the beta link [https://testflight.apple.com/join/uUHRmfsu](https://testflight.apple.com/join/uUHRmfsu), tap **Accept**, then **Install**.
-3. Open Pi Bot and pair it the same way as the Android app: follow [Turn on remote access on the computer](#turn-on-remote-access-on-the-computer) and [Pair](#pair) below.
+3. Open Botler and pair it the same way as the Android app: follow [Turn on remote access on the computer](#turn-on-remote-access-on-the-computer) and [Pair](#pair) below.
 
 When a new beta build is out, TestFlight offers the update; your chats and pairings stay.
 
@@ -37,7 +37,7 @@ If you have a Mac with Xcode, you can also build it and install it on an iPhone 
 3. Open the `.xcworkspace` in `apps/mobile/ios/` in Xcode. Under Signing & Capabilities, pick your own Apple ID (Personal Team). If Xcode says the bundle identifier is taken, change it to your own in the local project.
 4. Connect the iPhone, turn on Settings › Privacy & Security › Developer Mode, then choose the iPhone in Xcode and run. If the app won't open the first time, trust your developer app under Settings › General › VPN & Device Management.
 
-Limits of a free Apple ID: the signature expires after 7 days (run it from Xcode again; your data stays), there are no background push notifications (alerts while the app is open or just backgrounded still work), Share to Pi Bot isn't available, and iOS never lets apps read SMS verification codes, so a Bot asks you to type one instead. Pairing, chat, approvals and reconnecting have been tested on the simulator; pairing, direct connection and reconnecting after switching away have been tested on a real iPhone.
+Limits of a free Apple ID: the signature expires after 7 days (run it from Xcode again; your data stays), there are no background push notifications (alerts while the app is open or just backgrounded still work), Share to Botler isn't available, and iOS never lets apps read SMS verification codes, so a Bot asks you to type one instead. Pairing, chat, approvals and reconnecting have been tested on the simulator; pairing, direct connection and reconnecting after switching away have been tested on a real iPhone.
 
 The full build guide, with the simulator, Release builds, a paid developer account and fixes for common problems, is in [apps/mobile/docs/ios-build.md](../../../apps/mobile/docs/ios-build.md).
 
@@ -45,10 +45,10 @@ The full build guide, with the simulator, Release builds, a paid developer accou
 
 If you have 0.0.3, [download the 0.1.0 APK](https://pibot.space/en/download/) and install it over your existing app. Starting with 0.1.0, the app checks for updates at startup, with at least 24 hours between automatic checks, and skips the check while your phone is offline. You can also tap **Check for updates** on the **Devices** page to check manually.
 
-1. Open **Devices** in Pi Bot on your phone. When you see “New version,” tap **Download and install**.
-2. After the download, Pi Bot checks the package size and checksum automatically. If verification fails, Pi Bot deletes the downloaded package. Tap **Retry** to download it again.
-3. If you see “Allow installation,” tap **Open settings**, allow Pi Bot to install apps in Android settings, then return to Pi Bot. If the update card is still waiting, follow its prompt to continue.
-4. Confirm the update in the Android system installer. An official update signed with the same key keeps your chats and pairings when installed over your existing copy. Leave Pi Bot installed while updating.
+1. Open **Devices** in Botler on your phone. When you see “New version,” tap **Download and install**.
+2. After the download, Botler checks the package size and checksum automatically. If verification fails, Botler deletes the downloaded package. Tap **Retry** to download it again.
+3. If you see “Allow installation,” tap **Open settings**, allow Botler to install apps in Android settings, then return to Botler. If the update card is still waiting, follow its prompt to continue.
+4. Confirm the update in the Android system installer. An official update signed with the same key keeps your chats and pairings when installed over your existing copy. Leave Botler installed while updating.
 
 If your version has no in-app update option, you can download the new APK from the official download page above, open it on your phone, and follow Android’s prompts to update your existing installation.
 
@@ -57,13 +57,9 @@ If your version has no in-app update option, you can download the new APK from t
 1. On the computer, open Settings › Remote access.
 2. Turn on **Allow paired devices to connect**.
 
-![Devices](../images/en/devices.png)
-
 The text below the switch explains what the relay sees: IP addresses, connection times, frame sizes and presence. It only forwards end-to-end encrypted data and stores no chats; the official relay only counts connections per day, without room IDs or IP addresses. Push notifications pass through the relay to Expo and contain no chat or approval content.
 
 **Advanced** lets you switch to a self-hosted relay, set the computer name, choose the direct connection mode (Same network only / Across networks (automatic)), keep the computer awake while remote access is on, and turn local network discovery on or off:
-
-![Devices · Advanced](../images/en/devices-advanced.png)
 
 **Direct connection** defaults to **Across networks (automatic)**: on the same local network the devices connect directly over the LAN; on different networks both ends ask a STUN service for their public address and try a direct connection through NAT; only when neither works does traffic go through the relay. STUN only sees the public IP and never handles data; chats and files stay end-to-end encrypted.
 
@@ -77,11 +73,7 @@ The text below the switch explains what the relay sees: IP addresses, connection
 
 1. On the computer: Settings › Remote access › **Add device** › **Phone (scan)**. A QR code appears, valid for 10 minutes.
 
-   ![Scan with the phone](../images/en/devices-qr.png)
-
-2. On the phone, open Pi Bot to **Connect your computer**. Tap **Allow camera to scan**, grant access, and point the camera at the QR code on the computer. You can also copy the code on the computer and tap **Paste pairing code** on the phone.
-
-   ![Android pairing screen with camera and paste options](../images/en/android-pair-guide.png)
+2. On the phone, open Botler to **Connect your computer**. Tap **Allow camera to scan**, grant access, and point the camera at the QR code on the computer. You can also copy the code on the computer and tap **Paste pairing code** on the phone.
 
 3. Both sides show the same safety code. If they match, nobody intercepted the connection: tap **They match, finish pairing**. If not, cancel and scan again.
 
@@ -93,16 +85,10 @@ The phone app has five tabs at the bottom:
 
 - **Chats**: chats with Bots and groups, the same history as on the computer. While the computer is offline you can keep writing; messages are queued and sent in order once it's back (Bots with offline replies turned on answer from the phone, see below).
 
-   ![Chats lists Pi and shows when the test computer was last online.](../images/en/android-chats-guide.png)
-
 - **To-dos**: your personal to-dos on a month calendar (the same list as **Personal to-dos** in the computer's Inbox). Tap a day to see its to-dos, tap the circle to mark one done, tap a to-do to change its title, date, time, end date, colour and sticker, or delete it; **+** adds one on the selected day. It works with the computer offline too: changes stay on the phone marked **Not synced yet** and sync in order once the computer is back; if the same to-do was changed on the computer later, the newer change wins.
 - **Tasks**: running tasks, group tasks and routine runs; you can stop or resume them.
 
-   ![Tasks shows run counts, routines and recent results. No task has been started in this test environment.](../images/en/android-tasks-guide.png)
-
 - **Approvals**: every desktop approval can now be handled right on your phone — **computer use** (which app, how long, and whether to unlock to confirm), **choosing a sign-in account**, **drafts sent in your name**, **routine confirmations**, **commands**, and **outside-sandbox runs**. Cards show what will happen and why, with **Show decision steps**. Ordinary actions can be remembered; dangerous actions can't be remembered and require Face ID / fingerprint or your passcode before allowing. Unanswered approvals are denied when time runs out, and the Bot tries another way.
-
-   ![An empty Approvals tab. Approval cards appear here when a Bot requests permission.](../images/en/android-approvals-guide.png)
 
 - **Devices**: paired computers and runners, the phone data you share with the computer, notifications, language and appearance.
 
@@ -127,8 +113,6 @@ If you turned on offline replies for this phone on the computer, private chats w
 2. Check **Models the phone uses directly**: the config and keys of the models your Bots use sync to this phone automatically and follow changes made on the computer.
 3. Under **Bots that can reply offline**, switch each Bot on or off.
 
-![Phone replies shows the models and Bots synced from the computer and the privacy ledger. A model has yet to be configured in this test environment.](../images/en/android-offline-model-guide.png)
-
 Limits:
 
 - Subscription sign-ins (such as a ChatGPT plan), cloud provider credentials and custom request headers stay on the computer; Bots that use them can't reply offline on the phone.
@@ -141,9 +125,7 @@ If the phone is authorized for a runner (**Runners it can direct** for this phon
 
 ## Notifications, wake-up and staying connected
 
-![Wake and connection options on the desktop](../images/en/devices-advanced.png)
-
-- The phone gets a notification when a Bot needs your approval or a task finishes. The title is only the Bot's or group's name ("Pi Bot" for notifications that arrive as a push), and the text is a fixed short sentence, never chat or approval content; tapping one opens the app and reloads.
+- The phone gets a notification when a Bot needs your approval or a task finishes. The title is only the Bot's or group's name ("Botler" for notifications that arrive as a push), and the text is a fixed short sentence, never chat or approval content; tapping one opens the app and reloads.
 - When the computer needs one of the phone's capabilities, it can wake the phone app with a high-priority push.
 - After the computer wakes from sleep or changes networks, phone and runner connections come back by themselves, with no new pairing; sessions also survive the relay switching rooms.
 - On Android you can turn on **Stay connected** to keep the connection with a foreground service (off by default; uses more battery).
@@ -152,11 +134,9 @@ If the phone is authorized for a runner (**Runners it can direct** for this phon
 
 On the phone, open **Devices** and switch to the computer if you have more than one. Scroll to **Connection**, tap **Unpair**, then read the confirmation and tap **Unpair** again. This deletes the keys, cache and pending messages on the phone. Revoke the device record separately on the computer under **Settings › Remote access**. When switching computers, scan the QR code from the new computer after unpairing.
 
-![The Unpair confirmation in Devices explains which data will be removed from this phone.](../images/en/android-unpair-guide.png)
-
 ## Example: approve a desktop task from your phone
 
-1. After pairing, test on the same local network. Confirm the computer shows as online in Devices, then send Pi a short message.
+1. After pairing, test on the same local network. Confirm the computer shows as online in Devices, then send Botler a short message.
 2. Start a task in a test folder. If approval is required, open Approvals and check the Bot, action, and folder before allowing or denying it (dangerous actions require Face ID / fingerprint confirmation).
 3. Follow progress under Tasks and open the result when done. Verify the same task appears in the desktop conversation.
-4. If the computer stays offline, check that Pi Bot is running and paired connections are enabled. Pair again if you switched relays. Ordinary messages queue while the computer is temporarily offline.
+4. If the computer stays offline, check that Botler is running and paired connections are enabled. Pair again if you switched relays. Ordinary messages queue while the computer is temporarily offline.

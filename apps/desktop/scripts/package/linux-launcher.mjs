@@ -11,8 +11,8 @@ for PIBOT_LAUNCH_ARG in "$@"; do
     exec "$PIBOT_LAUNCH_DIR/resources/bin/node" "$PIBOT_LAUNCH_DIR/resources/app.asar.unpacked/out/main/sandbox-doctor.js"
   fi
 done
-# The check runs on the bundled helper Node: Pi Bot's own executable has RunAsNode off.
-PIBOT_APP_BINARY="$PIBOT_LAUNCH_DIR/pi-bot-bin" "$PIBOT_LAUNCH_DIR/resources/bin/node" "$PIBOT_LAUNCH_DIR/resources/app.asar.unpacked/out/main/linux-sandbox-check.js" "$@" &
+# The check runs on the bundled helper Node: Botler's own executable has RunAsNode off.
+PIBOT_APP_BINARY="$PIBOT_LAUNCH_DIR/botler-bin" "$PIBOT_LAUNCH_DIR/resources/bin/node" "$PIBOT_LAUNCH_DIR/resources/app.asar.unpacked/out/main/linux-sandbox-check.js" "$@" &
 PIBOT_CHECK_PID=$!
 trap 'kill -TERM "$PIBOT_CHECK_PID" 2>/dev/null || :; wait "$PIBOT_CHECK_PID" 2>/dev/null || :; exit 1' INT TERM HUP
 if wait "$PIBOT_CHECK_PID"; then
@@ -21,7 +21,7 @@ else
   exit "$?"
 fi
 unset ELECTRON_RUN_AS_NODE
-exec "$PIBOT_LAUNCH_DIR/pi-bot-bin" --disable-setuid-sandbox "$@"
+exec "$PIBOT_LAUNCH_DIR/botler-bin" --disable-setuid-sandbox "$@"
 `;
 
 // Builder 26.15.3 writes AppRun before copying appOutDir over the stage. Supplying our own
@@ -36,14 +36,14 @@ export LD_LIBRARY_PATH="$APPDIR/usr/lib\${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export GSETTINGS_SCHEMA_DIR="$APPDIR/usr/share/glib-2.0/schemas"
 if [ -z "\${APPIMAGE:-}" ]; then APPIMAGE="$APPDIR/AppRun"; export APPIMAGE; fi
 if [ -n "\${APPIMAGE_EXIT_AFTER_INSTALL:-}" ]; then exit 0; fi
-exec "$APPDIR/pi-bot" "$@"
+exec "$APPDIR/botler" "$@"
 `;
 
 /** @param {import("app-builder-lib").AfterPackContext} context */
 export default async function installLinuxLauncher(context) {
   if (context.electronPlatformName !== "linux") return;
-  const executable = join(context.appOutDir, "pi-bot");
-  await rename(executable, join(context.appOutDir, "pi-bot-bin"));
+  const executable = join(context.appOutDir, "botler");
+  await rename(executable, join(context.appOutDir, "botler-bin"));
   await writeFile(executable, linuxLauncher, { mode: 0o755 });
   await chmod(executable, 0o755);
   await writeFile(join(context.appOutDir, "AppRun"), appRun, { mode: 0o755 });

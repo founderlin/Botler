@@ -360,7 +360,7 @@ export class SearchService {
       headers["X-API-Key"] = key ?? "";
       headers["Content-Type"] = "application/json";
       // Only this app name goes out; no user or device information.
-      headers["X-Keenable-Title"] = "Pi Bot";
+      headers["X-Keenable-Title"] = "Botler";
       body = JSON.stringify({ query, max_results: Math.min(count, 50), snippet_max_length: 1000 });
     } else if (config.provider === "you") {
       headers["User-Agent"] = YOUCOM_USER_AGENT;

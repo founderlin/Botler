@@ -16,7 +16,7 @@ import { RpcError, type WorkspaceSnapshot } from "@pibot/workspaces-contract/ful
 import { commitGroupWorktree, sensitiveOutputPath } from "./group-worktree-commit.ts";
 
 const COMMIT = {
-  name: "Pi Bot",
+  name: "Botler",
   email: "pibot@localhost",
   message: "chore: integrate group member task outputs\n",
 };

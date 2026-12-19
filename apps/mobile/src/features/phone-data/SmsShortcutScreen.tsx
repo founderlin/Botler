@@ -24,9 +24,9 @@ const STATUS: Record<SmsShortcutStatus, { key: MobileKey; kind: StateKind }> = {
   tested: { key: "smsShortcutStatusTested", kind: "done" },
 };
 // Runs the imported shortcut with a test message; the code in it never reaches a Bot.
-const TEST_URL = `shortcuts://run-shortcut?name=${encodeURIComponent(SMS_SHORTCUT_NAME)}&input=text&text=${encodeURIComponent("Pi Bot test code 246810")}`;
+const TEST_URL = `shortcuts://run-shortcut?name=${encodeURIComponent(SMS_SHORTCUT_NAME)}&input=text&text=${encodeURIComponent("Botler test code 246810")}`;
 
-/** iPhone: the one-time Shortcuts setup that hands SMS codes to Pi Bot, step by step. */
+/** iPhone: the one-time Shortcuts setup that hands SMS codes to Botler, step by step. */
 export function SmsShortcutScreen() {
   const colors = useColors(),
     t = useText(),
@@ -46,7 +46,7 @@ export function SmsShortcutScreen() {
     };
   }, [inbox]);
   useFocusEffect(load);
-  // A test link arrives while this page is open (Shortcuts hands back to Pi Bot).
+  // A test link arrives while this page is open (Shortcuts hands back to Botler).
   useEffect(() => inbox?.subscribe(() => void load()), [inbox, load]);
   const open = (url: string) => {
     setError(undefined);

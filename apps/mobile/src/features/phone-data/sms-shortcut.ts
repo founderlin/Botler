@@ -3,12 +3,12 @@ import type { LocalData } from "../../storage/types.ts";
 
 /**
  * iPhone lets no app read messages. A Shortcuts automation the owner sets up once ("when a
- * message contains 验证码 / code") runs the Pi Bot shortcut, which opens
+ * message contains 验证码 / code") runs the Botler shortcut, which opens
  * `pibot-mobile://sms-code?code=…&sender=…`. Only the code and the sender's last four digits are
  * kept, in memory, and only a Bot waiting in phone_sms_code (or starting to wait within the
  * look-back window, as Android's inbox look-back does) receives them. Nothing is ever stored.
  */
-export const SMS_SHORTCUT_NAME = "Pi Bot SMS Code";
+export const SMS_SHORTCUT_NAME = "Botler SMS Code";
 /**
  * The signed shortcut on the website. Source: assets/shortcuts/pi-bot-sms-code.shortcut.plist,
  * signed on a Mac with `shortcuts sign --mode anyone`. Shortcuts names an imported shortcut after

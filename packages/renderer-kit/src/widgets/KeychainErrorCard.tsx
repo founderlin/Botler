@@ -47,7 +47,7 @@ export function KeychainErrorCard({
       });
   };
   // A timeout usually means a prompt is still open: answering it is enough, no restart needed.
-  const restartable = !timeout && canRestartApp();
+  const restartable = os !== "darwin" && !timeout && canRestartApp();
   const [restarting, setRestarting] = useState(false);
   const restart = () => {
     setRestarting(true);
@@ -62,10 +62,8 @@ export function KeychainErrorCard({
         {(onRetry || restartable) && (
           <div className={styles.actions}>
             {restartable && (
-              // After a denied prompt the background process keeps the refusal until it restarts;
-              // a restart is what makes macOS ask again, so it is the main action there.
               <Button
-                variant={os === "darwin" ? "primary" : "secondary"}
+                variant="secondary"
                 loading={restarting}
                 disabled={restarting}
                 onClick={restart}

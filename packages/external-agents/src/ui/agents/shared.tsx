@@ -19,7 +19,7 @@ export function AgentLogo({ agentId, size = 42 }: { agentId: ExternalAgentId; si
 }
 
 /**
- * An agent's own note for the create dialog (`agentNote` always, `agentSandboxNote` in Pi Bot's
+ * An agent's own note for the create dialog (`agentNote` always, `agentSandboxNote` in Botler's
  * sandbox), when its catalog strings have one.
  */
 export function agentNoteKey(

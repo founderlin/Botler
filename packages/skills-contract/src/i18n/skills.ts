@@ -50,7 +50,7 @@ export const skillsZh = {
     "这个 Bot 暂无可用的密钥。你可以打开「访问令牌」，添加密钥并授权给它。",
   "skills.secrets.unbound": "暂不绑定",
   "skills.secrets.windows":
-    "Windows 上的技能命令暂不支持隔离，Pi Bot 不会向这些命令提供已保存的密钥。",
+    "Windows 上的技能命令暂不支持隔离，Botler 不会向这些命令提供已保存的密钥。",
   "skills.secrets.saved": "已保存密钥绑定。",
   "skills.error.skill_secret_invalid":
     "无法绑定这个密钥。请检查技能需要的名称和密钥允许使用的 Bot。",
@@ -72,15 +72,15 @@ export const skillsZh = {
   "skills.editor.dropFiles": "将文件拖到这里，或选择上传。",
   "skills.editor.dropLimit": "每次最多拖入 32 个文件，总大小不超过 5 MiB。请分批添加。",
   "skills.compatibility.details": "查看详情",
-  "skills.compatibility.impact.standard_field": "Pi Bot 可以读取这份技能的基本说明。",
+  "skills.compatibility.impact.standard_field": "Botler 可以读取这份技能的基本说明。",
   "skills.compatibility.impact.ignored_field": "部分设置仅适用于原来的工具，相关步骤可能需要调整。",
   "skills.compatibility.impact.allowed_tools":
-    "这个技能申请使用工具。运行时仍由 Pi Bot 按你的权限设置处理。",
+    "这个技能申请使用工具。运行时仍由 Botler 按你的权限设置处理。",
   "skills.compatibility.impact.tool_mapping":
-    "有些步骤可以用 Pi Bot 的工具来做，具体操作可能需要调整。",
+    "有些步骤可以用 Botler 的工具来做，具体操作可能需要调整。",
   "skills.compatibility.impact.cli": "这个技能需要原来工具提供的命令，相关步骤需要改写。",
   "skills.compatibility.impact.slash_command": "这个技能的快捷指令需要改成普通步骤。",
-  "skills.compatibility.impact.subagent": "它会尝试调用其他助手。在 Pi Bot 里可以改用群聊协作。",
+  "skills.compatibility.impact.subagent": "它会尝试调用其他助手。在 Botler 里可以改用群聊协作。",
   "skills.compatibility.impact.claude_environment":
     "有些步骤依赖原来工具的运行设置，可能需要调整。",
   "skills.compatibility.impact.claude_path":
@@ -120,20 +120,20 @@ export const skillsZh = {
   "skills.compatibility.notice": "提示",
   "skills.compatibility.advisory": "根据技能文字和文件名识别，仅供参考，不影响导入，也不授予权限。",
   "skills.compatibility.standard_field": "识别到标准描述字段 {field}。",
-  "skills.compatibility.ignored_field": "Pi Bot 不应用 {field} 扩展字段；相关行为需要改写。",
+  "skills.compatibility.ignored_field": "Botler 不应用 {field} 扩展字段；相关行为需要改写。",
   "skills.compatibility.allowed_tools":
-    "allowed-tools 不会授予工具权限；工具仍按 Pi Bot 的权限与审批规则执行。",
+    "allowed-tools 不会授予工具权限；工具仍按 Botler 的权限与审批规则执行。",
   "skills.compatibility.allowed_tools.values":
-    "allowed-tools 写的是 {tools}；这些名称不会授予工具权限，工具仍按 Pi Bot 的权限与审批规则执行。",
+    "allowed-tools 写的是 {tools}；这些名称不会授予工具权限，工具仍按 Botler 的权限与审批规则执行。",
   "skills.compatibility.tool_mapping":
-    "{tool} 可对应 Pi Bot 的 {replacement}；参数和行为仍需核对。",
-  "skills.compatibility.cli": "检测到 {tool} 命令行依赖；Pi Bot 不提供该命令，需要改写。",
+    "{tool} 可对应 Botler 的 {replacement}；参数和行为仍需核对。",
+  "skills.compatibility.cli": "检测到 {tool} 命令行依赖；Botler 不提供该命令，需要改写。",
   "skills.compatibility.slash_command":
-    "检测到 /slash 命令；Pi Bot 不提供对应的命令机制，需要改写。",
-  "skills.compatibility.subagent": "检测到 Task 或子代理机制；不能直接作为 Pi Bot 的子任务调用。",
-  "skills.compatibility.claude_environment": "检测到 CLAUDE 环境变量依赖；Pi Bot 不提供这些变量。",
+    "检测到 /slash 命令；Botler 不提供对应的命令机制，需要改写。",
+  "skills.compatibility.subagent": "检测到 Task 或子代理机制；不能直接作为 Botler 的子任务调用。",
+  "skills.compatibility.claude_environment": "检测到 CLAUDE 环境变量依赖；Botler 不提供这些变量。",
   "skills.compatibility.claude_path":
-    "检测到 .claude 目录依赖；Pi Bot 不使用该目录作为技能运行目录。",
+    "检测到 .claude 目录依赖；Botler 不使用该目录作为技能运行目录。",
   "skills.compatibility.interpreter": "脚本文件可能需要 {runtime} 解释器；尚未检查本机是否安装。",
   "skills.compatibility.shell_windows":
     "包含 Shell 脚本但未发现 PowerShell 替代脚本；Windows 可能需要 Bash 或改写。",
@@ -282,9 +282,9 @@ export const skillsZh = {
   "skills.runtime.reason.python_workspace_boundary":
     "准备环境的固定目录校验失败。普通命令的工作区权限未改变。",
   "skills.runtime.reason.node_not_found":
-    "Pi Bot 自带的 JavaScript 运行组件不可用。请更新或重新安装 Pi Bot。",
+    "Botler 自带的 JavaScript 运行组件不可用。请更新或重新安装 Botler。",
   "skills.runtime.reason.node_version_unsatisfied":
-    "技能需要其他版本的 JavaScript 运行组件。请更新 Pi Bot 或联系技能作者。",
+    "技能需要其他版本的 JavaScript 运行组件。请更新 Botler 或联系技能作者。",
   "skills.runtime.reason.install_failed": "安装技能依赖失败。请重试，或向技能作者查询所需版本。",
   "skills.runtime.reason.cancelled": "准备被取消了。",
   "skills.runtime.reason.plan_changed": "运行环境方案变了（解释器或依赖），重新看一遍再准备。",
@@ -322,9 +322,9 @@ export const skillsZh = {
   "skills.trialUnavailable": "打开和{bot}的聊天后才能试运行。",
   "skills.editor.markdown": "SKILL.md",
   "skills.editor.markdownHint":
-    "开头两行 --- 之间写 name（技能名）和 description（什么时候用，{bot}据此判断），下面写步骤。每次不同的值写成 {参数}，默认值放在 metadata 下的 pibot-params。",
+    "开头两行 --- 之间写 name（技能名）和 description（什么时候用，{bot}据此判断），下面写步骤。每次不同的值写成 {参数}，默认值放在 metadata 下的 botler-params。",
   "skills.editor.template":
-    '---\nname: <技能名>\ndescription: <什么时候用：用户说什么、要做什么时用它，一行写完>\n---\n\n# <技能名>\n\n## 什么时候用\n<一两句话说清楚适用的情况，也可以写不该用的情况。>\n\n## 步骤\n1. <每步一行，按顺序写。每次不同的值写成 {参数}，比如 {日期} 或 {date}。>\n2. <参数要默认值时，在开头两行 --- 之间加 metadata:，下一行缩进写 pibot-params: [{"name":"日期","default":"本周"}]。>\n\n## 注意\n- <要先确认的事、不能做的事。>\n',
+    '---\nname: <技能名>\ndescription: <什么时候用：用户说什么、要做什么时用它，一行写完>\n---\n\n# <技能名>\n\n## 什么时候用\n<一两句话说清楚适用的情况，也可以写不该用的情况。>\n\n## 步骤\n1. <每步一行，按顺序写。每次不同的值写成 {参数}，比如 {日期} 或 {date}。>\n2. <参数要默认值时，在开头两行 --- 之间加 metadata:，下一行缩进写 botler-params: [{"name":"日期","default":"本周"}]。>\n\n## 注意\n- <要先确认的事、不能做的事。>\n',
   "skills.editor.issues": "还不能保存，先改好这些地方：",
   "skills.editor.issue.front_matter":
     "开头缺少 front matter：第一行写 ---，接着写 name 和 description，再用一行 --- 结束。",
@@ -338,7 +338,7 @@ export const skillsZh = {
   "skills.editor.issue.body_too_large": "正文太长，最多 256 KB。",
   "skills.editor.issue.body_invalid": "正文里有不支持的字符。",
   "skills.editor.issue.params_invalid":
-    "metadata 下的 pibot-params 格式不对：应是 JSON 数组，最多 20 项，每项有 name（字母、数字或下划线，不重复），可选 default 和 description。",
+    "metadata 下的 botler-params 格式不对：应是 JSON 数组，最多 20 项，每项有 name（字母、数字或下划线，不重复），可选 default 和 description。",
   "skills.editor.files": "技能文件",
   "skills.editor.newFile": "新建文件",
   "skills.editor.uploadFile": "上传文件",
@@ -379,7 +379,7 @@ export const skillsZh = {
     "技能包里有链接、特殊文件或不安全的文件名（如 ..、绝对路径、Windows 不允许的名字、只差大小写的重名），不能导入。",
   "skills.error.skill_import_unreadable": "读不了这个文件或文件夹。",
   "skills.error.skill_import_permission":
-    "Pi Bot 没有权限读写这个位置的文件。把技能文件夹移到主目录下的普通文件夹再导入；在 Mac 上也可以到 系统设置 › 隐私与安全性 › 文件与文件夹 里允许 Pi Bot。",
+    "Botler 没有权限读写这个位置的文件。把技能文件夹移到主目录下的普通文件夹再导入；在 Mac 上也可以到 系统设置 › 隐私与安全性 › 文件与文件夹 里允许 Botler。",
   "skills.error.skill_import_disk_full": "磁盘空间不够，技能没有导入。清理一些空间后再试。",
   "skills.error.skill_import_cancelled": "已取消导入，没有保存任何文件。",
   "skills.error.skill_import_timeout":
@@ -391,7 +391,7 @@ export const skillsZh = {
   "skills.error.skill_update_none": "没有待安装的更新，也没有可以回退的上一版。",
   "skills.error.skill_update_expired": "上一版已超过 7 天保留期，内容已经清理，不能再回退。",
   "skills.error.skill_preview_expired": "预览已过期，请重新导入。",
-  "skills.error.skill_picker_unavailable": "现在打不开选择文件的窗口，请打开 Pi Bot 窗口后再试。",
+  "skills.error.skill_picker_unavailable": "现在打不开选择文件的窗口，请打开 Botler 窗口后再试。",
   "skills.error.skill_picker_busy": "已经有一个选择窗口开着。",
   "skills.error.skill_proposal_closed": "这张卡片已经处理过了。",
   "skills.error.skill_proposal_unavailable": "这个提议已经不可用。",
@@ -444,39 +444,39 @@ export const skillsZh = {
   "skills.preview.sizeValue": "{size} · {count} 个文件",
   "skills.preview.largest": "最大文件夹",
   "skills.preview.largestValue": "{name} · {size}",
-  "skills.preview.storage": "导入后保存到 Pi Bot 数据目录，只给分配给它的 Bot 用。",
+  "skills.preview.storage": "导入后保存到 Botler 数据目录，只给分配给它的 Bot 用。",
   "skills.preview.runtime": "运行环境",
   "skills.preview.moreDetails": "详细信息",
-  "skills.tools.offer": "这台电脑上还没有 {name}（{source} 上的 {package}），Pi Bot 可以替你装好。",
-  "skills.tools.install": "让 Pi Bot 安装",
+  "skills.tools.offer": "这台电脑上还没有 {name}（{source} 上的 {package}），Botler 可以替你装好。",
+  "skills.tools.install": "让 Botler 安装",
   "skills.tools.myself": "我自己装",
   "skills.tools.back": "返回",
   "skills.tools.copy": "复制命令",
   "skills.tools.cardTitle": "安装 {name}",
   "skills.tools.cardBody":
-    "「{skill}」要用 {name}。Pi Bot 会从 {site} 下载 {package} {version}，就这个版本，不会自动升级。",
+    "「{skill}」要用 {name}。Botler 会从 {site} 下载 {package} {version}，就这个版本，不会自动升级。",
   "skills.tools.cardWhere":
-    "它会装进 Pi Bot 自己的文件夹，不改动系统，也不放进你的终端；只有用这个技能的 Bot 运行命令时能用到它。随时可以移除。",
+    "它会装进 Botler 自己的文件夹，不改动系统，也不放进你的终端；只有用这个技能的 Bot 运行命令时能用到它。随时可以移除。",
   "skills.tools.cardScripts":
     "安装时它会运行自带的安装步骤（比如下载它的程序文件）。这一步在隔离环境里进行，只能写它自己的文件夹，只能连软件源和 GitHub 下载地址。",
   "skills.tools.cardWindows":
-    "Windows 上安装过程不在隔离环境里运行，所以 Pi Bot 不会运行它自带的安装步骤，只放入它本身的文件。",
+    "Windows 上安装过程不在隔离环境里运行，所以 Botler 不会运行它自带的安装步骤，只放入它本身的文件。",
   "skills.tools.cardWindowsScripts":
     "Windows 上安装过程不在隔离环境里运行。这个包安装时要运行它自带的安装步骤，下一步会再请你确认一次。",
   "skills.tools.scriptsTitle": "再确认一次：{name} 的安装步骤不在隔离环境里",
   "skills.tools.scriptsBody":
-    "{package} 自带的安装步骤会在这台 Windows 电脑上直接运行，不受隔离：它可以联网，也能改动你的账户能改的文件。Pi Bot 会把这一次记进活动记录。只在你信任这个包时继续；不确定就取消，改为自己安装。",
+    "{package} 自带的安装步骤会在这台 Windows 电脑上直接运行，不受隔离：它可以联网，也能改动你的账户能改的文件。Botler 会把这一次记进活动记录。只在你信任这个包时继续；不确定就取消，改为自己安装。",
   "skills.tools.scriptsConfirm": "仍然安装",
   "skills.tools.confirm": "安装",
   "skills.tools.notNow": "先不装",
   "skills.tools.installing": "正在安装 {name}，通常要一两分钟…",
   "skills.tools.installed": "{name} {version} 装好了。用这个技能的 Bot 现在可以直接运行它。",
-  "skills.tools.managed": "{name} 已由 Pi Bot 安装（版本 {version}）。",
+  "skills.tools.managed": "{name} 已由 Botler 安装（版本 {version}）。",
   "skills.tools.found": "{name} 已在这台电脑上找到。",
   "skills.tools.recheck": "我装好了，再查一次",
-  "skills.tools.stillMissing": "还是没找到 {name}。装好后可能要重新打开终端或 Pi Bot 才能找到。",
+  "skills.tools.stillMissing": "还是没找到 {name}。装好后可能要重新打开终端或 Botler 才能找到。",
   "skills.tools.systemCopy":
-    "{name} 是系统程序，Pi Bot 不会替你安装。可以复制下面的命令，在终端里自己装：",
+    "{name} 是系统程序，Botler 不会替你安装。可以复制下面的命令，在终端里自己装：",
   "skills.tools.systemNoCommand":
     "{name} 需要你自己安装，请按它官网的说明来。装好后点「我装好了，再查一次」。",
   "skills.tools.manualIntro": "也可以自己在终端里运行这条命令安装：",
@@ -486,7 +486,7 @@ export const skillsZh = {
   "skills.tools.advanced.networkAll": "不受限（Windows 上没有隔离）",
   "skills.tools.advanced.folder": "安装位置",
   "skills.tools.advanced.command": "执行的命令",
-  "skills.tools.unused": "已经没有技能在用 {names} 了。要把它从 Pi Bot 的文件夹里一起移除吗？",
+  "skills.tools.unused": "已经没有技能在用 {names} 了。要把它从 Botler 的文件夹里一起移除吗？",
   "skills.tools.remove": "移除",
   "skills.tools.keep": "留着",
   "skills.tools.removeFailed": "没能移除，可能正有命令在用它。稍后再试。",
@@ -495,27 +495,27 @@ export const skillsZh = {
     "连不上软件源，{name} 没装上。检查网络或代理后重试。",
   "skills.tools.reason.install_package_missing": "软件源里找不到这个安装包或版本。",
   "skills.tools.reason.install_wheel_missing":
-    "这个 Python 程序没有现成的安装文件，Pi Bot 不在你的电脑上编译它。请自己安装。",
+    "这个 Python 程序没有现成的安装文件，Botler 不在你的电脑上编译它。请自己安装。",
   "skills.tools.reason.install_timed_out": "安装太久没完成，已停止。可以重试。",
   "skills.tools.reason.program_not_in_package":
-    "这个安装包里没有名为 {name} 的程序，Pi Bot 不会装一个名字相似的包。请按技能来源的说明自己安装。",
+    "这个安装包里没有名为 {name} 的程序，Botler 不会装一个名字相似的包。请按技能来源的说明自己安装。",
   "skills.tools.reason.program_missing_after_install":
     "安装完成了，但没找到 {name} 程序。可以重试，或者自己安装。",
   "skills.tools.reason.registry_unavailable": "软件源暂时没给出可用的版本信息。稍后重试。",
   "skills.tools.reason.isolation_unavailable":
     "这台电脑上现在用不了隔离环境，为了安全没有安装。请自己安装。",
-  "skills.tools.reason.node_not_found": "Pi Bot 自带的 Node.js 不可用，没法安装这个程序。",
-  "skills.tools.reason.platform_unsupported": "这个系统上 Pi Bot 还不能替你安装程序。请自己安装。",
+  "skills.tools.reason.node_not_found": "Botler 自带的 Node.js 不可用，没法安装这个程序。",
+  "skills.tools.reason.platform_unsupported": "这个系统上 Botler 还不能替你安装程序。请自己安装。",
   "skills.tools.reason.uv_unsupported_platform":
-    "这个系统上 Pi Bot 还不能安装 Python 程序。请自己安装。",
+    "这个系统上 Botler 还不能安装 Python 程序。请自己安装。",
   "skills.tools.reason.uv_download_failed": "没能下载 Python 程序安装工具。检查网络后重试。",
   "skills.tools.reason.uv_checksum_mismatch":
     "下载的安装工具校验不一致，为了安全已丢弃。稍后重试。",
   "skills.tools.reason.uv_network_failed": "连不上下载地址。检查网络或代理后重试。",
   "skills.tools.reason.windows_proxy_credentials":
-    "代理需要账号密码，Pi Bot 不会把它交给安装程序。请换成不需要密码的代理，或自己安装。",
+    "代理需要账号密码，Botler 不会把它交给安装程序。请换成不需要密码的代理，或自己安装。",
   "skills.tools.reason.cancelled": "安装已取消。",
-  "skills.tools.reason.plan_changed": "信息已经过期，请重新点一次「让 Pi Bot 安装」。",
+  "skills.tools.reason.plan_changed": "信息已经过期，请重新点一次「让 Botler 安装」。",
   "skills.preview.cli.title": "需要的程序",
   "skills.preview.cli.refresh": "重新检查",
   "skills.preview.cli.template":
@@ -529,7 +529,7 @@ export const skillsZh = {
   "skills.preview.cli.missing": "这个技能要用 {name} 程序，这台电脑上还没有找到。",
   "skills.preview.cli.unknown": "这个技能要用 {name} 程序，目前无法确认是否已安装。",
   "skills.preview.cli.install":
-    "来源文档提供了安装命令。请先核对来源和安装内容；Pi Bot 不会替你运行它。",
+    "来源文档提供了安装命令。请先核对来源和安装内容；Botler 不会替你运行它。",
   "skills.preview.cli.copy": "复制安装命令",
   "skills.preview.cli.copied": "已复制",
   "skills.preview.cli.configFolder":
@@ -578,7 +578,7 @@ export const skillsZh = {
   "skills.audit.tool.declined": "没有为技能「{skill}」安装{program}",
   "skills.audit.tool.installed": "为技能「{skill}」安装了{program}（{package}）",
   "skills.audit.tool.failed": "为技能「{skill}」安装{program}没有成功",
-  "skills.audit.tool.removed": "移除了 Pi Bot 安装的{program}（{package}）",
+  "skills.audit.tool.removed": "移除了 Botler 安装的{program}（{package}）",
   "skills.detail.files": "附带文件 · {count}",
   "skills.detail.loadFiles": "查看附带文件",
   "skills.detail.filesNote": "这些文件{bot}只能读、不能改；运行其中的脚本照常要经过审批。",
@@ -653,7 +653,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
     "This Bot has no tokens it can use. Open Access tokens to add a token and give this Bot access.",
   "skills.secrets.unbound": "Leave unbound",
   "skills.secrets.windows":
-    "Skill commands on Windows lack isolation, so Pi Bot withholds saved tokens.",
+    "Skill commands on Windows lack isolation, so Botler withholds saved tokens.",
   "skills.secrets.saved": "Token bindings saved.",
   "skills.error.skill_secret_windows": "Skill commands on Windows can’t use saved tokens yet.",
   "skills.error.skill_secret_invalid":
@@ -678,18 +678,18 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.editor.dropLimit":
     "Drop up to 32 files totaling 5 MiB at a time. Split them into batches.",
   "skills.compatibility.details": "View details",
-  "skills.compatibility.impact.standard_field": "Pi Bot can read the skill’s basic information.",
+  "skills.compatibility.impact.standard_field": "Botler can read the skill’s basic information.",
   "skills.compatibility.impact.ignored_field":
     "Some settings only apply in the original app. You may need to adapt those steps.",
   "skills.compatibility.impact.allowed_tools":
-    "This skill asks to use tools. Pi Bot applies your permission settings when it runs.",
+    "This skill asks to use tools. Botler applies your permission settings when it runs.",
   "skills.compatibility.impact.tool_mapping":
-    "Pi Bot has tools for some of these steps. You may need to adapt how they work.",
+    "Botler has tools for some of these steps. You may need to adapt how they work.",
   "skills.compatibility.impact.cli":
     "This skill needs a command from the original app. Rewrite the steps that use it.",
   "skills.compatibility.impact.slash_command": "Rewrite the skill’s shortcuts as ordinary steps.",
   "skills.compatibility.impact.subagent":
-    "This skill tries to call other assistants. In Pi Bot, you can use a group chat to collaborate.",
+    "This skill tries to call other assistants. In Botler, you can use a group chat to collaborate.",
   "skills.compatibility.impact.claude_environment":
     "Some steps rely on settings from the original app and may need changes.",
   "skills.compatibility.impact.claude_path":
@@ -713,7 +713,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.runtime.approval.runsWindowsNode":
     "Uses the locked JavaScript packages below. Some optional packages may be skipped.",
   "skills.runtime.reason.python_dependencies_unreviewable":
-    "Pi Bot couldn’t verify the full list of Python packages. Ask the skill author for a version that uses packages from PyPI.",
+    "Botler couldn’t verify the full list of Python packages. Ask the skill author for a version that uses packages from PyPI.",
   "skills.runtime.openProxy": "Check network proxy",
   "skills.runtime.reason.windows_proxy_credentials":
     "Unisolated setup on Windows can’t use a proxy that requires a username or password. Check your proxy settings.",
@@ -735,23 +735,23 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
     "Inferred from skill text and filenames for guidance. This does not block import or grant permissions.",
   "skills.compatibility.standard_field": "Recognized standard descriptive field: {field}.",
   "skills.compatibility.ignored_field":
-    "Pi Bot does not apply the {field} extension; related behavior needs adaptation.",
+    "Botler does not apply the {field} extension; related behavior needs adaptation.",
   "skills.compatibility.allowed_tools":
-    "allowed-tools does not grant access. Pi Bot permissions and approvals still apply.",
+    "allowed-tools does not grant access. Botler permissions and approvals still apply.",
   "skills.compatibility.allowed_tools.values":
-    "allowed-tools lists {tools}. Those names grant nothing; Pi Bot permissions and approvals still apply.",
+    "allowed-tools lists {tools}. Those names grant nothing; Botler permissions and approvals still apply.",
   "skills.compatibility.tool_mapping":
-    "{tool} may correspond to Pi Bot's {replacement}; check arguments and behavior.",
+    "{tool} may correspond to Botler's {replacement}; check arguments and behavior.",
   "skills.compatibility.cli":
-    "Detected a {tool} CLI dependency. Pi Bot does not provide this command; adapt the skill.",
+    "Detected a {tool} CLI dependency. Botler does not provide this command; adapt the skill.",
   "skills.compatibility.slash_command":
-    "Detected a /slash command. Pi Bot does not provide this command mechanism; adapt the skill.",
+    "Detected a /slash command. Botler does not provide this command mechanism; adapt the skill.",
   "skills.compatibility.subagent":
-    "Detected Task or subagents; these cannot directly invoke Pi Bot subtasks.",
+    "Detected Task or subagents; these cannot directly invoke Botler subtasks.",
   "skills.compatibility.claude_environment":
-    "Detected a dependency on CLAUDE environment variables. Pi Bot does not provide these variables.",
+    "Detected a dependency on CLAUDE environment variables. Botler does not provide these variables.",
   "skills.compatibility.claude_path":
-    "Detected a .claude directory dependency. Pi Bot does not use this as the skill runtime directory.",
+    "Detected a .claude directory dependency. Botler does not use this as the skill runtime directory.",
   "skills.compatibility.interpreter":
     "Script files may require the {runtime} interpreter. Its availability has not been checked.",
   "skills.compatibility.shell_windows":
@@ -909,15 +909,15 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.runtime.reason.node_isolation_unavailable":
     "This computer cannot provide the command isolation needed to prepare JavaScript.",
   "skills.runtime.reason.node_dependencies_unreviewable":
-    "Pi Bot couldn’t verify which JavaScript packages would be installed and where they come from. Ask the skill author for a version with a current npm lockfile and packages from the official npm registry.",
+    "Botler couldn’t verify which JavaScript packages would be installed and where they come from. Ask the skill author for a version with a current npm lockfile and packages from the official npm registry.",
   "skills.runtime.reason.python_requirement_unsupported":
     "The skill's Python version range or dependency declaration is unsupported.",
   "skills.runtime.reason.python_workspace_boundary":
     "The managed runtime root failed its workspace check. Ordinary command workspace permissions were not changed.",
   "skills.runtime.reason.node_not_found":
-    "Pi Bot’s bundled JavaScript runtime is unavailable. Update or reinstall Pi Bot.",
+    "Botler’s bundled JavaScript runtime is unavailable. Update or reinstall Botler.",
   "skills.runtime.reason.node_version_unsatisfied":
-    "This skill requires a different JavaScript runtime version. Update Pi Bot or contact the skill author.",
+    "This skill requires a different JavaScript runtime version. Update Botler or contact the skill author.",
   "skills.runtime.reason.install_failed":
     "The skill’s dependencies couldn’t be installed. Try again or ask the author for compatible versions.",
   "skills.runtime.reason.cancelled": "Preparation was cancelled.",
@@ -962,9 +962,9 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.trialUnavailable": "Open the chat with {bot} to try it.",
   "skills.editor.markdown": "SKILL.md",
   "skills.editor.markdownHint":
-    "Between the two --- lines, write name (the skill's name) and description (when to use it; {bot} decides from this); the steps go below. Values that change each time go in curly braces, with defaults in pibot-params under metadata.",
+    "Between the two --- lines, write name (the skill's name) and description (when to use it; {bot} decides from this); the steps go below. Values that change each time go in curly braces, with defaults in botler-params under metadata.",
   "skills.editor.template":
-    '---\nname: <Skill name>\ndescription: <When to use it: what the user says or wants done, in one line>\n---\n\n# <Skill name>\n\n## When to use\n<One or two sentences on when it applies; you can also say when it does not.>\n\n## Steps\n1. <One step per line, in order. Values that change each time go in braces, such as {date}.>\n2. <For a default value, add metadata: between the two --- lines, then an indented line pibot-params: [{"name":"date","default":"this week"}].>\n\n## Notes\n- <What to confirm first, and what not to do.>\n',
+    '---\nname: <Skill name>\ndescription: <When to use it: what the user says or wants done, in one line>\n---\n\n# <Skill name>\n\n## When to use\n<One or two sentences on when it applies; you can also say when it does not.>\n\n## Steps\n1. <One step per line, in order. Values that change each time go in braces, such as {date}.>\n2. <For a default value, add metadata: between the two --- lines, then an indented line botler-params: [{"name":"date","default":"this week"}].>\n\n## Notes\n- <What to confirm first, and what not to do.>\n',
   "skills.editor.issues": "Not saved yet. Fix these first:",
   "skills.editor.issue.front_matter":
     "The front matter is missing: start with a --- line, then name and description, then close it with another --- line.",
@@ -979,7 +979,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.editor.issue.body_too_large": "The body is too long (256 KB at most).",
   "skills.editor.issue.body_invalid": "The body contains characters that are not supported.",
   "skills.editor.issue.params_invalid":
-    "pibot-params under metadata is not valid: it should be a JSON array of at most 20 items, each with a unique name (letters, digits or underscores) and optional default and description.",
+    "botler-params under metadata is not valid: it should be a JSON array of at most 20 items, each with a unique name (letters, digits or underscores) and optional default and description.",
   "skills.editor.files": "Skill files",
   "skills.editor.newFile": "New file",
   "skills.editor.uploadFile": "Upload file",
@@ -1023,7 +1023,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
     "The skill package contains links, special files or unsafe file names (such as .., absolute paths, names Windows does not allow, or names differing only in case), so it cannot be imported.",
   "skills.error.skill_import_unreadable": "This file or folder could not be read.",
   "skills.error.skill_import_permission":
-    "Pi Bot can't read or write files in this location. Move the skill folder to an ordinary folder in your home folder and import it again; on a Mac you can also allow Pi Bot under System Settings › Privacy & Security › Files and Folders.",
+    "Botler can't read or write files in this location. Move the skill folder to an ordinary folder in your home folder and import it again; on a Mac you can also allow Botler under System Settings › Privacy & Security › Files and Folders.",
   "skills.error.skill_import_disk_full":
     "The disk is full, so the skill wasn't imported. Free up some space and try again.",
   "skills.error.skill_import_cancelled": "Import cancelled; nothing was saved.",
@@ -1039,7 +1039,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
     "The previous version is past its 7-day retention and has been cleaned up, so it cannot be restored.",
   "skills.error.skill_preview_expired": "The preview expired. Import again.",
   "skills.error.skill_picker_unavailable":
-    "The file picker cannot open right now. Open the Pi Bot window and try again.",
+    "The file picker cannot open right now. Open the Botler window and try again.",
   "skills.error.skill_picker_busy": "A file picker is already open.",
   "skills.error.skill_proposal_closed": "This card was already handled.",
   "skills.error.skill_proposal_unavailable": "This proposal is no longer available.",
@@ -1095,42 +1095,42 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.preview.largest": "Largest folder",
   "skills.preview.largestValue": "{name} · {size}",
   "skills.preview.storage":
-    "Saved into Pi Bot's data folder and usable only by the Bot it is assigned to.",
+    "Saved into Botler's data folder and usable only by the Bot it is assigned to.",
   "skills.preview.runtime": "Runtime",
   "skills.preview.moreDetails": "Details",
   "skills.tools.offer":
-    "{name} ({package} from {source}) isn’t on this computer yet; Pi Bot can install it for you.",
-  "skills.tools.install": "Let Pi Bot install it",
+    "{name} ({package} from {source}) isn’t on this computer yet; Botler can install it for you.",
+  "skills.tools.install": "Let Botler install it",
   "skills.tools.myself": "I’ll install it myself",
   "skills.tools.back": "Back",
   "skills.tools.copy": "Copy command",
   "skills.tools.cardTitle": "Install {name}",
   "skills.tools.cardBody":
-    "“{skill}” uses {name}. Pi Bot will download {package} {version} from {site} — exactly this version, never upgraded on its own.",
+    "“{skill}” uses {name}. Botler will download {package} {version} from {site} — exactly this version, never upgraded on its own.",
   "skills.tools.cardWhere":
-    "It goes into Pi Bot’s own folder, not your system or your terminal, and only Bots that use this skill can run it. You can remove it any time.",
+    "It goes into Botler’s own folder, not your system or your terminal, and only Bots that use this skill can run it. You can remove it any time.",
   "skills.tools.cardScripts":
     "While installing it runs its own setup step (for example, downloading its program file). That runs isolated: it can write only its own folder and reach only the package registry and GitHub downloads.",
   "skills.tools.cardWindows":
-    "On Windows the install does not run isolated, so Pi Bot skips the package’s own setup step and only puts its files in place.",
+    "On Windows the install does not run isolated, so Botler skips the package’s own setup step and only puts its files in place.",
   "skills.tools.cardWindowsScripts":
     "On Windows the install does not run isolated. This package runs its own setup step while installing, so you will be asked once more.",
   "skills.tools.scriptsTitle": "Confirm again: {name}’s setup step will not run isolated",
   "skills.tools.scriptsBody":
-    "{package}’s own setup step runs directly on this Windows computer, without isolation: it can reach the network and change any file your account can. Pi Bot records this in the activity log. Continue only if you trust this package; if unsure, cancel and install it yourself.",
+    "{package}’s own setup step runs directly on this Windows computer, without isolation: it can reach the network and change any file your account can. Botler records this in the activity log. Continue only if you trust this package; if unsure, cancel and install it yourself.",
   "skills.tools.scriptsConfirm": "Install anyway",
   "skills.tools.confirm": "Install",
   "skills.tools.notNow": "Not now",
   "skills.tools.installing": "Installing {name}; this usually takes a minute or two…",
   "skills.tools.installed":
     "{name} {version} is installed. Bots that use this skill can run it now.",
-  "skills.tools.managed": "{name} was installed by Pi Bot (version {version}).",
+  "skills.tools.managed": "{name} was installed by Botler (version {version}).",
   "skills.tools.found": "{name} is on this computer.",
   "skills.tools.recheck": "I installed it, check again",
   "skills.tools.stillMissing":
-    "{name} still isn’t found. After installing, you may need to reopen your terminal or Pi Bot.",
+    "{name} still isn’t found. After installing, you may need to reopen your terminal or Botler.",
   "skills.tools.systemCopy":
-    "{name} is a system program; Pi Bot doesn’t install those. Copy this command and run it in your terminal:",
+    "{name} is a system program; Botler doesn’t install those. Copy this command and run it in your terminal:",
   "skills.tools.systemNoCommand":
     "{name} needs to be installed by you; follow its official instructions, then choose “I installed it, check again”.",
   "skills.tools.manualIntro": "You can also install it yourself by running this in a terminal:",
@@ -1140,7 +1140,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.tools.advanced.networkAll": "Unrestricted (no isolation on Windows)",
   "skills.tools.advanced.folder": "Install location",
   "skills.tools.advanced.command": "Command run",
-  "skills.tools.unused": "No skill uses {names} any more. Remove it from Pi Bot’s folder too?",
+  "skills.tools.unused": "No skill uses {names} any more. Remove it from Botler’s folder too?",
   "skills.tools.remove": "Remove",
   "skills.tools.keep": "Keep",
   "skills.tools.removeFailed": "Couldn’t remove it; a command may be using it. Try again later.",
@@ -1151,10 +1151,10 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.tools.reason.install_package_missing":
     "The registry doesn’t have this package or version.",
   "skills.tools.reason.install_wheel_missing":
-    "This Python program has no ready-made install file, and Pi Bot doesn’t compile it on your computer. Please install it yourself.",
+    "This Python program has no ready-made install file, and Botler doesn’t compile it on your computer. Please install it yourself.",
   "skills.tools.reason.install_timed_out": "The install took too long and was stopped. Try again.",
   "skills.tools.reason.program_not_in_package":
-    "This package doesn’t contain a program called {name}, and Pi Bot won’t install a lookalike. Follow the skill source’s instructions to install it yourself.",
+    "This package doesn’t contain a program called {name}, and Botler won’t install a lookalike. Follow the skill source’s instructions to install it yourself.",
   "skills.tools.reason.program_missing_after_install":
     "The install finished but {name} wasn’t found. Try again, or install it yourself.",
   "skills.tools.reason.registry_unavailable":
@@ -1162,11 +1162,11 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.tools.reason.isolation_unavailable":
     "Isolation isn’t available on this computer right now, so nothing was installed. Please install it yourself.",
   "skills.tools.reason.node_not_found":
-    "Pi Bot’s built-in Node.js isn’t available, so this program can’t be installed.",
+    "Botler’s built-in Node.js isn’t available, so this program can’t be installed.",
   "skills.tools.reason.platform_unsupported":
-    "Pi Bot can’t install programs on this system yet. Please install it yourself.",
+    "Botler can’t install programs on this system yet. Please install it yourself.",
   "skills.tools.reason.uv_unsupported_platform":
-    "Pi Bot can’t install Python programs on this system yet. Please install it yourself.",
+    "Botler can’t install Python programs on this system yet. Please install it yourself.",
   "skills.tools.reason.uv_download_failed":
     "Couldn’t download the Python install tool. Check your network and try again.",
   "skills.tools.reason.uv_checksum_mismatch":
@@ -1174,10 +1174,10 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.tools.reason.uv_network_failed":
     "Couldn’t reach the download site. Check your network or proxy and try again.",
   "skills.tools.reason.windows_proxy_credentials":
-    "Your proxy needs a username and password, which Pi Bot won’t hand to an installer. Use a proxy without one, or install it yourself.",
+    "Your proxy needs a username and password, which Botler won’t hand to an installer. Use a proxy without one, or install it yourself.",
   "skills.tools.reason.cancelled": "The install was cancelled.",
   "skills.tools.reason.plan_changed":
-    "These details are out of date. Choose “Let Pi Bot install it” again.",
+    "These details are out of date. Choose “Let Botler install it” again.",
   "skills.preview.cli.title": "Required programs",
   "skills.preview.cli.refresh": "Check again",
   "skills.preview.cli.template":
@@ -1192,7 +1192,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.preview.cli.missing": "This skill needs {name}, which was not found on this computer.",
   "skills.preview.cli.unknown": "This skill needs {name}; its installation could not be checked.",
   "skills.preview.cli.install":
-    "The source documents provide an installation command. Review the source and what it installs first; Pi Bot will not run it for you.",
+    "The source documents provide an installation command. Review the source and what it installs first; Botler will not run it for you.",
   "skills.preview.cli.copy": "Copy installation command",
   "skills.preview.cli.copied": "Copied",
   "skills.preview.cli.configFolder":
@@ -1243,7 +1243,7 @@ export const skillsEn: { [K in keyof typeof skillsZh]: string } = {
   "skills.audit.tool.declined": 'Did not install {program} for the skill "{skill}"',
   "skills.audit.tool.installed": 'Installed {program} ({package}) for the skill "{skill}"',
   "skills.audit.tool.failed": 'Installing {program} for the skill "{skill}" failed',
-  "skills.audit.tool.removed": "Removed {program} ({package}), which Pi Bot had installed",
+  "skills.audit.tool.removed": "Removed {program} ({package}), which Botler had installed",
   "skills.detail.files": "Bundled files · {count}",
   "skills.detail.loadFiles": "View supporting files",
   "skills.detail.filesNote":

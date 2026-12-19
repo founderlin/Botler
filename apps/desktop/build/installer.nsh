@@ -1,10 +1,10 @@
 ; electron-builder includes build/installer.nsh automatically.
 ; "Open at login" (on by default) is an HKCU Run value named after the AppUserModelID set in
 ; src/main/index.ts. The default uninstaller leaves it behind, so every login afterwards tried to
-; start a Pi Bot.exe that no longer exists. Remove it, and Task Manager's enabled/disabled flag.
+; start a Botler.exe that no longer exists. Remove it, and Task Manager's enabled/disabled flag.
 !macro customUnInstall
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "app.pibot.desktop"
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "app.pibot.desktop"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "app.botler.desktop"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "app.botler.desktop"
 !macroend
 
 ; When electron-updater launches an explicit in-app update without /S (`--updated --force-run`),
@@ -24,8 +24,8 @@
 !macroend
 
 ; Windows acceptance 2026-11-12: electron-builder's default "is the app running" check stops every
-; process whose path starts with $INSTDIR ("...\Programs\Pi Bot"), and the separate runner lives in
-; "...\Programs\Pi Bot Runner", so every desktop install or upgrade silently stopped the runner.
+; process whose path starts with $INSTDIR ("...\Programs\Botler"), and the separate runner lives in
+; "...\Programs\Botler Runner", so every desktop install or upgrade silently stopped the runner.
 ; Same logic as the default (_CHECK_APP_RUNNING in allowOnlyOneInstallerInstance.nsh), matching the
 ; install folder itself ("$INSTDIR\") instead of the name prefix.
 !include "getProcessInfo.nsh"
@@ -118,7 +118,7 @@ Var pid
   ${OrIfNot} ${FileExists} "$INSTDIR\resources\wasm\web-tree-sitter.wasm"
   ${OrIfNot} ${FileExists} "$INSTDIR\resources\wasm\tree-sitter-bash.wasm"
   ${OrIfNot} ${FileExists} "$INSTDIR\resources\plugins\*.*"
-    DetailPrint "Some Pi Bot files are missing; extracting them again."
+    DetailPrint "Some Botler files are missing; extracting them again."
     !ifndef ZIP_COMPRESSION
       ${If} ${FileExists} "$PLUGINSDIR\app-$packageArch.7z"
         Push $OUTDIR
@@ -131,7 +131,7 @@ Var pid
   ${EndIf}
 
   ; For non-silent in-app updates (`--updated --force-run`), skip the manual Finish
-  ; page once files, shortcuts and registry entries are in place, and relaunch Pi Bot as the
+  ; page once files, shortcuts and registry entries are in place, and relaunch Botler as the
   ; desktop user (avoiding StartApp macro re-declaring startAppArgs alongside installSection.nsh).
   ${If} ${isUpdated}
   ${AndIfNot} ${Silent}

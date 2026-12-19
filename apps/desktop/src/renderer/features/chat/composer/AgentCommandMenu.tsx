@@ -14,7 +14,7 @@ import type { SlashEntry } from "./SkillCommands.tsx";
 import styles from "./skill-commands.module.css";
 
 type Command = AgentSessionOptions["commands"][number];
-type PiBotSection = {
+type BotlerSection = {
   kind: "skill" | "app" | "mcp";
   icon: "puzzle" | "box" | "plug";
   tone: "violet" | "blue";
@@ -27,9 +27,9 @@ const SHOWN = 80;
 /**
  * The composer's "/" menu in an external agent's topic. It lists the agent's own commands first
  * (ACP `available_commands_update`, kept live by `externalAgents.optionsChanged`), followed by the
- * Pi Bot apps, MCP and skills this Bot may use through Pi Bot's bridged `connector_call` /
+ * Botler apps, MCP and skills this Bot may use through Botler's bridged `connector_call` /
  * `skill_read` tools. Choosing one only edits the draft to `/name `; the message goes to the agent
- * unchanged. A Pi Bot entry named like one of the agent's commands is left out: the agent would
+ * unchanged. A Botler entry named like one of the agent's commands is left out: the agent would
  * run its own command. Same return shape as `useSkillCommands`, so the composer treats both menus
  * alike.
  */
@@ -38,7 +38,7 @@ export function useAgentCommandMenu(options: {
   agentName: string;
   commands: readonly Command[] | undefined;
   piBot?: {
-    sections: readonly PiBotSection[];
+    sections: readonly BotlerSection[];
     loading: boolean;
     commandText(entry: SlashEntry): string;
   };

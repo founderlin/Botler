@@ -1,7 +1,6 @@
 /** Shared navigation headers keep compatibility actions consistent across screens. */
 
-import { PHONE_COMPAT_LEVEL, PIBOT_WEBSITE_URL } from "@pibot/protocol";
-import * as Linking from "expo-linking";
+import { PHONE_COMPAT_LEVEL } from "@pibot/protocol";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
@@ -17,7 +16,6 @@ import { TAB_TINT, type TabName, tintOf } from "../theme/tint.ts";
 import { useColors } from "../theme/use-theme.ts";
 import { Banner } from "./controls.tsx";
 import { Icon, type IconName } from "./icons.tsx";
-import { useShowLink } from "./link-sheet.tsx";
 import { useTimeText } from "./time.ts";
 
 /**
@@ -250,22 +248,18 @@ function OfflineHelpBar() {
 /**
  * When the two compatibility levels
  * differ, every tab says which side to update; equal levels (even with different versions) say
- * nothing. The download page is the fixed official site, never a link from the computer.
+ * nothing.
  */
 function CompatBanner() {
   const mobile = useMobileSelector((s) => ({ desktop: s.desktop, selectedId: s.selectedId })),
-    t = useText(),
-    showLink = useShowLink();
+    t = useText();
   const about = mobile.desktop?.computerId === mobile.selectedId ? mobile.desktop : undefined;
   const notice = compatNotice(PHONE_COMPAT_LEVEL, about);
   const androidUpdate = useAndroidUpdate();
   if (!notice) return null;
   const version = about?.version ?? "";
   const download = () => {
-    if (Platform.OS !== "android" || !androidUpdate.state.update) {
-      void Linking.openURL(PIBOT_WEBSITE_URL).catch(() => showLink(PIBOT_WEBSITE_URL));
-      return;
-    }
+    if (Platform.OS !== "android" || !androidUpdate.state.update) return;
     if (androidUpdate.state.phase === "unknown_sources") void androidUpdate.settings();
     else if (androidUpdate.state.phase === "downloading") androidUpdate.cancel();
     else if (androidUpdate.state.phase !== "installed") void androidUpdate.start();
@@ -278,7 +272,10 @@ function CompatBanner() {
           icon="info"
           text={t("compatUpdatePhone", { version })}
           action={
-            androidUpdate.state.phase === "installed" || androidUpdate.state.phase === "installing"
+            Platform.OS !== "android" ||
+            !androidUpdate.state.update ||
+            androidUpdate.state.phase === "installed" ||
+            androidUpdate.state.phase === "installing"
               ? undefined
               : {
                   title: t(
@@ -286,9 +283,7 @@ function CompatBanner() {
                       ? "updateCancel"
                       : androidUpdate.state.phase === "unknown_sources"
                         ? "updateOpenSettings"
-                        : androidUpdate.state.update
-                          ? "updateInstall"
-                          : "compatDownload",
+                        : "updateInstall",
                   ),
                   onPress: download,
                 }

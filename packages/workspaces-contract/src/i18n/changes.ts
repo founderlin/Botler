@@ -44,7 +44,7 @@ export const changesZh = {
   "changes.refs.current": "当前分支：{name}",
   "changes.refs.newBranch": "新分支名称",
   "changes.refs.newTag": "新标签名称",
-  "changes.refs.nameHelp": "使用英文字母、数字、下划线、横线或 / 分组；pibot/ 为保留前缀。",
+  "changes.refs.nameHelp": "使用英文字母、数字、下划线、横线或 / 分组；不能使用内部保留前缀。",
   "changes.refs.fromCommit": "基于提交 {oid}",
   "changes.refs.createBranch": "新建分支",
   "changes.refs.createTag": "新建标签",
@@ -89,15 +89,15 @@ export const changesZh = {
   "changes.repo.notRepo": "不是 Git 仓库",
   "changes.repo.noGit": "Git 未安装",
   "changes.repo.noGitBody":
-    "Pi Bot 无法使用这台电脑上的 Git。安装 Git 后可以查看所有未提交的改动、撤回或提交。",
+    "Botler 无法使用这台电脑上的 Git。安装 Git 后可以查看所有未提交的改动、撤回或提交。",
   "changes.repo.installGit": "下载 Git",
   "changes.git.whyCommand": "这一步需要 Git，但 macOS 没能启动它。",
   "changes.git.commandRepairMac":
     "如果系统提示开发者工具已经安装，请让管理员检查 macOS 当前选用的开发者工具位置，然后让 Bot 重试。",
   "changes.git.commandAvailable":
-    "macOS 没能启动这一步选中的 Git。Pi Bot 找到了另一个 Git，请让 Bot 改用已安装的 Git 再试。",
+    "macOS 没能启动这一步选中的 Git。Botler 找到了另一个 Git，请让 Bot 改用已安装的 Git 再试。",
   "changes.git.advanced": "高级",
-  "changes.git.title": "Pi Bot 需要安装 Git",
+  "changes.git.title": "Botler 需要安装 Git",
   "changes.git.why": "为什么",
   "changes.git.what": "会做什么",
   "changes.git.where": "装在哪里",
@@ -125,7 +125,7 @@ export const changesZh = {
   "changes.git.manualAuthorization":
     "这台电脑无法弹出管理员授权窗口。请把安装命令复制给管理员，装好后点「再检查」。",
   "changes.git.manualInstall":
-    "Pi Bot 找不到可用的系统安装程序。请按 Git 的安装说明操作，装好后点「再检查」。",
+    "Botler 找不到可用的系统安装程序。请按 Git 的安装说明操作，装好后点「再检查」。",
   "changes.git.notInstalled": "没装上。",
   "changes.git.notInstalledReason": "没装上：{reason}。",
   "changes.git.reason.denied": "密码窗口被关掉，或没有得到授权",
@@ -467,7 +467,7 @@ export const changesEn: { [K in keyof typeof changesZh]: string } = {
   "changes.refs.newBranch": "New branch name",
   "changes.refs.newTag": "New tag name",
   "changes.refs.nameHelp":
-    "Use letters, numbers, underscores, hyphens or / groups. The pibot/ prefix is reserved.",
+    "Use letters, numbers, underscores, hyphens or / groups. Internal prefixes are reserved.",
   "changes.refs.fromCommit": "From commit {oid}",
   "changes.refs.createBranch": "Create branch",
   "changes.refs.createTag": "Create tag",
@@ -515,15 +515,15 @@ export const changesEn: { [K in keyof typeof changesZh]: string } = {
   "changes.repo.notRepo": "Not a Git repository",
   "changes.repo.noGit": "Git is not installed",
   "changes.repo.noGitBody":
-    "Pi Bot couldn’t use Git on this computer. Install Git to see all uncommitted changes, discard changes or commit.",
+    "Botler couldn’t use Git on this computer. Install Git to see all uncommitted changes, discard changes or commit.",
   "changes.repo.installGit": "Get Git",
   "changes.git.whyCommand": "This step needs Git, but macOS couldn’t start it.",
   "changes.git.commandRepairMac":
     "If macOS says the developer tools are already installed, ask an administrator to check which developer tools macOS is using, then ask the Bot to retry.",
   "changes.git.commandAvailable":
-    "macOS couldn’t start the Git selected for this step. Pi Bot found another installation. Ask your Bot to retry using the installed Git.",
+    "macOS couldn’t start the Git selected for this step. Botler found another installation. Ask your Bot to retry using the installed Git.",
   "changes.git.advanced": "Advanced",
-  "changes.git.title": "Pi Bot needs to install Git",
+  "changes.git.title": "Botler needs to install Git",
   "changes.git.why": "Why",
   "changes.git.what": "What it does",
   "changes.git.where": "Where it goes",
@@ -555,7 +555,7 @@ export const changesEn: { [K in keyof typeof changesZh]: string } = {
   "changes.git.manualAuthorization":
     "This computer can’t open an administrator approval window. Copy the install command for your administrator, then check again after they install Git.",
   "changes.git.manualInstall":
-    "Pi Bot couldn’t find a system installer. Follow Git’s installation instructions, then check again.",
+    "Botler couldn’t find a system installer. Follow Git’s installation instructions, then check again.",
   "changes.git.notInstalled": "Not installed. ",
   "changes.git.notInstalledReason": "Not installed: {reason}. ",
   "changes.git.reason.denied": "the password prompt was closed or not authorized",
@@ -567,7 +567,7 @@ export const changesEn: { [K in keyof typeof changesZh]: string } = {
   "changes.git.recheck": "Check again",
   "changes.git.retry": "Try again",
   "changes.git.error": "Couldn't start the install. Try again.",
-  "changes.git.checkError": "Pi Bot couldn’t check whether Git is available. Check again.",
+  "changes.git.checkError": "Botler couldn’t check whether Git is available. Check again.",
   "changes.repo.readonly": "Read-only",
   "changes.repo.running": "{name} is running",
   "changes.repo.subdirectory":

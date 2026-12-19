@@ -101,7 +101,8 @@ describe("welcome and settings static rendering", () => {
       for (const value of ["team", "local", "approval"] as const)
         expect(html).toContain(t(`welcome.value.${value}.title`));
       expect(html).toContain(t("welcome.progress", { step: 1, total: 5 }));
-      expect(html.match(/<li/g)).toHaveLength(5);
+      expect(html.match(/<li(?:\s|>)/g)).toHaveLength(5);
+      expect(html).toContain(t("botler.offlineWelcome"));
       expect(html).toContain('value="system"');
       expect(html).not.toContain("WelcomeFlow (");
     },
@@ -114,6 +115,11 @@ describe("welcome and settings static rendering", () => {
       const html = render(<SettingsScreen section="general" onClose={() => {}} />);
       const nav = html.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
       expect(nav.match(/<button/g)).toHaveLength(7);
+      expect(html).toContain("Botler");
+      expect(html).not.toMatch(/pi[ -]?bot/i);
+      for (const logo of ["hat", "bull", "horse"] as const) {
+        expect(html.split(`title="${t(`botler.${logo}`)}"`)).toHaveLength(2);
+      }
       expect(nav).toContain(t("settings.browser"));
       expect(nav).toContain(t("settings.general"));
       expect(nav).toContain(t("settings.models").replaceAll("&", "&amp;"));

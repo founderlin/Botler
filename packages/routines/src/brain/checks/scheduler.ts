@@ -321,7 +321,7 @@ export class RoutineCheckScheduler {
     await abortable(
       this.service.deps.host.notify(
         {
-          title: redactor.redact(`Pi · ${routine.name}`),
+          title: redactor.redact(`Botler · ${routine.name}`),
           body,
           botId: routine.botId,
           conversationId: routine.topicConversationId,

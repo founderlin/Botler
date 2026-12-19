@@ -43,7 +43,7 @@ export const connectionsZh = {
   "connections.empty.mcp": "其他 AI 工具里配好的 MCP，可以直接带过来",
   "connections.empty.plugins": "其他 AI 工具里装好的插件，可以直接带过来",
   "connections.empty.body":
-    "Pi Bot 会看看这台电脑上的 Claude Code、Codex、Cursor、pi、OpenCode。只读取名字和配置，不改它们的文件，也不上传。",
+    "Botler 会看看这台电脑上的 Claude Code、Codex、Cursor、pi、OpenCode。只读取名字和配置，不改它们的文件，也不上传。",
   "connections.empty.look": "看看有什么",
   "connections.empty.writeSkill": "自己写一个",
   "connections.empty.addMcp": "自己添加",
@@ -75,14 +75,14 @@ export const connectionsZh = {
   "connections.panel.assignAll":
     "这里的「分配」会把包里的全部技能一起给出。只要其中一个，就在技能列表里点它的「给 Bot 用」。",
   "connections.dialog.title": "带过来",
-  "connections.dialog.keysStored": "会把密钥 {names} 存进 Pi Bot",
+  "connections.dialog.keysStored": "会把密钥 {names} 存进 Botler",
   "connections.dialog.keysNeeded": "带过来后需要补密钥 {names}",
-  "connections.dialog.keysReused": "可以在设置中选择 Pi Bot 里已有的同名密钥 {names}",
+  "connections.dialog.keysReused": "可以在设置中选择 Botler 里已有的同名密钥 {names}",
   "connections.dialog.sameName": "已经有一个同名的，不带也行（带过来会叫「{name} 2」）",
   "connections.dialog.imported": "已经带过来了",
   "connections.dialog.internal": "这是 {tool} 自己内部用的，只能在 {tool} 里用",
-  "connections.dialog.empty": "里面没有 Pi Bot 能用的技能或 MCP",
-  "connections.dialog.invalid": "配置 Pi Bot 读不了，带不过来。可以继续在原来的工具里用",
+  "connections.dialog.empty": "里面没有 Botler 能用的技能或 MCP",
+  "connections.dialog.invalid": "配置 Botler 读不了，带不过来。可以继续在原来的工具里用",
   "connections.dialog.notInstalled": "没装",
   "connections.dialog.none": "没有发现",
   "connections.dialog.footer": "带过来的连接和技能都先关着、不给任何 Bot 用，之后再选谁来用。",
@@ -147,7 +147,7 @@ export const connectionsZh = {
   "connections.reason.changed": "原来的文件变了，请重新看看",
   "connections.reason.unsupported": "这一项带不过来",
   "connections.reason.invalid":
-    "配置 Pi Bot 读不了（可能用到了只有原来工具才有的设置），可以继续在原来的工具里用",
+    "配置 Botler 读不了（可能用到了只有原来工具才有的设置），可以继续在原来的工具里用",
   "connections.reason.internal": "这是原来工具自己内部用的，只能在那个工具里用",
   "connections.reason.unsafe": "包里有出于安全原因不能导入的链接或文件",
   "connections.reason.too_large": "太大了",
@@ -229,7 +229,7 @@ export const connectionsEn: Record<keyof typeof connectionsZh, string> = {
   "connections.empty.mcp": "MCP servers you set up in other AI tools can come along",
   "connections.empty.plugins": "Plugins you installed in other AI tools can come along",
   "connections.empty.body":
-    "Pi Bot will look at Claude Code, Codex, Cursor, pi and OpenCode on this computer. It reads only names and settings, never changes their files and uploads nothing.",
+    "Botler will look at Claude Code, Codex, Cursor, pi and OpenCode on this computer. It reads only names and settings, never changes their files and uploads nothing.",
   "connections.empty.look": "See what's there",
   "connections.empty.writeSkill": "Write one yourself",
   "connections.empty.addMcp": "Add one yourself",
@@ -261,16 +261,16 @@ export const connectionsEn: Record<keyof typeof connectionsZh, string> = {
   "connections.panel.assignAll":
     "“Assign” here gives every skill in the package. For just one, use “Give to a Bot” on that skill in the skills list.",
   "connections.dialog.title": "Bring over",
-  "connections.dialog.keysStored": "Saves key {names} in Pi Bot",
+  "connections.dialog.keysStored": "Saves key {names} in Botler",
   "connections.dialog.keysNeeded": "Needs key {names} filled in afterwards",
   "connections.dialog.keysReused": "You can select the saved key {names} during setup",
   "connections.dialog.sameName":
     'You already have one with this name; fine to skip (it would come over as "{name} 2")',
   "connections.dialog.imported": "Already brought over",
   "connections.dialog.internal": "{tool}'s own internal service; it only works inside {tool}",
-  "connections.dialog.empty": "Nothing in it Pi Bot can use (no skills or MCP servers)",
+  "connections.dialog.empty": "Nothing in it Botler can use (no skills or MCP servers)",
   "connections.dialog.invalid":
-    "Pi Bot can't read its settings, so it can't come over. Keep using it in the original tool",
+    "Botler can't read its settings, so it can't come over. Keep using it in the original tool",
   "connections.dialog.notInstalled": "Not installed",
   "connections.dialog.none": "Nothing found",
   "connections.dialog.footer":
@@ -342,7 +342,7 @@ export const connectionsEn: Record<keyof typeof connectionsZh, string> = {
   "connections.reason.changed": "its file changed, look again",
   "connections.reason.unsupported": "this one can't be brought over",
   "connections.reason.invalid":
-    "Pi Bot can't read its settings (it may rely on something only the original tool provides); keep using it there",
+    "Botler can't read its settings (it may rely on something only the original tool provides); keep using it there",
   "connections.reason.internal":
     "it's the original tool's own internal service and only works inside that tool",
   "connections.reason.unsafe": "the package holds a link or file that can't be imported for safety",

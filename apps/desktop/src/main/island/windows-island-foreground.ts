@@ -36,7 +36,7 @@ export async function grantIslandForeground(
     "$ErrorActionPreference = 'Stop'",
     "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)",
     "try {",
-    "  $asm = [AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('PiBotIslandWin32'), [Reflection.Emit.AssemblyBuilderAccess]::Run)",
+    "  $asm = [AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('BotlerIslandWin32'), [Reflection.Emit.AssemblyBuilderAccess]::Run)",
     "  $mod = $asm.DefineDynamicModule('M')",
     "  $tb = $mod.DefineType('U32', 'Public,Abstract,Sealed')",
     "  $attrs = [Reflection.MethodAttributes]'Public,Static,PinvokeImpl'",

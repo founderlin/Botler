@@ -16,7 +16,7 @@ const replacements = [
   [
     '    return await this.sendRequest({ method: "turn/start", params });',
     `    if (${runtime} === "outer" && params.permissions !== "pibot-outer") {
-      throw new Error("Pi Bot's outer sandbox permission profile is unavailable");
+      throw new Error("Botler's outer sandbox permission profile is unavailable");
     }
     if (${enabled}) {
       params = { ...params, approvalPolicy: "untrusted", approvalsReviewer: "user" };
@@ -31,7 +31,7 @@ const replacements = [
   [
     '    return await this.sendRequest({ method: "review/start", params });',
     // Review starts a native turn without turn/start's explicit permission fields.
-    `    if (${enabled}) throw new Error("Native review cannot use Pi Bot's approval policy");
+    `    if (${enabled}) throw new Error("Native review cannot use Botler's approval policy");
     return await this.sendRequest({ method: "review/start", params });`,
   ],
   [
@@ -53,7 +53,7 @@ const replacements = [
       params: { ...params, approvalPolicy: "untrusted", approvalsReviewer: "user" }
     });
     if (response.approvalPolicy !== "untrusted" || response.approvalsReviewer !== "user") {
-      throw new Error("Codex did not activate Pi Bot's approval policy");
+      throw new Error("Codex did not activate Botler's approval policy");
     }
     return response;`,
       ] as const,

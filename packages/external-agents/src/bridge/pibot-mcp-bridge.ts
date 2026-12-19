@@ -95,7 +95,7 @@ function open(): Promise<Socket> {
 }
 
 if (!/^[a-f0-9]{64}$/.test(token)) fail("not configured");
-const timer = setTimeout(() => fail("Pi Bot did not answer"), HELLO_LIMIT_MS);
+const timer = setTimeout(() => fail("Botler did not answer"), HELLO_LIMIT_MS);
 open().then(
   (socket) => {
     clearTimeout(timer);
@@ -107,5 +107,5 @@ open().then(
     socket.on("error", () => process.exit(1));
     process.stdin.on("end", () => socket.end());
   },
-  () => fail("Pi Bot is not reachable"),
+  () => fail("Botler is not reachable"),
 );

@@ -10,8 +10,8 @@
       {
         "id": "default",
         "auth": "none",
-        "capability": { "zh": "通过 Pi Bot 使用", "en": "Use through Pi Bot" },
-        "help": { "zh": "应用由 Pi Bot 沙箱运行。", "en": "The app runs in Pi Bot's sandbox." },
+        "capability": { "zh": "通过 Botler 使用", "en": "Use through Botler" },
+        "help": { "zh": "应用由 Botler 沙箱运行。", "en": "The app runs in Botler's sandbox." },
         "documentationUrl": "https://example.com"
       }
     ],

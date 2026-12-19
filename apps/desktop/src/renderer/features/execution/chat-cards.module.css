@@ -60,7 +60,7 @@
 }
 .progress.progress::-webkit-progress-value {
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--chat-c, var(--avatar-amber)), var(--avatar-green));
+  background: var(--accent);
   transition: width 400ms var(--ease-out);
 }
 
@@ -83,7 +83,7 @@
   gap: 12px;
   padding: 12px 16px;
   border-left: 4px solid var(--q);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--q) 16%, transparent), transparent);
+  background: var(--paper-card);
 }
 .questionHead > span:first-child {
   background: var(--q);

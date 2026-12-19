@@ -3,7 +3,7 @@ name: research-report
 description: "Use when researching a topic and writing it up: split the question, find sources, separate fact from inference, cite every conclusion with confidence."
 metadata:
   pibot-contract: "{\"inputs\":[],\"deliverables\":[{\"id\":\"report\",\"path\":\"report.md\",\"kind\":\"md\",\"sections\":[\"Key findings\",\"Questions\",\"Sources\"]}],\"acceptance\":[{\"id\":\"exists\",\"check\":\"exists\",\"deliverable\":\"report\"},{\"id\":\"sections\",\"check\":\"sections\",\"deliverable\":\"report\"},{\"id\":\"source-count\",\"check\":\"minCitations\",\"min\":3,\"deliverable\":\"report\"},{\"id\":\"sourced\",\"check\":\"sectionsSourced\",\"deliverable\":\"report\"}],\"maxFixRounds\":2}"
-  pibot-version: "7"
+  pibot-version: "8"
   pibot-name: "Research report"
   pibot-params: "[{\"name\":\"question\",\"description\":\"What you need to find out\"},{\"name\":\"purpose\",\"description\":\"Who reads it and what decision it informs\",\"default\":\"help the user decide\"}]"
 ---
@@ -71,6 +71,6 @@ Date: …  Scope: …
 ## Word reports, templates and revisions
 1. When Word is requested, use office_create for real heading levels, paragraphs, tables, captions and sources, with headers/footers, page numbers and a TOC field when needed (note that it must update on opening). Renaming an extension is not conversion. Retain the existing Markdown contract deliverable; resolve explicit user formats and paths through the current effective contract.
 2. Templates: when office_template_fields / office_template_fill are available, use them to fill fields; otherwise locate placeholders and table ranges with office_inspect and replace them with office_edit. Check split-run fields and repeated table rows, retaining styles and headers/footers without guessing values.
-3. Read the latest revision, structure and bookmarks before editing Word and checkpoint first. When tracked changes are requested, write real revisions (author Pi Bot · current Bot name) and comments and replace by bookmark. Accept or reject only requested revisions; do not clear all changes automatically.
+3. Read the latest revision, structure and bookmarks before editing Word and checkpoint first. When tracked changes are requested, write real revisions (author Botler · current Bot name) and comments and replace by bookmark. Accept or reject only requested revisions; do not clear all changes automatically.
 4. Use office_validate for headings, headers and relationships, and office_render for layout when needed. Report unverified items and unsupported tools instead of rebuilding an external document and claiming fidelity.
 5. For group slides, hand conclusions, source mappings and open questions to the presentation designer.

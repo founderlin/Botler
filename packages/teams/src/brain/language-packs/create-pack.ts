@@ -102,7 +102,7 @@ function draftPath(ctx: CapabilityContext, botId: string, locale: string) {
   return join(ctx.dataDir, "bots", botId, "language-pack-drafts", `${locale}.json`);
 }
 
-const packFileName = (locale: string) => `pibot-locale-${locale}.json`;
+const packFileName = (locale: string) => `botler-locale-${locale}.json`;
 
 function isLocked(table: TableName, key: string) {
   return table === "mobileStrings" ? isLockedMobileSecurityKey(key) : isLockedSecurityKey(key);
@@ -208,7 +208,9 @@ async function startingDraft(
   const draft = await readDraft(draftPath(ctx, botId, locale), lines);
   if (draft) return draft;
   const botHome = await ctx.local.workplaces.botHome(botId, signal);
-  const previous = await readDraft(join(botHome, packFileName(locale)), lines, PreviousPackSchema);
+  const previous =
+    (await readDraft(join(botHome, packFileName(locale)), lines, PreviousPackSchema)) ??
+    (await readDraft(join(botHome, `pibot-locale-${locale}.json`), lines, PreviousPackSchema));
   return previous?.locale === locale ? previous : null;
 }
 

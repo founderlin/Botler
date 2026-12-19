@@ -216,7 +216,7 @@ export function createManagedFolders(
         "-c",
         "init.defaultBranch=main",
         "-c",
-        "user.name=Pi Bot",
+        "user.name=Botler",
         "-c",
         "user.email=pibot@localhost",
         ...(options.platform === "win32" ? ["-c", `safe.directory=${repository}`] : []),

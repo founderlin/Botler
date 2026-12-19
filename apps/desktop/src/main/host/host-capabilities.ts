@@ -95,7 +95,7 @@ export function createHostCapabilities(options: {
         );
       const result = await dialog.showOpenDialog(options.window, {
         properties: ["openFile"],
-        filters: [{ name: "Pi Bot", extensions: ["pibot"] }],
+        filters: [{ name: "Botler", extensions: ["botler", "pibot"] }],
       });
       return result.canceled ? null : (result.filePaths[0] ?? null);
     },
@@ -110,7 +110,7 @@ export function createHostCapabilities(options: {
         );
       const result = await dialog.showSaveDialog(options.window, {
         defaultPath: teamExportFilename(defaultName),
-        filters: [{ name: "Pi Bot", extensions: ["pibot"] }],
+        filters: [{ name: "Botler", extensions: ["botler"] }],
         properties: ["showOverwriteConfirmation"],
       });
       return result.canceled ? null : (result.filePath ?? null);

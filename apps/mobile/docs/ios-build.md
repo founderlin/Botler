@@ -32,7 +32,7 @@ suit a free Apple ID:
 | Variable | Default | What it does |
 |---|---|---|
 | `PIBOT_IOS_PUSH=1` | off | Adds the push entitlement so the app can receive background notifications. Needs a paid account and an APNs key. With it off, the device page says background push needs a paid account. |
-| `PIBOT_IOS_SHARE_EXTENSION=1` | off | Adds the share extension, so "Pi Bot" appears in the system share sheet. Needs an App Group, i.e. a paid account. |
+| `PIBOT_IOS_SHARE_EXTENSION=1` | off | Adds the share extension, so "Botler" appears in the system share sheet. Needs an App Group, i.e. a paid account. |
 | `EXPO_PUBLIC_IOS_APP_GROUP` | `group.space.pibot.app` | The App Group shared by the app and its share extension. |
 
 Run `expo prebuild --clean` again after changing a variable.
@@ -73,7 +73,7 @@ For a build closer to a release (JavaScript bundled into the app, no Metro serve
 - At most three apps signed this way can be installed at once.
 - No background push notifications: alerts still appear while the app is open or was just switched
   away from.
-- No "Share to Pi Bot" (needs the share extension).
+- No "Share to Botler" (needs the share extension).
 - SMS verification codes cannot be read on iOS at all; when a Bot needs one, it asks you to type it.
 
 ## 4. With a paid developer account
@@ -92,4 +92,4 @@ For a build closer to a release (JavaScript bundled into the app, no Metro serve
 | "Developer Mode required" | Settings › Privacy & Security › Developer Mode › On, then restart. |
 | Bundle identifier unavailable | Change it in the local Xcode project's Signing & Capabilities only. |
 | App opens to a red error screen about Metro | A Debug build needs the Metro server: run `npx expo start` in `apps/mobile`, or switch the scheme to Release. |
-| The phone can't find the computer | Allow Local Network for Pi Bot in Settings › Privacy & Security › Local Network, and make sure "Allow paired devices to connect" is on in the desktop app's Settings › Devices. |
+| The phone can't find the computer | Allow Local Network for Botler in Settings › Privacy & Security › Local Network, and make sure "Allow paired devices to connect" is on in the desktop app's Settings › Devices. |

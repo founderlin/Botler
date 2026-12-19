@@ -1,4 +1,5 @@
 // Product peers add capability contracts to the shared brain kernel API.
+import { BotlerEvents, BotlerMethods } from "@pibot/botler-contract";
 import {
   BrowserDebugMethods,
   BrowserEvents,
@@ -199,6 +200,7 @@ const count = z.number().int().nonnegative().safe();
 
 export const Events = {
   ...KernelEvents,
+  ...BotlerEvents,
   ...VideoEvents,
   ...ImportEvents,
   ...ExternalAgentEvents,
@@ -286,6 +288,7 @@ function eventSchema<K extends keyof typeof Events>(method: K) {
 }
 export const EventEnvelopeSchema = z.discriminatedUnion("method", [
   eventSchema("acp.changed"),
+  eventSchema("botler.work.changed"),
   eventSchema("import.progress"),
   eventSchema("capabilities.changed"),
   eventSchema("botHooks.changed"),
@@ -489,6 +492,7 @@ const AppMethods = {
 export const Methods: // Spread order lets InboxMethods replace the kernel's narrower inbox results; the
 // intersection must drop it the same way or the two result types conflict.
 Omit<typeof KernelMethods, keyof typeof InboxMethods | keyof typeof AppMethods> &
+  typeof BotlerMethods &
   typeof EndpointMethods &
   typeof RemoteMethods &
   typeof InboxMethods &
@@ -528,6 +532,7 @@ Omit<typeof KernelMethods, keyof typeof InboxMethods | keyof typeof AppMethods> 
   typeof RoleCatalogMethods &
   typeof AppMethods = {
   ...KernelMethods,
+  ...BotlerMethods,
   ...CapabilityMethods,
   ...RemoteMethods,
   ...EndpointMethods,

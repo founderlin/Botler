@@ -36,10 +36,10 @@ async function verifySignature(application: string, signal?: AbortSignal): Promi
   });
   if (/^Signature=adhoc\r?$/m.test(stderr)) return "ad-hoc";
   const authority =
-    /^Authority=(Developer ID Application: .+|Apple Development: .+|Pi Bot Dev)\r?$/m.exec(
+    /^Authority=(Developer ID Application: .+|Apple Development: .+|Botler Dev)\r?$/m.exec(
       stderr,
     )?.[1];
-  assert.ok(authority, "Expected ad-hoc, Developer ID, Apple Development or Pi Bot Dev signature");
+  assert.ok(authority, "Expected ad-hoc, Developer ID, Apple Development or Botler Dev signature");
   const { stdout: requirement } = await promisify(execFile)(
     "/usr/bin/codesign",
     ["-d", "-r-", application],
@@ -47,7 +47,7 @@ async function verifySignature(application: string, signal?: AbortSignal): Promi
   );
   assert.match(
     requirement,
-    /^designated => .*\bidentifier "app\.pibot\.desktop"/m,
+    /^designated => .*\bidentifier "app\.botler\.desktop"/m,
     "The designated requirement must contain the application ID",
   );
   return authority;
@@ -61,7 +61,7 @@ export async function verifyMacPackage(
 ): Promise<void> {
   const signature = await verifySignature(application, signal);
   await verifyPackageFuses(application, mode);
-  verifyTargetBinary(join(application, "Contents", "MacOS", "Pi Bot"), "darwin", arch);
+  verifyTargetBinary(join(application, "Contents", "MacOS", "Botler"), "darwin", arch);
   const resources = join(application, "Contents", "Resources");
   const daemon = join(resources, "cua-driver");
   accessSync(daemon, constants.X_OK);
@@ -86,6 +86,11 @@ export async function verifyMacPackage(
     });
   verifyTargetBinary(join(resources, "bin", "rg"), "darwin", arch);
   verifyChildNode(resources, "darwin", arch);
+  for (const browser of ["chrome", "firefox"]) {
+    const dir = join(resources, "browser-extensions", browser);
+    assert.match(readFileSync(join(dir, "manifest.json"), "utf8"), /"name": "Botler Browser"/);
+    assert.match(readFileSync(join(dir, "background.js"), "utf8"), /app\.botler\.browser/);
+  }
   const archive = join(resources, "app.asar");
   for (const plugin of ["calendar", "contacts", "douyin"])
     assert(
@@ -123,7 +128,7 @@ export async function verifyMacPackage(
   );
   verifySemanticLibraries(archive, files);
   const manifest = JSON.parse(extractFile(archive, "package.json").toString());
-  assert.equal(manifest.pibotBuildMode, mode, "Wrong package mode");
+  assert.equal(manifest.botlerBuildMode, mode, "Wrong package mode");
   assert.equal(manifest.main, "./out/main/index.js");
 
   const migrations = readdirSync(join(desktop, "../../packages/storage/migrations"))
@@ -151,17 +156,24 @@ export async function verifyMacPackage(
       readFileSync(join(desktop, "resources", file)),
     );
   }
+  for (const logo of ["hat", "bull", "horse"]) {
+    for (const variant of ["botler", "dock"]) {
+      const file = `resources/botler/${variant}-${logo}.png`;
+      assert.deepEqual(extractFile(archive, file), readFileSync(join(desktop, file)));
+    }
+  }
   const plist = readFileSync(join(application, "Contents", "Info.plist"), "utf8");
-  assert(plist.includes("app.pibot.desktop"), "Wrong application ID");
-  assert(plist.includes("Pi Bot"), "Wrong product name");
-  assert.match(plist, new RegExp(`<key>PiBotBuildMode</key>\\s*<string>${mode}</string>`));
+  assert(plist.includes("app.botler.desktop"), "Wrong application ID");
+  assert(plist.includes("Botler"), "Wrong product name");
+  assert.match(plist, /<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>botler<\/string>/);
+  assert.match(plist, new RegExp(`<key>BotlerBuildMode</key>\\s*<string>${mode}</string>`));
   if (mode === "release")
     assert(plist.includes("<key>ElectronAsarIntegrity</key>"), "Missing ASAR integrity metadata");
   assert.deepEqual(
     readFileSync(join(resources, "icon.icns")),
     readFileSync(join(desktop, "build/icon.icns")),
   );
-  assert(existsSync(join(resources, "app-update.yml")), "Missing app-update.yml");
+  assert(!existsSync(join(resources, "app-update.yml")), "Unexpected update configuration");
   accessSync(join(resources, "bin", "rg"), constants.X_OK);
   verifyCodeMapGrammars(join(resources, "wasm", "codemap"));
   for (const name of ["web-tree-sitter.wasm", "tree-sitter-bash.wasm"])
@@ -336,7 +348,7 @@ export async function verifyMacPackage(
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const application = process.argv[2];
-  if (!application) throw new Error("Usage: node scripts/verify-mac-package.ts <Pi Bot.app>");
+  if (!application) throw new Error("Usage: node scripts/verify-mac-package.ts <Botler.app>");
   await verifyMacPackage(
     resolve(application),
     undefined,

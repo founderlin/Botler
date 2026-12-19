@@ -1,4 +1,4 @@
-# Pi Bot 中继
+# Botler 中继
 
 > 自建部署和客户端配置的用户文档：[中文](../../docs/guide/zh/15-self-hosting-relay.md) · [English](../../docs/guide/en/15-self-hosting-relay.md)。下面是实现说明（协议合同、限流、部署细节）。
 

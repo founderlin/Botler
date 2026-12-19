@@ -1,5 +1,5 @@
 #!/bin/sh
-# postinst of the Pi Bot desktop .deb (electron-builder fills in the names). POSIX sh only.
+# postinst of the Botler desktop .deb (electron-builder fills in the names). POSIX sh only.
 # Never fails the installation over AppArmor: without it there is no restriction to lift.
 set -e
 
@@ -28,7 +28,7 @@ fi
 if command -v update-mime-database >/dev/null 2>&1; then
   update-mime-database /usr/share/mime || true
 fi
-# Registers the pibot:// handler from the desktop entry.
+# Registers the botler:// handler from the desktop entry.
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database /usr/share/applications || true
 fi
@@ -43,20 +43,20 @@ in_chroot() {
 }
 
 # Only kernels with Ubuntu's restriction need the profile, but it is installed wherever this
-# AppArmor understands it, so enabling AppArmor or the restriction later keeps Pi Bot working.
+# AppArmor understands it, so enabling AppArmor or the restriction later keeps Botler working.
 # An older parser without abi 4.0 (Ubuntu 22.04) has no such restriction: skip quietly.
 if [ -d /etc/apparmor.d ] && command -v apparmor_parser >/dev/null 2>&1 && [ -r "$PROFILE_SOURCE" ]; then
   if apparmor_parser --skip-kernel-load --skip-cache --quiet "$PROFILE_SOURCE" >/dev/null 2>&1; then
     if cp -f "$PROFILE_SOURCE" "$PROFILE_TARGET" && chmod 0644 "$PROFILE_TARGET"; then
       if apparmor_enabled && ! in_chroot &&
         ! apparmor_parser --replace --skip-read-cache "$PROFILE_TARGET"; then
-        echo "Pi Bot: could not load $PROFILE_TARGET; it loads at the next boot, or run: sudo apparmor_parser -r $PROFILE_TARGET" >&2
+        echo "Botler: could not load $PROFILE_TARGET; it loads at the next boot, or run: sudo apparmor_parser -r $PROFILE_TARGET" >&2
       fi
     else
-      echo "Pi Bot: could not write $PROFILE_TARGET; Pi Bot may not start while unprivileged user namespaces are restricted." >&2
+      echo "Botler: could not write $PROFILE_TARGET; Botler may not start while unprivileged user namespaces are restricted." >&2
     fi
   else
-    echo "Pi Bot: this AppArmor version does not support the bundled profile; skipped." >&2
+    echo "Botler: this AppArmor version does not support the bundled profile; skipped." >&2
   fi
 fi
 

@@ -61,7 +61,7 @@ export function textToolCallMarker(text: string, names: readonly string[]): stri
 /** One reminder inside the existing run: same session, budget, permissions and cancellation. */
 export function textToolCallCorrection(name: string) {
   return [
-    `[Pi Bot tool call written as text] Your reply contained a ${name} call written as XML text. It did not run and is not a delivery. Call ${name} through the tool interface now, then answer from the actual result; do not repeat the markup. This is the only automatic reminder for this reply.`,
+    `[Botler tool call written as text] Your reply contained a ${name} call written as XML text. It did not run and is not a delivery. Call ${name} through the tool interface now, then answer from the actual result; do not repeat the markup. This is the only automatic reminder for this reply.`,
     `[正文里的工具调用] 你的回复把 ${name} 调用写成了 XML 文本。它没有执行，也不算交付。现在通过工具接口调用 ${name}，再按真实结果回答；不要重复这段标记。本轮最多提醒一次，沿原会话、预算、权限和取消。`,
   ].join("\n");
 }

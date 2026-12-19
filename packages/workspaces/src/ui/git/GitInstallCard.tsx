@@ -42,9 +42,9 @@ function WithCommand({ text, command }: { text: string; command: string }) {
 }
 
 /**
- * 「Pi Bot 需要安装 Git」 (maintainers 2026-11-21), shown only where a feature just needed Git: a
+ * 「Botler 需要安装 Git」 (maintainers 2026-11-21), shown only where a feature just needed Git: a
  * group plan whose parallel steps had to take turns ("parallel") and the changes panel or its
- * commit ("changes"). macOS and Linux only; on Windows (Git ships with Pi Bot) the brain answers
+ * commit ("changes"). macOS and Linux only; on Windows (Git ships with Botler) the brain answers
  * "unsupported" and the changes panel points to the official download. The click on 「安装」 is
  * the confirmation.
  */

@@ -44,28 +44,28 @@ const warnings: Record<string, [string, string]> = {
     "The operation cannot be fully determined; permission cannot be remembered",
   ],
   windows_opaque_variables: [
-    "命令用了变量，Pi Bot 无法确定它会操作哪里或做什么，需要本次确认",
-    "The command uses variables, so Pi Bot cannot determine its target or effects; approve this call individually",
+    "命令用了变量，Botler 无法确定它会操作哪里或做什么，需要本次确认",
+    "The command uses variables, so Botler cannot determine its target or effects; approve this call individually",
   ],
   windows_delete_variable: [
-    "删除目标用了变量，Pi Bot 无法确定要删哪里，需要本次确认",
-    "The delete target uses a variable, so Pi Bot cannot tell what will be removed; approve this call individually",
+    "删除目标用了变量，Botler 无法确定要删哪里，需要本次确认",
+    "The delete target uses a variable, so Botler cannot tell what will be removed; approve this call individually",
   ],
   windows_delete_wildcard: [
     "删除目标包含通配符（* 或 ?），无法确定具体会删哪些文件，需要本次确认",
-    "The delete target uses wildcards (* or ?), so Pi Bot cannot tell exactly which files will be removed; approve this call individually",
+    "The delete target uses wildcards (* or ?), so Botler cannot tell exactly which files will be removed; approve this call individually",
   ],
   windows_delete_piped: [
     "删除目标来自管道传进来的对象，无法提前确定会删哪些文件，需要本次确认",
-    "The delete target comes from pipeline input, so Pi Bot cannot tell in advance what will be removed; approve this call individually",
+    "The delete target comes from pipeline input, so Botler cannot tell in advance what will be removed; approve this call individually",
   ],
   windows_delete_outside: [
     "删除目标在这次命令的工作文件夹之外，需要本次确认",
     "The delete target is outside this command’s working folder; approve this call individually",
   ],
   windows_delete_protected: [
-    "删除目标在受保护目录里（Pi Bot 数据目录、命令主目录、只读文件夹或系统目录），需要本次确认",
-    "The delete target is inside a protected folder (Pi Bot data, command home, a read-only root, or a system folder); approve this call individually",
+    "删除目标在受保护目录里（Botler 数据目录、命令主目录、只读文件夹或系统目录），需要本次确认",
+    "The delete target is inside a protected folder (Botler data, command home, a read-only root, or a system folder); approve this call individually",
   ],
   windows_delete_workplace_root: [
     "整目录删除的目标是工作文件夹本身或它的上级，需要本次确认",
@@ -97,8 +97,8 @@ const warnings: Record<string, [string, string]> = {
     "The command runs directly with your permissions. It can read and write files you can access and use the network, without file or network isolation.",
   ],
   acp_editor_terminal_unisolated: [
-    "命令将由编辑器终端直接执行；Pi Bot 无法证明编辑器提供了系统隔离",
-    "The command runs directly in the editor terminal; Pi Bot cannot verify system isolation there",
+    "命令将由编辑器终端直接执行；Botler 无法证明编辑器提供了系统隔离",
+    "The command runs directly in the editor terminal; Botler cannot verify system isolation there",
   ],
   editor_session_rememberable: [
     "「本次会话都允许」只在这次编辑器连接期间有效，断开即失效。每次仍检查是否在会话的工作文件夹内。只读命令可用同一程序和选项读取不同文件或搜索不同内容，也可更改选项的值。切换目录可选会话内的其他文件夹。修改文件的命令必须使用完全相同的参数。",
@@ -191,12 +191,12 @@ function inLanguage(text: string, language: "zh" | "en") {
 // The verbs windows-command-scan.ts reports (delete, elevation); its other pieces are places.
 const windowsRiskyAction =
   /^(?:(?:remove-item|ri|rm|rmdir|rd|del|erase|sudo|runas|foreach-object)(?:\.exe)?\b|%\s)|^[-\u2013-\u2015]verb\b|(?:\.|::)\s*delete\w*\s*\($/i;
-/** `bot` is the asking Bot's (already redacted) name; titles used to be hard-coded to "Pi". */
+/** `bot` is the asking Bot's (already redacted) name; titles used to be hard-coded to "Botler". */
 export function approvalDisplay(
   call: LocalToolCall,
   facts: ApprovalFact[],
   language: "zh" | "en",
-  bot = "Pi",
+  bot = "Botler",
   about: {
     secrets?: boolean;
     fileRead?: "list_dir" | "read_file";

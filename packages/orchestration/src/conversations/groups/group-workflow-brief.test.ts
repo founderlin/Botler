@@ -4,8 +4,8 @@ import { expect, it } from "vitest";
 import { stepHandoff, stepInstructions } from "./group-workflow-brief.ts";
 
 it.each([
-  ["zh", "Pi Bot 当前界面语言为中文", "The Pi Bot interface language is English"],
-  ["en", "The Pi Bot interface language is English", "Pi Bot 当前界面语言为中文"],
+  ["zh", "Botler 当前界面语言为中文", "The Botler interface language is English"],
+  ["en", "The Botler interface language is English", "Botler 当前界面语言为中文"],
 ] as const)(
   "sets the document's default language to %s without changing its planned filename",
   (language, expected, other) => {

@@ -150,5 +150,6 @@ interface BrowserNamespace {
   };
 }
 declare const chrome: BrowserNamespace;
+declare const __BOTLER_BADGE__: string;
 declare const __PIBOT_BROWSER__: "chrome" | "edge" | "firefox";
 declare const __PIBOT_VERSION__: string;

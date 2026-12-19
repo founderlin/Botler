@@ -9,7 +9,7 @@ import { readNativeMessages, writeNativeMessage } from "./native-messaging.ts";
 
 /**
  * The process a browser starts for the extension (through the launcher, which sets
- * PIBOT_DATA_DIR). It relays the browser's framed messages to the running Pi Bot's extension
+ * PIBOT_DATA_DIR). It relays the browser's framed messages to the running Botler's extension
  * endpoint and back; it reads no message itself and logs nothing about them.
  */
 export async function startBrowserNativeEntry(options: {
@@ -22,7 +22,7 @@ export async function startBrowserNativeEntry(options: {
     homedir: homedir(),
     dev: options.dev,
   });
-  // Pi Bot is not running (or too old to have the endpoint): the extension sees a disconnect.
+  // Botler is not running (or too old to have the endpoint): the extension sees a disconnect.
   const { endpoint, token } = ExtensionEndpointSchema.parse(
     JSON.parse(await readFile(extensionEndpointFile(join(dataDir, "background-runtime")), "utf8")),
   );
@@ -52,7 +52,7 @@ export async function startBrowserNativeEntry(options: {
       for await (const message of readNativeMessages(process.stdin))
         socket.write(`${JSON.stringify(message)}\n`);
     })();
-    // The browser closing stdin, or Pi Bot closing the socket, ends the host.
+    // The browser closing stdin, or Botler closing the socket, ends the host.
     await Promise.race([reading, ended]);
     return 0;
   } catch {
@@ -72,7 +72,7 @@ const output = (file: string, args: string[]) =>
 /**
  * The bundle id of the browser that started this host (the launcher execs us, so our parent is
  * the browser). ego lite runs Chrome's extension and reads Chrome's host manifest, so this is the
- * only way Pi Bot can tell the two apart when both are open. Only macOS has ego lite.
+ * only way Botler can tell the two apart when both are open. Only macOS has ego lite.
  */
 async function launchingApp(): Promise<string | undefined> {
   if (process.platform !== "darwin") return undefined;

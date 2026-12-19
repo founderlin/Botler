@@ -104,7 +104,7 @@ export function parseDeclarativePlugin(
 ): Plugin {
   const builtin = options.builtin !== false;
   const claude = parseClaudePluginManifest(input.pluginJson);
-  if (!input.pibotJson) throw new TypeError("Pi Bot metadata is required for builtin plugins");
+  if (!input.pibotJson) throw new TypeError("Botler metadata is required for builtin plugins");
   const manifest = PiBotPluginManifestSchema.parse(input.pibotJson);
   if (!builtin && manifest.mcp?.trusted?.stdio?.outsideSandbox === "always")
     throw new TypeError("outside_sandbox_always_builtin_only");

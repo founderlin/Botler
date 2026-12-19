@@ -1,5 +1,5 @@
 import { SettingsLine, SettingsRow, useRpc, useSettings, useTask } from "@pibot/renderer-kit";
-import { SegmentedControl } from "@pibot/ui";
+import { Button, SegmentedControl, Switch } from "@pibot/ui";
 import { useEffect, useRef, useState } from "react";
 import { backgroundPreferencesEditable } from "../../../shared/background-presentation.ts";
 import { requirePeer } from "../settings/operations.ts";
@@ -39,6 +39,34 @@ export function LoginStartRow({ disabled: outerDisabled }: { disabled: boolean }
     };
   }, [bridge, available]);
   const { state, known, saving, stopping, stopRequested } = snapshot;
+  const keychain = state?.keychainState;
+  const keychainLocked =
+    outerDisabled ||
+    !known ||
+    !state ||
+    !backgroundPreferencesEditable(state) ||
+    task.busy ||
+    saving ||
+    stopping ||
+    stopRequested ||
+    keychain === "checking";
+  const restore = useRef(false);
+  const setKeychain = (enabled: boolean) => {
+    restore.current = enabled;
+    void controller.current?.save({ keychainEnabled: enabled });
+  };
+  useEffect(() => {
+    if (!peer || !restore.current || !known || keychain !== "ready") return;
+    restore.current = false;
+    void task.run(async () => {
+      await peer.call("app.retryKeychain", undefined);
+      const { accounts } = await peer.call("channels.list", {});
+      for (const account of accounts) {
+        if (account.enabled && account.failure === "secrets_unavailable")
+          await peer.call("channels.setEnabled", { id: account.id, enabled: true });
+      }
+    });
+  }, [keychain, known, peer, task]);
   const background = known ? (state?.preferences.startAtLogin ?? false) : false;
   const backgroundEditable =
     known &&
@@ -106,6 +134,26 @@ export function LoginStartRow({ disabled: outerDisabled }: { disabled: boolean }
         />
       </SettingsRow>
       {reasonKey && <SettingsLine>{t(reasonKey)}</SettingsLine>}
+      {keychain && (
+        <SettingsRow
+          icon="key"
+          tone="teal"
+          label={t("startup.keychain")}
+          note={t(`startup.keychain.${keychain}`)}
+        >
+          {(keychain === "pending" || keychain === "denied") && (
+            <Button variant="secondary" disabled={keychainLocked} onClick={() => setKeychain(true)}>
+              {t("startup.keychain.restore")}
+            </Button>
+          )}
+          <Switch
+            label={t("startup.keychain")}
+            checked={state?.preferences.keychainEnabled ?? true}
+            disabled={keychainLocked}
+            onCheckedChange={setKeychain}
+          />
+        </SettingsRow>
+      )}
       {snapshot.failed && available && (
         <SettingsLine role="alert" tone="danger" dot="danger">
           {t(snapshot.uncertain ? "background.uncertain" : "background.failed")}

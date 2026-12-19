@@ -6,7 +6,7 @@ type Versions = Partial<Record<string, string>>;
 
 /**
  * The extension version each browser last said hello with. Kept apart from the "seen" file so
- * an older Pi Bot reading that file is unaffected. It answers one question: when a browser
+ * an older Botler reading that file is unaffected. It answers one question: when a browser
  * whose extension predates the debugger permission stops connecting, Chrome and Edge have most
  * likely disabled the updated extension until the user accepts that permission.
  */

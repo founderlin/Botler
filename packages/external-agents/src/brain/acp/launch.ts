@@ -165,7 +165,7 @@ export async function launchAgent(
     program:
       input.target.kind === "adapter"
         ? { kind: "node", script: input.target.entry, args: [] }
-        : // Detection resolved the package's own entry script (detect.ts); Pi Bot's Node runs it.
+        : // Detection resolved the package's own entry script (detect.ts); Botler's Node runs it.
           nodePackage
           ? { kind: "node", script: input.target.path, args: input.target.args }
           : { kind: "program", path: input.target.path, args: input.target.args },

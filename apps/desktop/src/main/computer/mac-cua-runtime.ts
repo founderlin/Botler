@@ -22,7 +22,7 @@ export function createMacCuaRuntime(options: {
     host = sdk.EmbeddedCuaDriverHost.withOptions(
       sdk.EmbeddedDriverHostOptions.new({
         binaryPath: binary,
-        hostBundleId: "app.pibot.desktop",
+        hostBundleId: "app.botler.desktop",
         startupTimeoutMs: 15_000n,
         shutdownTimeoutMs: 15_000n,
         permissionMode: sdk.EmbeddedPermissionMode.Standard,

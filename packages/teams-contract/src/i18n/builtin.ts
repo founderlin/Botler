@@ -11,7 +11,7 @@ export const builtinZh = {
   "builtin.cloud.offline": "无法连接角色库，请联网后重试。",
   "builtin.cloud.server": "角色库服务器暂时不可用，请稍后重试。",
   "builtin.cloud.integrity": "角色库内容校验失败，未安装下载内容。请刷新角色库后重试。",
-  "builtin.cloud.appTooOld": "请先更新 Pi Bot，再安装此内容。",
+  "builtin.cloud.appTooOld": "请先更新 Botler，再安装此内容。",
   "builtin.cloud.failed": "无法完成角色库操作，请刷新角色库后重试。",
   "builtin.cloud.uncertain": "还无法确认安装结果。请刷新角色库查看后再试。",
   "builtin.cloud.targetMissing": "角色库里还没有这个版本",
@@ -24,7 +24,7 @@ export const builtinZh = {
   "builtin.custom.personaHint": "可填写职责、语气和背景；留空时根据简介生成",
   "builtin.custom.normsHint": "可填写工作步骤、交付标准和需要遵守的约定",
   "builtin.custom.imageHint": "图片 Bot 按每次图文请求生成，不使用文字人设和工作规范。",
-  "builtin.custom.import": "从 .pibot 文件导入",
+  "builtin.custom.import": "从 .botler 文件导入",
   "builtin.custom.importTitle": "导入 Bot 或群聊",
   "builtin.custom.importHint": "选择文件后先预览再导入；多 Bot 或群聊模板会按预览整体导入。",
   "builtin.permissionLine": "{category}：{level}",
@@ -32,7 +32,7 @@ export const builtinZh = {
   "builtin.role.hint": "角色自带工作规范、技能和默认权限。也可以不选角色，自己描述。",
   "builtin.role.search": "搜索角色",
   "builtin.role.custom": "通用（自己描述）",
-  "builtin.role.customHint": "和以前一样：写一段工作描述，Pi Bot 帮你生成名字和人设。",
+  "builtin.role.customHint": "和以前一样：写一段工作描述，Botler 帮你生成名字和人设。",
   "builtin.role.none": "没有找到和「{name}」相关的角色",
   "builtin.role.unavailable": "暂不能创建：还没有能生图的模型。先在设置 · 模型里配置一个生图模型。",
   "builtin.role.visionWarning": "当前默认模型不能看图，这个角色看图的工作会受限。",
@@ -84,12 +84,12 @@ export const builtinZh = {
   "builtin.profession.subtitle":
     "最多选 3 个，我们按职业帮你建好常用的 Bot 和群聊。之后也能点侧边栏的「＋」再加。",
   "builtin.profession.limit": "最多选 3 个",
-  "builtin.profession.skip": "跳过，只用 Pi",
+  "builtin.profession.skip": "跳过，只用 Botler",
   "builtin.profession.includes": "{bots} 个 Bot · {groups} 个群",
   "builtin.profession.includesBots": "{bots} 个 Bot",
   "builtin.firstBot.title": "先请一个 Bot 帮忙",
   "builtin.firstBot.subtitle":
-    "它会和 Pi 一起出现在侧栏。之后可以点侧栏的「＋」添加更多 Bot 和群聊。",
+    "它会和 Botler 一起出现在侧栏。之后可以点侧栏的「＋」添加更多 Bot 和群聊。",
   "builtin.firstBot.more": "更多角色…",
   "builtin.firstBot.skip": "跳过，先用通用助手",
   "builtin.firstBot.summary": "将新建 Bot「{name}」· {role}",
@@ -130,7 +130,7 @@ export const builtinZh = {
   "builtin.profile.keepNorms": "保留现有规范",
   "builtin.group.export": "导出这个群",
   "builtin.group.exportHint":
-    "导出成 .pibot 文件：成员 Bot、人设、工作规范和技能（含脚本）。不含聊天记录、记忆、密钥、保存的账号密码和文件夹路径。",
+    "导出成 .botler 文件：成员 Bot、人设、工作规范和技能（含脚本）。不含聊天记录、记忆、密钥、保存的账号密码和文件夹路径。",
   "builtin.audit.thinkingLow": "已将内置非工程角色的默认思考强度调整为低",
   "builtin.audit.created.role": "按角色新建了 Bot（{skills} 个技能，其中 {scripts} 个脚本）",
   "builtin.audit.created.role.noSkills": "按角色新建了 Bot",
@@ -235,7 +235,7 @@ export const builtinEn: Record<keyof typeof builtinZh, string> = {
   "builtin.cloud.server": "The role library server is unavailable. Try again later.",
   "builtin.cloud.integrity":
     "Role library verification failed. Downloaded content was not installed. Refresh and try again.",
-  "builtin.cloud.appTooOld": "Update Pi Bot before installing this content.",
+  "builtin.cloud.appTooOld": "Update Botler before installing this content.",
   "builtin.cloud.failed": "The role library operation could not finish. Refresh and try again.",
   "builtin.cloud.uncertain":
     "The installation result is not confirmed yet. Refresh the role library before trying again.",
@@ -251,7 +251,7 @@ export const builtinEn: Record<keyof typeof builtinZh, string> = {
   "builtin.custom.normsHint": "Set working steps, delivery standards, and project conventions",
   "builtin.custom.imageHint":
     "Image Bots use each image/text request, not text personas or working norms.",
-  "builtin.custom.import": "Import a .pibot file",
+  "builtin.custom.import": "Import a .botler file",
   "builtin.custom.importTitle": "Import Bots or groups",
   "builtin.custom.importHint":
     "Preview before importing. Multi-Bot or group templates are imported together as shown.",
@@ -262,7 +262,7 @@ export const builtinEn: Record<keyof typeof builtinZh, string> = {
   "builtin.role.search": "Search roles",
   "builtin.role.custom": "General (describe it yourself)",
   "builtin.role.customHint":
-    "As before: write a job description and Pi Bot generates a name and persona.",
+    "As before: write a job description and Botler generates a name and persona.",
   "builtin.role.none": "No role matches “{name}”",
   "builtin.role.unavailable":
     "Not available yet: there is no image generation model. Add one in Settings · Models first.",
@@ -318,12 +318,12 @@ export const builtinEn: Record<keyof typeof builtinZh, string> = {
   "builtin.profession.subtitle":
     "Pick up to 3 and we set up the Bots and groups that fit. You can add more later from the + button in the sidebar.",
   "builtin.profession.limit": "Up to 3",
-  "builtin.profession.skip": "Skip, just use Pi",
+  "builtin.profession.skip": "Skip, just use Botler",
   "builtin.profession.includes": "Bots: {bots} · Groups: {groups}",
   "builtin.profession.includesBots": "Bots: {bots}",
   "builtin.firstBot.title": "Pick a Bot to start with",
   "builtin.firstBot.subtitle":
-    "It joins Pi in the sidebar. Add more Bots and group chats later from the + button in the sidebar.",
+    "It joins Botler in the sidebar. Add more Bots and group chats later from the + button in the sidebar.",
   "builtin.firstBot.more": "More roles…",
   "builtin.firstBot.skip": "Skip, start with the general assistant",
   "builtin.firstBot.summary": "Creates the Bot “{name}” · {role}",
@@ -367,7 +367,7 @@ export const builtinEn: Record<keyof typeof builtinZh, string> = {
   "builtin.profile.keepNorms": "Keep current norms",
   "builtin.group.export": "Export this group",
   "builtin.group.exportHint":
-    "Saves a .pibot file with the member Bots, personas, working norms and skills (scripts included). No chats, memories, secrets, saved passwords or folder paths.",
+    "Saves a .botler file with the member Bots, personas, working norms and skills (scripts included). No chats, memories, secrets, saved passwords or folder paths.",
   "builtin.audit.thinkingLow":
     "Lowered the default thinking level for a built-in non-engineering role",
   "builtin.audit.created.role": "Created a Bot from a role ({skills} skills, {scripts} scripts)",

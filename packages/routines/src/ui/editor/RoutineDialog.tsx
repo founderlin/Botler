@@ -5,7 +5,7 @@ import {
 } from "@pibot/client-core";
 import type { Routine, RoutineDraft, RoutinePatch } from "@pibot/protocol";
 import { type Peer, useRpc, useSettings, useSettingsDialog } from "@pibot/renderer-kit";
-import { Button, CloseButton, Icon, IconTile } from "@pibot/ui";
+import { Button, CloseButton, Icon } from "@pibot/ui";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useRemote, useRoutineAction, useRoutineRefresh } from "../shell/remote.ts";
 import styles from "../shell/routines.module.css";
@@ -179,7 +179,7 @@ export function RoutineDialog({
       }}
     >
       <header className={styles.header}>
-        <IconTile icon="clock" tone="orange" />
+        <Icon name="clock" size={18} />
         <h2 id={title}>{headerTitle}</h2>
         <CloseButton ref={closeButton} label={t("workspace.close")} onClick={requestClose} />
       </header>

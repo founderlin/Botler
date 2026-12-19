@@ -5,7 +5,7 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { sameFile } from "@pibot/execution/file-identity";
 import { RpcError, RpcErrorCodes, TEAM_ARCHIVE_MAX_BYTES } from "@pibot/protocol";
 
-// A version-3 `.pibot` is a zip of up to 20 MB; version 1/2 JSON files stay within 1 MB.
+// A version-3 `.botler` is a zip of up to 20 MB; version 1/2 JSON files stay within 1 MB.
 export const TEAM_BYTES = TEAM_ARCHIVE_MAX_BYTES;
 const invalid = () => new RpcError(RpcErrorCodes.invalidParams, "team_file_invalid");
 // Bigint stats: NTFS file IDs exceed a double, so number identities can alias nearby files.
@@ -14,7 +14,7 @@ function sameVersion(a: BigIntStats, b: BigIntStats) {
 }
 export async function inspectTeamFile(path: string, signal: AbortSignal) {
   signal.throwIfAborted();
-  if (extname(path).toLowerCase() !== ".pibot") throw invalid();
+  if (![".botler", ".pibot"].includes(extname(path).toLowerCase())) throw invalid();
   const stat = await lstat(path, { bigint: true });
   signal.throwIfAborted();
   if (!stat.isFile() || stat.isSymbolicLink() || Number(stat.size) > TEAM_BYTES) throw invalid();
@@ -57,7 +57,7 @@ export async function readTeamFile(
 }
 
 export async function saveTeamFile(path: string, text: string | Buffer, signal: AbortSignal) {
-  if (Buffer.byteLength(text) > TEAM_BYTES || extname(path).toLowerCase() !== ".pibot")
+  if (Buffer.byteLength(text) > TEAM_BYTES || extname(path).toLowerCase() !== ".botler")
     throw invalid();
   signal.throwIfAborted();
   const parent = await realpath(dirname(resolve(path)));
@@ -68,7 +68,7 @@ export async function saveTeamFile(path: string, text: string | Buffer, signal: 
     throw error;
   });
   if (existing && (!existing.isFile() || existing.isSymbolicLink())) throw invalid();
-  const temporary = join(parent, `.pibot-${randomUUID()}.tmp`);
+  const temporary = join(parent, `.botler-${randomUUID()}.tmp`);
   let written = false;
   try {
     signal.throwIfAborted();
@@ -105,13 +105,13 @@ export async function saveTeamFile(path: string, text: string | Buffer, signal: 
 }
 
 /** A display name suggests one basename, never a directory or a platform device name. */
-export function teamExportFilename(name = "Pi Bot") {
+export function teamExportFilename(name = "Botler") {
   const stem = name
     .replace(/[<>:"/\\|?*\p{Cc}]/gu, "_")
     .replace(/[. ]+$/u, "")
     .slice(0, 100)
     .trim();
   const safe =
-    !stem || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(stem) ? "Pi Bot" : stem;
-  return `${safe.replace(/\.pibot$/iu, "")}.pibot`;
+    !stem || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu.test(stem) ? "Botler" : stem;
+  return `${safe.replace(/\.(?:botler|pibot)$/iu, "")}.botler`;
 }

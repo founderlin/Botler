@@ -252,8 +252,7 @@ export function providerHeaders(api: VideoApi, key: string): Record<string, stri
   if (api === "openrouter-videos")
     return {
       Authorization: `Bearer ${key}`,
-      "HTTP-Referer": "https://pibot.space",
-      "X-Title": "Pi Bot",
+      "X-Title": "Botler",
     };
   if (api !== "kling") return { Authorization: `Bearer ${key}` };
   const [ak, sk, extra] = key.split(":");

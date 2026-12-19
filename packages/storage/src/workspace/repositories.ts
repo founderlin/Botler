@@ -39,9 +39,10 @@ export type Bot = KernelMethodResults["bots.list"][number];
 export type Message = KernelMethodResults["chat.history"][number];
 export type JsonValue = Message["usage"];
 
-export const DEFAULT_BROWSER_EXTENSION_PREFERENCE = "user";
+export const DEFAULT_BROWSER_EXTENSION_PREFERENCE = "bot";
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
+  botlerLogo: "hat",
   defaultModel: null,
   auxiliaryModel: null,
   acpDefaultBotId: null,
@@ -53,7 +54,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   memoryExtractionDailyCostUsd: 0.5,
   memoryExtractionDailyTokens: 2_000_000,
   language: "system",
-  theme: "system",
+  theme: "light",
   chatFontSize: "medium",
   liveIsland: true,
   liveIslandContent: "full",
@@ -100,8 +101,8 @@ export class SettingsRepo {
   }
 
   get({ initializeDefaultModel = true } = {}): Settings {
-    // Older databases never persisted this default; a missing key must retain their enabled state.
-    const values = { ...DEFAULT_SETTINGS, openAtLogin: true };
+    // Fresh Botler profiles opt in to starting at login.
+    const values = { ...DEFAULT_SETTINGS };
     let hasDefaultModel = false;
     // get() reads a fixed key list, so a settings field missing from it is written but never read
     // back (once the to-do view switch and remembered system services were lost).

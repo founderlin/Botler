@@ -137,7 +137,7 @@ export const agentReviewEn = {
   "agentReview.screenshotAlt": "Screenshot captured during execution",
   "agentReview.redactScreenshot": "Redact and export",
   "agentReview.redactInstructions":
-    "Drag over sensitive areas to cover them. Review the entire screenshot. Pi Bot cannot identify all sensitive content automatically.",
+    "Drag over sensitive areas to cover them. Review the entire screenshot. Botler cannot identify all sensitive content automatically.",
   "agentReview.redactConfirm":
     "I reviewed the entire screenshot and covered the content I want to hide.",
   "agentReview.redactUndo": "Undo last mask",

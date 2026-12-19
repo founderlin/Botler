@@ -201,7 +201,7 @@ export class QuestionCards {
     const t = this.t();
     const bot =
       (await this.directory.name({ kind: "bot", botId }, this.signal).catch(() => undefined)) ??
-      "Pi";
+      "Botler";
     const question = item.pause.question;
     const fixedOptions = item.pause.fixedOptions === true;
 

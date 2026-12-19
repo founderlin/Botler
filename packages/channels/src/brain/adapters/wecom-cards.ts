@@ -39,7 +39,7 @@ export function buildWeComTemplateCard(
   message: OutboundMessage,
   taskId: string,
 ): Record<string, unknown> {
-  const name = senderName(message) ?? "Pi";
+  const name = senderName(message) ?? "Botler";
   const plain = markdownToPlain(message.markdown).trim();
   const lines = plain.split("\n").filter((line) => line.trim().length > 0);
   const title = (message.card?.title ?? lines[0] ?? name).slice(0, 64);

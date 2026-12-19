@@ -198,7 +198,7 @@ export async function sortUserMemories(
     new AuditRepo(db, deps.redactor).append({
       botId,
       kind: "memory.changed",
-      summary: "Owner sorted shared memories / 主人整理共享记忆",
+      summary: "Owner sorted shared memories / 本人整理共享记忆",
       detail: {
         actor: "user",
         reasonCode: "memory_scope_sorted",

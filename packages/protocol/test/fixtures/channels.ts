@@ -103,6 +103,18 @@ export const channelMethodCases = {
     badResult: { ...person, allowed: "all" },
   },
   "channels.people.remove": { params: { id }, result: null, badParams: {}, badResult: {} },
+  "channels.people.setPreferredName": {
+    params: { id, name: "Example" },
+    result: null,
+    badParams: { id, name: "a\nb" },
+    badResult: true,
+  },
+  "channels.feishu.checkHistory": {
+    params: { id, joinedAt: "2026-12-01T09:20" },
+    result: { status: "offline" },
+    badParams: { id, joinedAt: "invalid" },
+    badResult: { status: "ok", count: -1 },
+  },
   "channels.conversations.list": {
     params: { limit: 50 },
     result: { items: [conversation], nextAfter: null },

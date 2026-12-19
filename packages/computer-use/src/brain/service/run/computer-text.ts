@@ -48,8 +48,8 @@ const failures: Partial<Record<ComputerFailureCode, string>> = {
     "找不到可用的窗口（原因见括号：关闭、隐藏、最小化或在另一个桌面空间）。不要反复重试同一个调用：关闭或隐藏时用 open_app 打开，最小化或在别的桌面空间时请用户把它恢复到当前桌面 / " +
     "No usable window (reason in brackets: closed, hidden, minimized or on another Space). Do not keep retrying the same call: if closed or hidden use open_app; if minimized or on another Space ask the user to bring it back to the current desktop",
   permission_missing:
-    "Pi Bot 缺少系统授权（辅助功能或屏幕录制），请用户在设置 · 电脑里授权。在 macOS 上如果用户说系统设置里 Pi Bot 已经是打开的，告诉用户：更新后系统可能还记着旧版的授权，请在系统设置的那个列表里选中 Pi Bot 点「−」移除，再点「+」加回来，然后回来重试（屏幕录制可能还要重新打开 Pi Bot） / " +
-    "Pi Bot lacks a system permission (Accessibility or Screen Recording); ask the user to grant it in Settings · Computer. On macOS, if the user says Pi Bot is already on in System Settings, tell them: after an update macOS may still remember the old version's permission, so select Pi Bot in that list, click − to remove it, click + to add it back, then come back and retry (Screen Recording may also need Pi Bot reopened)",
+    "Botler 缺少系统授权（辅助功能或屏幕录制），请用户在设置 · 电脑里授权。在 macOS 上如果用户说系统设置里 Botler 已经是打开的，告诉用户：更新后系统可能还记着旧版的授权，请在系统设置的那个列表里选中 Botler 点「−」移除，再点「+」加回来，然后回来重试（屏幕录制可能还要重新打开 Botler） / " +
+    "Botler lacks a system permission (Accessibility or Screen Recording); ask the user to grant it in Settings · Computer. On macOS, if the user says Botler is already on in System Settings, tell them: after an update macOS may still remember the old version's permission, so select Botler in that list, click − to remove it, click + to add it back, then come back and retry (Screen Recording may also need Botler reopened)",
   unsupported:
     "这个操作在这里做不了（原因见括号），不要重试同样的调用。换个办法：用元素列出的动作（actions）、用 keys 发快捷键或输入，或在用户允许截图点击时截图后用 pointer 点击 / " +
     "This cannot be done here (reason in brackets); do not retry the same call. Instead use an action the element lists (actions), use keys for a shortcut or typing, or, if screenshot clicks are allowed, take a screenshot and click with pointer",
@@ -72,7 +72,7 @@ const details: [prefix: string, text: string][] = [
   ],
   [
     "computer_drain_unconfirmed",
-    "尚不能确认原生输入已停止，请停止操作并重启 Pi Bot 后再继续 / Native input has not been confirmed stopped; stop operating and restart Pi Bot before continuing",
+    "尚不能确认原生输入已停止，请停止操作并重启 Botler 后再继续 / Native input has not been confirmed stopped; stop operating and restart Botler before continuing",
   ],
   [
     "target_app_not_frontmost",
@@ -112,11 +112,11 @@ const details: [prefix: string, text: string][] = [
   ],
   [
     "cua.drain_unconfirmed",
-    "尚不能确认原生调用已停止，请停止操作并重启 Pi Bot 后再继续 / Native input has not been confirmed stopped; stop operating and restart Pi Bot before continuing",
+    "尚不能确认原生调用已停止，请停止操作并重启 Botler 后再继续 / Native input has not been confirmed stopped; stop operating and restart Botler before continuing",
   ],
   [
     "worker_drain_unconfirmed",
-    "尚不能确认输入进程已退出，请停止操作并重启 Pi Bot 后再继续 / The input helper has not been confirmed stopped; stop operating and restart Pi Bot before continuing",
+    "尚不能确认输入进程已退出，请停止操作并重启 Botler 后再继续 / The input helper has not been confirmed stopped; stop operating and restart Botler before continuing",
   ],
   [
     "menu_bar_use_keyboard_shortcut",
@@ -198,13 +198,13 @@ const details: [prefix: string, text: string][] = [
   ],
   [
     "screen_recording_not_effective",
-    "系统设置里屏幕录制看似已开启，但对现在这个 Pi Bot 没有生效（更新或重装后系统可能还记着旧版的授权）。请用户在 系统设置 › 隐私与安全性 › 屏幕与系统音频录制 里选中 Pi Bot，点「−」移除，再点「+」加回来，然后退出并重新打开 Pi Bot；在此之前用 ui_tree 读界面 / " +
-      "Screen Recording looks enabled but is not in effect for this copy of Pi Bot (after an update or reinstall macOS may still remember the old version's permission). Ask the user to select Pi Bot in System Settings › Privacy & Security › Screen & System Audio Recording, click − to remove it, click + to add it back, then quit and reopen Pi Bot; until then read the screen with ui_tree",
+    "系统设置里屏幕录制看似已开启，但对现在这个 Botler 没有生效（更新或重装后系统可能还记着旧版的授权）。请用户在 系统设置 › 隐私与安全性 › 屏幕与系统音频录制 里选中 Botler，点「−」移除，再点「+」加回来，然后退出并重新打开 Botler；在此之前用 ui_tree 读界面 / " +
+      "Screen Recording looks enabled but is not in effect for this copy of Botler (after an update or reinstall macOS may still remember the old version's permission). Ask the user to select Botler in System Settings › Privacy & Security › Screen & System Audio Recording, click − to remove it, click + to add it back, then quit and reopen Botler; until then read the screen with ui_tree",
   ],
   [
     "screen_recording",
-    "Pi Bot 没有屏幕录制权限，截不了图。请用户在设置 · 电脑里打开屏幕录制（系统设置 › 隐私与安全性 › 屏幕与系统音频录制）；如果那里 Pi Bot 已经是打开的（更新后系统可能还记着旧版的授权），请用户选中 Pi Bot 点「−」移除，再点「+」加回来，然后重新打开 Pi Bot。在此之前用 ui_tree 读界面 / " +
-      "Pi Bot has no Screen Recording permission, so screenshots fail. Ask the user to enable it in Settings · Computer (System Settings › Privacy & Security › Screen & System Audio Recording); if Pi Bot is already on there (after an update macOS may still remember the old version's permission), ask them to select Pi Bot, click − to remove it, click + to add it back, then reopen Pi Bot. Until then read the screen with ui_tree",
+    "Botler 没有屏幕录制权限，截不了图。请用户在设置 · 电脑里打开屏幕录制（系统设置 › 隐私与安全性 › 屏幕与系统音频录制）；如果那里 Botler 已经是打开的（更新后系统可能还记着旧版的授权），请用户选中 Botler 点「−」移除，再点「+」加回来，然后重新打开 Botler。在此之前用 ui_tree 读界面 / " +
+      "Botler has no Screen Recording permission, so screenshots fail. Ask the user to enable it in Settings · Computer (System Settings › Privacy & Security › Screen & System Audio Recording); if Botler is already on there (after an update macOS may still remember the old version's permission), ask them to select Botler, click − to remove it, click + to add it back, then reopen Botler. Until then read the screen with ui_tree",
   ],
   [
     "window_covered_by_other_windows",
@@ -214,8 +214,8 @@ const details: [prefix: string, text: string][] = [
   [
     // The vaguer window_not_found text left the model retrying instead of telling the user.
     "window_on_other_space",
-    "这个窗口现在不在屏幕上：可能收在台前调度的侧边条带里、在另一个桌面（空间）上，或当前桌面是一个全屏应用，Pi Bot 看不到也操作不了它。不要重试同样的调用，也不要自己切换：直接告诉用户把这个窗口点到前面（台前调度里点侧边的它，或切到它所在的桌面、退出全屏），然后再继续 / " +
-      "The window is not on screen: it may sit in Stage Manager's side strip, on another desktop (Space), or the current desktop is a full-screen app, so Pi Bot can neither see nor operate it. Do not retry the same call or switch yourself: tell the user plainly to bring that window forward (click it in Stage Manager's strip, or switch to its desktop or exit full screen), then continue",
+    "这个窗口现在不在屏幕上：可能收在台前调度的侧边条带里、在另一个桌面（空间）上，或当前桌面是一个全屏应用，Botler 看不到也操作不了它。不要重试同样的调用，也不要自己切换：直接告诉用户把这个窗口点到前面（台前调度里点侧边的它，或切到它所在的桌面、退出全屏），然后再继续 / " +
+      "The window is not on screen: it may sit in Stage Manager's side strip, on another desktop (Space), or the current desktop is a full-screen app, so Botler can neither see nor operate it. Do not retry the same call or switch yourself: tell the user plainly to bring that window forward (click it in Stage Manager's strip, or switch to its desktop or exit full screen), then continue",
   ],
   [
     "foreground_retry_unavailable",

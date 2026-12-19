@@ -26,12 +26,12 @@ export function addPackageMetadata(parts: PresentationParts, presentation: strin
   parts.part(
     core,
     "application/vnd.openxmlformats-package.core-properties+xml",
-    `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>PiBot</dc:creator></cp:coreProperties>`,
+    `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>Botler</dc:creator></cp:coreProperties>`,
   );
   parts.part(
     app,
     "application/vnd.openxmlformats-officedocument.extended-properties+xml",
-    `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>PiBot</Application><PresentationFormat>On-screen Show (16:9)</PresentationFormat></Properties>`,
+    `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Botler</Application><PresentationFormat>On-screen Show (16:9)</PresentationFormat></Properties>`,
   );
   parts.relate(presentation, "presProps", presProps);
   parts.relate(presentation, "viewProps", viewProps);

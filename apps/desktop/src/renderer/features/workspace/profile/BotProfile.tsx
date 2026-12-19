@@ -55,7 +55,7 @@ export function BotProfile({
     <BotPanelFrame
       agent={bot?.kind === "agent"}
       label={t("workspace.profile")}
-      tone={bot ? botAvatarLook(bot).color : undefined}
+      tone={bot && !bot.isMain ? botAvatarLook(bot).color : undefined}
       tab={tab}
       menu={actions.menu}
       changeTab={(next) => {

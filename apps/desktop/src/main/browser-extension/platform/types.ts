@@ -1,4 +1,4 @@
-/** Platform-specific launcher the browser starts as Pi Bot's native host. */
+/** Platform-specific launcher the browser starts as Botler's native host. */
 export interface BrowserExtensionPlatform {
   launch(
     browser: "chrome" | "edge" | "brave" | "chromium" | "firefox" | "ego",

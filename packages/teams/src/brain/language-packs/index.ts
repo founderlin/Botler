@@ -85,7 +85,7 @@ export function registerPiLanguagePacks(ctx: CapabilityContext) {
       botId: context.botId,
       runId: context.runId,
       kind: "pi.settings_changed",
-      summary: "Pi changed a setting / Pi 修改了设置",
+      summary: "Botler changed a setting / Botler 修改了设置",
       detail: {
         actor: "user",
         reasonCode,

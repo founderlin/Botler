@@ -107,7 +107,7 @@ export function createRunnerLogger(
         if (!reported) {
           reported = true;
           const code = error instanceof Error && "code" in error ? String(error.code) : "unknown";
-          process.stderr.write(`pibot runner log write failed (${code})\n`);
+          process.stderr.write(`botler runner log write failed (${code})\n`);
         }
       }
       // User verbosity changes the terminal only; persistent audit/diagnostic evidence remains.

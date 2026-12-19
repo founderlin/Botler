@@ -28,11 +28,11 @@ const failures: Record<string, string> = {
   unsupported_platform:
     "这台手机不支持这项读取（iPhone 不允许 App 读取通知和通话记录），如实告诉用户，请用户手动处理 / This phone cannot do this (iPhone lets no app read notifications or the call log); tell the user plainly and ask them to do it by hand",
   phone_sms_shortcut_missing:
-    "这台 iPhone 还没设置把验证码交给 Pi Bot 的快捷指令：请用户在「电脑可读取的手机数据 → 短信验证码 → 设置快捷指令」里添加一次，这次先手动输入验证码 / This iPhone has not set up the Shortcut that hands codes to Pi Bot: ask the user to add it once under Phone data → SMS verification codes → Set up the Shortcut, and to type the code this time",
+    "这台 iPhone 还没设置把验证码交给 Botler 的快捷指令：请用户在「电脑可读取的手机数据 → 短信验证码 → 设置快捷指令」里添加一次，这次先手动输入验证码 / This iPhone has not set up the Shortcut that hands codes to Botler: ask the user to add it once under Phone data → SMS verification codes → Set up the Shortcut, and to type the code this time",
   phone_consent_denied:
     "用户在手机上拒绝了这次读取，不要重试，除非用户要求 / The user declined on the phone; do not retry unless the user asks",
   phone_permission_denied:
-    "手机系统没有授予 Pi Bot 相应权限：请用户授予后重试 / The phone has not granted Pi Bot the system permission: ask the user to grant it, then retry",
+    "手机系统没有授予 Botler 相应权限：请用户授予后重试 / The phone has not granted Botler the system permission: ask the user to grant it, then retry",
   phone_media_not_found:
     "手机上找不到这一项，请重新用 phone_media 列出 / Not found on the phone; list again with phone_media",
   phone_sms_timeout: "等待期间没有收到验证码短信 / No verification code arrived in time",

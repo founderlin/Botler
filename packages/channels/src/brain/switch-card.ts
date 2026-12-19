@@ -5,7 +5,7 @@ import type { OutboundButton, OutboundMessage } from "./adapters/types.ts";
 type Language = "zh" | "en";
 type Command = { name: string; description: string };
 const t = (language: Language) => (language === "zh" ? channelsZh : channelsEn);
-const RESERVED = new Set(["start", "help", "pi", "switch"]);
+const RESERVED = new Set(["start", "help", "botler", "pi", "switch"]);
 
 function ownCommands(commands: readonly Command[]): Command[] {
   return commands.filter((c) => !RESERVED.has(c.name.toLowerCase()));
@@ -96,7 +96,7 @@ export function menuCommands(commands: readonly Command[], language: Language): 
   const copy = t(language);
   return [
     { name: "switch", description: copy["channels.im.switch.menu"] },
-    { name: "pi", description: copy["channels.im.switch.pi"] },
+    { name: "botler", description: copy["channels.im.switch.pi"] },
     { name: "help", description: copy["channels.im.switch.help"] },
     ...ownCommands(commands),
   ];

@@ -10,28 +10,28 @@ import {
 import { browserScreenshotErrors } from "@pibot/browser-contract/i18n";
 import { stageChunk, trustedStep } from "./trusted-steps.ts";
 
-const GROUP_COLOR = "purple";
+const GROUP_COLOR = "grey";
 /** The toolbar badge while a Bot works: Chrome takes a literal colour, not a theme token. */
-const BADGE_COLOR = "#9159FE";
+const BADGE_COLOR = __BOTLER_BADGE__;
 const workingBots = new Set<string>();
 /** Display names the desktop sent with open, for the popup (it otherwise knows only ids). */
 const botNames = new Map<string, string>();
-/** Why the native host went away, for the popup: never registered, or Pi Bot closed. */
+/** Why the native host went away, for the popup: never registered, or Botler closed. */
 let nativeProblem: "host_missing" | "disconnected" | undefined;
 const botGroups = new Map<string, number>();
 const botTabs = new Map<string, Set<number>>();
-let piBotWindow: number | undefined;
+let botlerWindow: number | undefined;
 const fallbackWindows = new Map<string, number>();
 let nativePort: BrowserPort | undefined;
 let previousWindow: number | undefined;
 /**
- * Runs Pi Bot said are working here (`agent` "working" until "done"): the tab that shows the
- * overlay and the steps taken. Nothing is drawn for a Bot Pi Bot did not announce.
+ * Runs Botler said are working here (`agent` "working" until "done"): the tab that shows the
+ * overlay and the steps taken. Nothing is drawn for a Bot Botler did not announce.
  */
 type Overlay = {
   tabId?: number;
   step: number;
-  /** Pi Bot's language for the pill; the browser's when Pi Bot does not say. */
+  /** Botler's language for the pill; the browser's when Botler does not say. */
   lang?: "zh" | "en";
   /** Since when the person has the tab (taken over from the pill); the Bot's calls wait. */
   takenOver?: number;
@@ -61,35 +61,35 @@ function botIdOf(params: Record<string, unknown>): string {
   return String(params.botId ?? error("browser_invalid_request", "botId is required"));
 }
 async function ensureWindow(): Promise<number> {
-  let windowId = piBotWindow;
+  let windowId = botlerWindow;
   if (windowId !== undefined) {
     try {
       const window = await chrome.windows.get(windowId);
       if (window.id !== undefined) return window.id;
     } catch {
-      piBotWindow = undefined;
+      botlerWindow = undefined;
     }
   }
   // Chrome stops an idle service worker and this module's memory goes with it; the window the
   // Bots already work in is still there, so find it by its groups before opening another one.
-  const found = await existingPiBotGroups();
+  const found = await existingBotlerGroups();
   const reused = found.find((group) => group.windowId !== undefined)?.windowId;
   if (reused !== undefined) {
-    piBotWindow = reused;
+    botlerWindow = reused;
     return reused;
   }
   const last = await chrome.windows.getLastFocused();
   previousWindow = last.id;
   const created = await chrome.windows.create({ focused: false, type: "normal" });
   const createdId = created.id;
-  if (createdId === undefined) error("browser_window_unavailable", "Pi Bot window was not created");
+  if (createdId === undefined) error("browser_window_unavailable", "Botler window was not created");
   windowId = createdId;
-  piBotWindow = createdId;
+  botlerWindow = createdId;
   if (previousWindow !== undefined) await chrome.windows.update(previousWindow, { focused: true });
   return createdId;
 }
 /**
- * Chrome's tab ids are large; Pi Bot's protocol names a tab "t" plus at most six digits, as the
+ * Chrome's tab ids are large; Botler's protocol names a tab "t" plus at most six digits, as the
  * built-in browser does. A tab keeps its short name for this browser session.
  */
 const tabRefs = new Map<number, string>();
@@ -161,15 +161,15 @@ const tabsRestored = (async () => {
     // No saved names (first start, or storage unavailable): start numbering afresh.
   }
 })();
-/** Tab groups this extension made ("Pi Bot" or "Pi Bot · <name>", in its colour). */
-async function existingPiBotGroups(windowId?: number): Promise<BrowserGroup[]> {
+/** Tab groups this extension made ("Botler" or "Botler · <name>", in its colour). */
+async function existingBotlerGroups(windowId?: number): Promise<BrowserGroup[]> {
   if (!chrome.tabGroups) return [];
   try {
     const groups = await chrome.tabGroups.query(windowId === undefined ? {} : { windowId });
     return groups.filter(
       (group) =>
         group.color === GROUP_COLOR &&
-        (group.title === "Pi Bot" || group.title?.startsWith("Pi Bot · ") === true),
+        (group.title === "Botler" || group.title?.startsWith("Botler · ") === true),
     );
   } catch {
     // No group lookup: fall back to a new window, as before.
@@ -195,7 +195,7 @@ async function ensureGroup(
     }
     return { windowId, groupId: -1 };
   }
-  const title = botName ? `Pi Bot · ${botName}` : undefined;
+  const title = botName ? `Botler · ${botName}` : undefined;
   const existing = botGroups.get(botId);
   if (existing !== undefined) {
     try {
@@ -209,7 +209,7 @@ async function ensureGroup(
   }
   // After a service-worker restart the Bot's group is still open under its title: reuse it.
   if (title) {
-    const named = (await existingPiBotGroups(windowId)).find((group) => group.title === title);
+    const named = (await existingBotlerGroups(windowId)).find((group) => group.title === title);
     if (named) {
       botGroups.set(botId, named.id);
       return { windowId, groupId: named.id };
@@ -218,10 +218,10 @@ async function ensureGroup(
   const tabs = await chrome.tabs.query({ windowId });
   const free = tabs.find((tab) => tab.groupId === -1);
   const tab = free ?? (await chrome.tabs.create({ windowId, active: true }));
-  if (tab.id === undefined) error("browser_tab_not_found", "Pi Bot window has no tab");
+  if (tab.id === undefined) error("browser_tab_not_found", "Botler window has no tab");
   const groupId = await group({ tabIds: [tab.id], createProperties: { windowId } });
   await tabGroups.update(groupId, {
-    title: title ?? "Pi Bot",
+    title: title ?? "Botler",
     color: GROUP_COLOR,
     collapsed: false,
   });
@@ -240,7 +240,7 @@ async function ensureFallbackWindow(botId: string): Promise<number> {
   }
   const created = await chrome.windows.create({ focused: false, type: "normal" });
   if (created.id === undefined)
-    error("browser_window_unavailable", "Pi Bot window was not created");
+    error("browser_window_unavailable", "Botler window was not created");
   fallbackWindows.set(botId, created.id);
   // The new window's own blank tab is the Bot's first tab, so no stray tab is left behind.
   const first = created.tabs?.[0]?.id;
@@ -295,7 +295,7 @@ const NOT_ANSWERING = "browser_page_not_responding";
 const TABS_LOCKED = /tabs cannot be edited right now|user may be dragging a tab/i;
 const NOT_ANSWERING_MESSAGE = "The page did not answer in time";
 const codeOf = (caught: unknown) => (caught as { code?: unknown } | undefined)?.code;
-/** A page that answers nothing in this long is reported, well before Pi Bot gives up waiting. */
+/** A page that answers nothing in this long is reported, well before Botler gives up waiting. */
 const PAGE_ANSWER_MS = 15_000;
 /** An open returns once the new page can be read, at the latest after this (loading: true). */
 const OPEN_READY_MS = 12_000;
@@ -329,7 +329,7 @@ async function documentOf(tabId: number): Promise<PageDocument | undefined> {
 /**
  * Resolves once the tab's page can be read (its document is past "loading"), or after `ms`.
  * The tab's "complete" also waits for every frame and image, which ad-heavy pages keep
- * restarting, and waiting for it is what used to run a step past Pi Bot's deadline.
+ * restarting, and waiting for it is what used to run a step past Botler's deadline.
  */
 async function readable(tabId: number, ms = 8_000): Promise<void> {
   const deadline = Date.now() + ms;
@@ -439,7 +439,7 @@ async function callContent(
       if (!(await siteAccess()))
         error(
           "browser_site_access_needed",
-          "Allow Pi Bot to access websites from its toolbar button",
+          "Allow Botler to access websites from its toolbar button",
         );
       error("browser_page_unavailable", "This page cannot be read (browser or store page)");
     }
@@ -675,7 +675,7 @@ function emit(event: unknown) {
 }
 function connectNative(): BrowserPort {
   if (nativePort) return nativePort;
-  nativePort = chrome.runtime.connectNative("com.pibot.browser");
+  nativePort = chrome.runtime.connectNative("app.botler.browser");
   const openedAt = Date.now();
   nativePort.onMessage.addListener((message: unknown) => {
     void receive(message);
@@ -690,11 +690,11 @@ function connectNative(): BrowserPort {
         ? "host_missing"
         : "disconnected";
     nativePort = undefined;
-    // Without Pi Bot no Bot works here: no page keeps a shield (or a takeover) for one.
+    // Without Botler no Bot works here: no page keeps a shield (or a takeover) for one.
     for (const shown of overlays.values())
       if (shown.tabId !== undefined) void drawIn(shown.tabId, { on: false });
     overlays.clear();
-    // A connection that held means Pi Bot itself restarted: come back quickly.
+    // A connection that held means Botler itself restarted: come back quickly.
     if (Date.now() - openedAt > 10_000) reconnectDelay = 2_000;
     scheduleReconnect();
   });
@@ -703,7 +703,7 @@ function connectNative(): BrowserPort {
 }
 /**
  * The longest one request may take before it is answered as "the page did not answer": inside
- * Pi Bot's own deadline for that method, so Pi Bot hears what happened instead of a timeout.
+ * Botler's own deadline for that method, so Botler hears what happened instead of a timeout.
  */
 function answerWithin(method: string, params: unknown): number {
   const asked = Number((params as { timeoutMs?: unknown } | undefined)?.timeoutMs);
@@ -739,7 +739,7 @@ async function receive(message: unknown) {
     if (code === NOT_ANSWERING || code === "browser_dialog_open" || code === "browser_internal")
       await quietOverlay(parsed.data.params);
     try {
-      // Pi Bot drops a reply over these limits, and the step then only timed out there.
+      // Botler drops a reply over these limits, and the step then only timed out there.
       connectNative().postMessage({
         id: parsed.data.id,
         error: {
@@ -751,14 +751,14 @@ async function receive(message: unknown) {
         },
       });
     } catch {
-      // The port closed meanwhile: Pi Bot already failed the call as disconnected.
+      // The port closed meanwhile: Botler already failed the call as disconnected.
     }
   }
 }
 /**
- * Pi Bot can only reach the extension over a connection the extension opens, so it keeps one:
- * at browser start, whenever the worker starts, and again after every disconnect (Pi Bot
- * restarted or quit), backing off to a minute, or five minutes while Pi Bot is not installed.
+ * Botler can only reach the extension over a connection the extension opens, so it keeps one:
+ * at browser start, whenever the worker starts, and again after every disconnect (Botler
+ * restarted or quit), backing off to a minute, or five minutes while Botler is not installed.
  * An alarm retries too, because Chrome stops an idle worker and its timers with it.
  */
 let reconnectDelay = 2_000;
@@ -858,7 +858,7 @@ async function siteAccess() {
   }
 }
 
-/** What the toolbar popup shows: the connection to Pi Bot and the Bots working here. */
+/** What the toolbar popup shows: the connection to Botler and the Bots working here. */
 async function popupState(retry: boolean) {
   if (retry) {
     clearTimeout(reconnectTimer);
@@ -964,7 +964,7 @@ async function takeover(botId: string, on: boolean) {
   } else if (!on) await endTakeover(botId);
   if (shown.tabId !== undefined) await drawIn(shown.tabId, overlayState(botId, shown));
 }
-/** A takeover ends (hand-back, Stop, the run's end); Pi Bot records it with its site. */
+/** A takeover ends (hand-back, Stop, the run's end); Botler records it with its site. */
 async function endTakeover(botId: string) {
   const shown = overlays.get(botId);
   if (shown?.takenOver === undefined) return;
@@ -981,7 +981,7 @@ async function reveal(botId: string) {
   const groupId = botGroups.get(botId);
   if (windowId === undefined && groupId !== undefined && chrome.tabGroups)
     windowId = (await chrome.tabGroups.get(groupId).catch(() => undefined))?.windowId;
-  windowId ??= fallbackWindows.get(botId) ?? piBotWindow;
+  windowId ??= fallbackWindows.get(botId) ?? botlerWindow;
   if (windowId === undefined) error("browser_tab_not_found", "The Bot has no window open");
   await chrome.windows.update(windowId, { focused: true, drawAttention: true });
   return null;

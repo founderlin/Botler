@@ -22,7 +22,7 @@ export function UnisolatedBadge() {
 }
 
 /**
- * How the agent runs. macOS / Linux: Pi Bot's sandbox, what it may write and reach and the paths
+ * How the agent runs. macOS / Linux: Botler's sandbox, what it may write and reach and the paths
  * opened for it. Windows has no command sandbox (W3): none of that holds there, so the section
  * says it runs directly on this computer and carries the confirmation and its revoke instead.
  */

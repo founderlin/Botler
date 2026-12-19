@@ -21,8 +21,8 @@ Before writing or sending prompts for stylised visuals, query the connected `ima
    - Reuse the layout hierarchy, negative-space plan, lighting direction, palette discipline, and medium cues;
    - Replace subjects, settings, aspect ratio, and any requested text with the user's actual brief;
    - **Never copy** third-party brand names, trademarks, watermarks, or unrelated sample text from a template.
-4. **Hand off to Pi Bot's image flow**
-   - Send the adapted prompt to Pi Bot’s image Bot when the user requests a render.
+4. **Hand off to Botler's image flow**
+   - Send the adapted prompt to Botler’s image Bot when the user requests a render.
 
 ## When to Continue Without Search
 

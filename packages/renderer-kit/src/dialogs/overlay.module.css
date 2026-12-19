@@ -1,18 +1,12 @@
-/*
- * One soft frame for every dialog. The top is washed in `--page-c` (the dialog's own tone,
- * else the page it opened from); without a tone the wash mixes with transparent and disappears.
- */
 .dialog {
-  --wash: color-mix(in srgb, var(--page-c, transparent) 11%, var(--card));
-  width: min(820px, calc(100vw - 64px));
-  max-height: calc(100vh - 64px - var(--titlebar-height, 0px));
+  width: min(740px, calc(100vw - 32px));
+  max-height: calc(100dvh - 36px - var(--titlebar-height, 0px));
   padding: 0;
   border: 1px solid var(--b1);
-  border-radius: 20px;
-  background: linear-gradient(180deg, var(--wash) 0, var(--wash) 64px, var(--card) 220px) no-repeat
-    var(--card);
+  border-radius: 14px;
+  background: var(--paper-card);
   color: var(--text);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--paper-floating);
   animation: dialogIn 260ms var(--ease-out);
 }
 .dialog[open]:has(> .footer) {
@@ -22,7 +16,6 @@
 }
 .dialog::backdrop {
   background: var(--overlay);
-  backdrop-filter: blur(4px);
 }
 .dialog[data-closing] {
   opacity: 0;
@@ -35,10 +28,11 @@
   }
 }
 .header {
+  border-bottom: 1px solid var(--paper-edge);
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--wash);
+  background: var(--paper-card);
   display: flex;
   flex: none;
   align-items: center;
@@ -54,7 +48,7 @@
   margin: 0;
 }
 .body {
-  padding: 8px 22px 22px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -64,13 +58,14 @@
   overflow-y: auto;
 }
 .footer {
+  border-top: 1px solid var(--paper-edge);
   display: flex;
   flex: none;
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
-  padding: 12px 22px 18px;
+  padding: 14px 22px;
   background: var(--card);
 }
 .body button:focus-visible,

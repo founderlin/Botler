@@ -105,7 +105,7 @@ export function validateGroupPlan(
         code: "plan_agent_member_method",
         path: ["steps", index, "method"],
         expected: "no method for an external agent's step",
-        message: `第 ${index + 1} 步交给外部 Agent 时不能指定方法（Pi Bot 技能工作流只在 Pi Bot 的模型里运行）：去掉 method / ${`step ${index + 1}`} is owned by an external agent, which cannot run a Pi Bot skill method: drop the method`,
+        message: `第 ${index + 1} 步交给外部 Agent 时不能指定方法（Botler 技能工作流只在 Botler 的模型里运行）：去掉 method / ${`step ${index + 1}`} is owned by an external agent, which cannot run a Botler skill method: drop the method`,
       });
     else owners.push({ stepId: step.id, botId: bot.id });
   });

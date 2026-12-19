@@ -15,7 +15,7 @@
 
 ## 安装执行端
 
-从官网 [pibot.space](https://pibot.space) 下载执行端安装包。执行端版本号和桌面 Pi Bot 一致。
+从官网 [pibot.space](https://pibot.space) 下载执行端安装包。执行端版本号和桌面 Botler 一致。
 
 | 系统 | 形式 | 说明 |
 |---|---|---|
@@ -35,20 +35,16 @@ systemctl --user enable --now pibot-runner
 
 配对通过中继交换一次性配对码，之后两端端到端加密通信；能在同一局域网直连时会自动直连。
 
-**在电脑上（Pi Bot）：**
+**在电脑上（Botler）：**
 
 1. 打开 设置 › 远程访问。
 2. 打开「允许已配对设备连接」。开关下方说明了中继能看到什么（IP、连接时间、帧大小和在线状态，只转发端到端加密的数据，不保存聊天）。
 3. 点「添加设备」›「另一台电脑 / 服务器」。
 
-![添加设备](../images/zh/devices-add-menu.png)
-
 **在执行端那台机器上：**
 
 4. 复制电脑显示的配对码。在执行端托盘点「配对…」后粘贴，或运行 `pibot runner pair "<配对码>"`。码 10 分钟有效，只能用一次；「换一个」或收起卡片会让旧码作废。可以加 `--name "构建机"` 起名。
 5. 自建中继地址已包含在码的 `@` 后，执行端自动使用并记住，无需另填。旧执行端仍可运行 `pibot runner pair` 显示本机码，再在电脑点「改为输入」。
-
-![添加执行端](../images/zh/devices-add-runner.png)
 
 配对成功后，执行端出现在 设置 › 远程访问 的「执行端」列表里，显示在线状态和连接方式（直连 · 局域网 / 直连 · 打洞 / 经中继）。两端必须用同一个中继（默认是官方中继）。
 
@@ -65,7 +61,7 @@ systemctl --user enable --now pibot-runner
 
 Bot 在执行端上跑命令、读写文件，和在本机一样经过你这台电脑上的权限判定和审批，审批卡上会标出是哪台执行端。
 
-- **Linux / macOS 执行端**：命令在执行端的隔离环境里运行（Linux 需要 `bubblewrap`、`socat`，缺少时 Pi Bot 会提示安装命令）。
+- **Linux / macOS 执行端**：命令在执行端的隔离环境里运行（Linux 需要 `bubblewrap`、`socat`，缺少时 Botler 会提示安装命令）。
 - **Windows 执行端**没有命令沙箱。经权限检查的只读命令可以直接运行。开启自动批准模式并同意无隔离运行后，普通命令可以直接运行。危险或无法解析的命令仍会询问。
 
 执行端离线时，正在等它的步骤会失败并说明原因；等它重新连接，或改用本机文件夹。
@@ -113,10 +109,10 @@ loginctl enable-linger "$USER"     # 可选：退出登录后也保持运行
 ## 状态、日志和常见问题
 
 - `pibot runner status` 看是否在运行、是否已配对、连接方式；加 `--json` 给脚本用。
-- 数据和日志目录：macOS `~/Library/Application Support/Pi Bot Runner`；Windows `%LOCALAPPDATA%\Pi Bot Runner`；Linux `~/.local/share/pibot-runner`（或 `$XDG_DATA_HOME/pibot-runner`）。日志在其中的 `logs/<日期>.log`，托盘菜单的「打开日志」直接打开这个文件夹。
+- 数据和日志目录：macOS `~/Library/Application Support/Botler Runner`；Windows `%LOCALAPPDATA%\Botler Runner`；Linux `~/.local/share/pibot-runner`（或 `$XDG_DATA_HOME/pibot-runner`）。日志在其中的 `logs/<日期>.log`，托盘菜单的「打开日志」直接打开这个文件夹。
 - 桌面显示执行端离线：先确认两端用的是同一个中继；再看执行端日志里有没有 `connection_failed`。
 - `passphrase_required`：见上面的口令说明。
-- 想换到另一台电脑配对：先在原来的 Pi Bot 里移除，再在执行端运行 `pibot runner pair`。
+- 想换到另一台电脑配对：先在原来的 Botler 里移除，再在执行端运行 `pibot runner pair`。
 
 ## 从源码运行
 

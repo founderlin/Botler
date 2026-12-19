@@ -132,10 +132,10 @@ function listenOn(server: Server, host: string, port: number): Promise<number> {
 const ENGLISH_PAGE: OpenRouterPageText = {
   lang: "en",
   connectedTitle: "Connected to OpenRouter",
-  connectedBody: "Your API key is saved encrypted in Pi Bot. You can close this tab.",
+  connectedBody: "Your API key is saved encrypted in Botler. You can close this tab.",
   failedTitle: "Authorization not completed",
   cancelled: "You cancelled the authorization in OpenRouter. You can close this tab.",
-  invalid: "Pi Bot could not confirm this authorization. Go back to Pi Bot and connect again.",
+  invalid: "Botler could not confirm this authorization. Go back to Botler and connect again.",
 };
 
 export type OpenRouterPkceErrorCode = "cancelled" | "timeout" | "network" | "auth_failed";
@@ -325,7 +325,7 @@ export class OpenRouterPkceFlow implements InteractiveLoginFlow {
       authUrl.searchParams.set("callback_url", callbackUrl);
       authUrl.searchParams.set("code_challenge", this.codeChallenge);
       authUrl.searchParams.set("code_challenge_method", "S256");
-      authUrl.searchParams.set("key_label", "Pi Bot");
+      authUrl.searchParams.set("key_label", "Botler");
       authUrl.searchParams.set("state", this.state);
       this.redactor.add(authUrl.href);
 

@@ -114,7 +114,7 @@ export async function withPublicDownload<T>(
             redirect: "manual",
             credentials: "omit",
             headers: {
-              "User-Agent": options.video ? "Pi Bot" : "Pi Bot skill import",
+              "User-Agent": options.video ? "Botler" : "Botler skill import",
               Accept: options.video || uvRelease ? "application/octet-stream" : "application/zip",
               "Accept-Encoding": "identity",
             },

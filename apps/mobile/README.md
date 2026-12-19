@@ -1,4 +1,4 @@
-# Pi Bot 手机端
+# Botler 手机端
 
 React Native + Expo SDK **58.0.16** / React Native **0.88.0**。页面渲染在 `*Screen.tsx` 和组件里，状态、调用、取消在 `use-*.ts`。
 
@@ -71,7 +71,7 @@ Expo 命令通过跨平台 Node 入口设置 `EXPO_NO_TELEMETRY=1`。不加入 E
 
 ## 依赖和依据
 
-所有直接依赖精确版本；Expo 官方模块覆盖摄像、SecureStore、本机认证、语言、SQLite、CSPRNG 和推送，避免自写原生模块。RN Markdown 用 `react-native-markdown-display@7.0.2`，显式禁 HTML、图片和链接打开；Bot 头像和图标用 `react-native-svg@15.16.0`（SDK 58 配套版本），消息「复制」用 `expo-clipboard@58.0.3`；文件缓存用 `expo-file-system@58.0.10`，保存 / 打开 / 分享用 `expo-media-library@58.0.11`（仅添加相册权限）、`expo-sharing@58.0.19`、`expo-intent-launcher@58.0.3`；Bot 读照片用同一 `expo-media-library`（读取权限只在打开开关时申请）加 `expo-image-manipulator@58.0.15`（缩放 / 转 JPEG）、`expo-video-thumbnails@58.0.2`（视频封面），分享到 Pi Bot 用社区模块 `expo-share-intent@9.0.0`（唯一支持 SDK 58 的版本，带配置插件）；esbuild 仅用于将独立开发探针打包到临时目录，不进入 App。
+所有直接依赖精确版本；Expo 官方模块覆盖摄像、SecureStore、本机认证、语言、SQLite、CSPRNG 和推送，避免自写原生模块。RN Markdown 用 `react-native-markdown-display@7.0.2`，显式禁 HTML、图片和链接打开；Bot 头像和图标用 `react-native-svg@15.16.0`（SDK 58 配套版本），消息「复制」用 `expo-clipboard@58.0.3`；文件缓存用 `expo-file-system@58.0.10`，保存 / 打开 / 分享用 `expo-media-library@58.0.11`（仅添加相册权限）、`expo-sharing@58.0.19`、`expo-intent-launcher@58.0.3`；Bot 读照片用同一 `expo-media-library`（读取权限只在打开开关时申请）加 `expo-image-manipulator@58.0.15`（缩放 / 转 JPEG）、`expo-video-thumbnails@58.0.2`（视频封面），分享到 Botler 用社区模块 `expo-share-intent@9.0.0`（唯一支持 SDK 58 的版本，带配置插件）；esbuild 仅用于将独立开发探针打包到临时目录，不进入 App。
 
 Expo 的现代 Metro 配置自动识别 pnpm monorepo，以 getDefaultConfig 为基础，仅为 Markdown 的 Node 模块名补上纯 JS `punycode@2.3.1` 解析；没有旧版 watchFolders/nodeModulesPaths 的全局覆盖。React 19.3.0 与主仓一致，React Native 只引入 0.88.0。SDK 自带 structuredClone/DOMException，UUID/getRandomValues 来自 expo-crypto。
 

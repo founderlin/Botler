@@ -25,7 +25,7 @@ const MARKS: Record<AddChoice, { icon: IconName; tone: Tone }> = {
 };
 
 /**
- * Design ⑤: the page's one 「添加」 menu is grouped by how an item enters Pi Bot: bring-over,
+ * Design ⑤: the page's one 「添加」 menu is grouped by how an item enters Botler: bring-over,
  * app packages, custom capabilities, and read-only knowledge sources.
  */
 export function AddMenu({

@@ -9,7 +9,9 @@ import {
   ChannelPairingSchema,
   ChannelPersonSchema,
   ChannelPlatformSchema,
+  ChannelPreferredName,
   ChannelTargetSchema,
+  FeishuJoinedAt,
 } from "./entities.ts";
 
 const page = z.strictObject({
@@ -66,6 +68,24 @@ export const ChannelMethods = {
   "channels.people.remove": {
     params: z.strictObject({ id: IdSchema }),
     result: z.null(),
+  },
+  "channels.people.setPreferredName": {
+    params: z.strictObject({ id: IdSchema, name: ChannelPreferredName }),
+    result: z.null(),
+  },
+  /** Desktop settings can inspect coverage, never fetch message bodies through this method. */
+  "channels.feishu.checkHistory": {
+    params: z.strictObject({ id: IdSchema, joinedAt: FeishuJoinedAt.nullable() }),
+    result: z.discriminatedUnion("status", [
+      z.strictObject({
+        status: z.literal("ok"),
+        count: z.int().nonnegative(),
+        first: z.string(),
+        last: z.string(),
+        limited: z.boolean(),
+      }),
+      z.strictObject({ status: z.enum(["offline", "denied", "failed", "cleared", "invalid"]) }),
+    ]),
   },
   "channels.conversations.list": {
     params: z.strictObject({ accountId: IdSchema.optional(), ...page.shape }),

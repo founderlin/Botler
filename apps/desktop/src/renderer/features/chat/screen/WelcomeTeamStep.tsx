@@ -30,7 +30,7 @@ const AGENT_ORDER: readonly KnownAgentId[] = [
   "antigravity",
   "dsh",
 ];
-/** Pi Bot's half of the group: the reviewer coordinates (an agent cannot), the tester verifies. */
+/** Botler's half of the group: the reviewer coordinates (an agent cannot), the tester verifies. */
 const ROLES = ["code-reviewer", "qa-engineer"] as const;
 /** Templates small enough for "two or three Bots". */
 const MAX_TEMPLATE_MEMBERS = 3;
@@ -140,7 +140,7 @@ function TeamTemplates({ close }: { close(): void }) {
 }
 
 /**
- * The chosen agents plus Pi Bot's reviewer and tester in one group. The step lists exactly who
+ * The chosen agents plus Botler's reviewer and tester in one group. The step lists exactly who
  * joins and who is new; each chosen agent not yet added goes through its own "before you create"
  * card, one after another, before the group is created.
  */

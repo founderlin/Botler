@@ -379,7 +379,7 @@ function buildCardButtons(buttons: OutboundButton[][] | undefined) {
 
 function buildCardParamMap(message: OutboundMessage, flowStatus?: string): Record<string, string> {
   const header = senderHeader(message);
-  const title = message.card?.title ?? (header ? header : "Pi");
+  const title = message.card?.title ?? (header ? header : "Botler");
   const params: Record<string, string> = {
     title,
     content: message.markdown,
@@ -645,7 +645,7 @@ export function dingtalkAdapter(config: DingTalkAdapterConfig = {}): ChannelAdap
       ): Promise<string> => {
         const meta = inferChatMeta(chatId);
         const header = senderHeader(message);
-        const title = message.card?.title ?? header ?? "Pi";
+        const title = message.card?.title ?? header ?? "Botler";
         const t = handlers.language?.() === "en" ? channelsEn : channelsZh;
         const pickerFallback = message.card?.kind === "picker";
         const rows = message.buttons?.flat() ?? [];

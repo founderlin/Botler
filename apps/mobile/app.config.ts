@@ -54,7 +54,7 @@ const iosAppGroup = process.env.EXPO_PUBLIC_IOS_APP_GROUP || "group.space.pibot.
 const iosPush = process.env.PIBOT_IOS_PUSH === "1";
 
 export default {
-  name: "Pi Bot",
+  name: "Botler",
   slug: "pi-bot-mobile",
   ...(expoOwner ? { owner: expoOwner } : {}),
   version,
@@ -194,7 +194,7 @@ export default {
     predictiveBackGestureEnabled: true,
     package: "space.pibot.mobile",
     allowBackup: false,
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#9159FE" },
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FCFBF9" },
     ...(googleServicesFile ? { googleServicesFile } : {}),
   },
   updates: { enabled: false },

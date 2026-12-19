@@ -322,7 +322,7 @@ describe("ACP permission answers", () => {
     },
   );
 
-  it("recognizes an adapter-marked Pi Bot bridge approval by call ID", async () => {
+  it("recognizes an adapter-marked Botler bridge approval by call ID", async () => {
     const run = { ...scope(), unisolated: true };
     expect(
       run.announcedCalls.record({

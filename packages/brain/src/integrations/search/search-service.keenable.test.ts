@@ -78,7 +78,7 @@ describe("Keenable search provider", () => {
       accept: "application/json",
       "Content-Type": "application/json",
       "X-API-Key": KEY,
-      "X-Keenable-Title": "Pi Bot",
+      "X-Keenable-Title": "Botler",
     });
     expect(JSON.parse(call?.body ?? "{}")).toEqual({
       query: "pi bot",

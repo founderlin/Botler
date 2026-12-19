@@ -47,7 +47,7 @@ export const managedResourcesZh = {
   "errors.worktree_unmerged_or_dirty":
     "工作区尚有未合入的提交或未提交／忽略文件，已保留，请先处理。",
   "errors.managed_plan_readonly": "当前是只规划模式，请先切换为执行。",
-  "errors.managed_plan_step_merge": "这是计划步骤的工作区，通过检查后由 Pi Bot 自动合并。",
+  "errors.managed_plan_step_merge": "这是计划步骤的工作区，通过检查后由 Botler 自动合并。",
   "errors.managed_permission_never": "当前权限不允许此操作，请检查该 Bot 的文件和命令权限。",
   "errors.managed_invalid_operation": "此操作无效或当前不可用，请核对后重试。",
   "errors.managed_path_changed": "目录状态已变化，暂时无法继续。请核对后重试。",
@@ -111,7 +111,7 @@ export const managedResourcesZh = {
   "managed.recover": "核查中断状态",
   "managed.more": "加载更多",
   "managed.hint":
-    "自动建在项目的 .pibot/wt/ 下。可查看不同工作区的改动，执行目录保持原设置。使用 Git 本地忽略规则，不修改 .gitignore。仅带入已提交版本。",
+    "自动建在项目的隐藏工作区目录中。可查看不同工作区的改动，执行目录保持原设置。使用 Git 本地忽略规则，不修改 .gitignore。仅带入已提交版本。",
   "managed.removeHint":
     "清理这个工作区的目录，保留 Git 分支。须已停止使用，且没有未提交、未跟踪或忽略文件；未合入的提交仍保存在分支中。",
   "managed.loading": "正在读取…",
@@ -210,7 +210,7 @@ export const managedResourcesEn: Record<ManagedResourceKey, string> = {
     "The workspace has unmerged commits or changed, untracked or ignored files. It has been retained.",
   "errors.managed_plan_readonly": "Plan-only mode is active. Switch to Execute first.",
   "errors.managed_plan_step_merge":
-    "This is a plan step's workspace; Pi Bot merges it once it passes its checks.",
+    "This is a plan step's workspace; Botler merges it once it passes its checks.",
   "errors.managed_permission_never":
     "Current permissions deny this operation. Check this Bot's file and command permissions.",
   "errors.managed_invalid_operation":
@@ -291,7 +291,7 @@ export const managedResourcesEn: Record<ManagedResourceKey, string> = {
   "managed.recover": "Verify interrupted state",
   "managed.more": "Load more",
   "managed.hint":
-    "Created under the project's .pibot/wt/. View changes in different workspaces without changing the execution folder. Uses Git local exclusions without changing .gitignore. Only committed files are included.",
+    "Created in the project’s hidden worktree directory. View changes in different workspaces without changing the execution folder. Uses Git local exclusions without changing .gitignore. Only committed files are included.",
   "managed.removeHint":
     "Remove this workspace directory and retain its Git branch. It must be unused with no changed, untracked or ignored files. Unmerged commits remain on the branch.",
   "managed.loading": "Loading…",

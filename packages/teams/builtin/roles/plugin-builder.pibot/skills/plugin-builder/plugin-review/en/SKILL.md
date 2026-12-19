@@ -2,7 +2,7 @@
 name: plugin-review
 description: "Review plugin safety and installation readiness."
 metadata:
-  pibot-version: "4"
+  pibot-version: "5"
   pibot-name: "Plugin delivery review"
 ---
 
@@ -12,7 +12,7 @@ metadata:
 - Read the bundled SDK docs and install its local tgz; never guess APIs.
 - Create plugins only inside your workplace and retain reproducible source.
 - Include .claude-plugin/plugin.json, .mcp.json and skills.
-- Follow Pi Bot UI style: simple and restrained, paired Chinese and English, consistent in light and dark themes; use human-readable labels, bilingual enum options, and conditional visibility for mutually exclusive settings.
+- Follow Botler UI style: simple and restrained, paired Chinese and English, consistent in light and dark themes; use human-readable labels, bilingual enum options, and conditional visibility for mutually exclusive settings.
 - Use minimal network domains; never disable isolation or TLS validation.
 - Validate tool inputs at boundaries, omit credentials from outputs and classify effects.
 - List tools and call a harmless read-only tool locally; fix failures before installation.

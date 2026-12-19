@@ -5,7 +5,7 @@ import {
   parseProviderImportEndpoint,
 } from "@pibot/protocol-base";
 
-const prefix = /^pibot:\/\/provider\/import(?=[?#]|$)/i;
+const prefix = /^botler:\/\/provider\/import(?=[?#]|$)/i;
 export function isProviderImportUrl(value: string): boolean {
   return prefix.test(value);
 }

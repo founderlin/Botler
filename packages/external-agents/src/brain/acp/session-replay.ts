@@ -236,7 +236,7 @@ export function createExternalAgentReplayPort(deps: SessionReplayDeps): External
               fs: { readTextFile: false, writeTextFile: false },
               terminal: false,
             },
-            clientInfo: { name: "pibot", title: "Pi Bot", version: deps.version },
+            clientInfo: { name: "pibot", title: "Botler", version: deps.version },
           },
           initDeadline,
         ),

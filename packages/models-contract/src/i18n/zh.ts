@@ -5,7 +5,7 @@ export const providersZh = {
   "models.arkPlan.note":
     "请粘贴火山方舟 Agent Plan 套餐的 API Key。套餐有专用密钥和地址，与方舟普通 API Key 不通用。",
   "models.arkPlan.manualModels":
-    "Pi Bot 不会向套餐请求模型目录。可使用自动模型，或手动添加控制台中已启用的模型名称（例如套餐支持的 doubao-seed-2.0-pro）。",
+    "Botler 不会向套餐请求模型目录。可使用自动模型，或手动添加控制台中已启用的模型名称（例如套餐支持的 doubao-seed-2.0-pro）。",
   "models.arkPlan.payg":
     "此方舟 API 地址按量计费，不消耗 Agent Plan 套餐额度。请切换到套餐地址并粘贴套餐密钥。",
   "models.arkPlan.endpointModel":
@@ -25,7 +25,7 @@ export const providersZh = {
     "套餐已达到请求频率或额度限制。请检查 Agent Plan 剩余额度，稍后再试。",
   "models.magpie.name": "Magpie（本机网关）",
   "models.magpie.discoveryTitle": "检测到 Magpie",
-  "models.magpie.discoveryNote": "本机网关 · {version} · 把它的模型添加到 Pi Bot。",
+  "models.magpie.discoveryNote": "本机网关 · {version} · 把它的模型添加到 Botler。",
   "models.magpie.addAction": "添加",
   "models.magpie.notNow": "暂不",
   "models.magpie.welcomeTitle": "用 Magpie 的模型",
@@ -95,18 +95,18 @@ export const providersZh = {
   "chatgpt.codex.intro":
     "也是用你的 ChatGPT 计划额度，但以 Codex 命令行工具的身份登录。网页上能用 ChatGPT 的账号都能用。先试上面的「ChatGPT 计划」；用的时候提示账号不符合条件，再用这个。",
   "chatgpt.codex.firstUse":
-    "登录在 OpenAI 的页面上完成，但 Pi Bot 会以 Codex 命令行工具的身份登录，这不是 OpenAI 给第三方应用的方式，OpenAI 以后可能限制。之后选用它的 Bot，对话内容直接发给 OpenAI，计入你的 ChatGPT 计划用量，不经过其他服务器。登录令牌只加密保存在这台电脑上，可以随时断开。",
+    "登录在 OpenAI 的页面上完成，但 Botler 会以 Codex 命令行工具的身份登录，这不是 OpenAI 给第三方应用的方式，OpenAI 以后可能限制。之后选用它的 Bot，对话内容直接发给 OpenAI，计入你的 ChatGPT 计划用量，不经过其他服务器。登录令牌只加密保存在这台电脑上，可以随时断开。",
   "chatgpt.openSource": "开源版提供",
   "chatgpt.openSourceNote":
-    "这个版本还不能用 ChatGPT 计划登录，Pi Bot 开源版发布后提供。现在可以先用 OpenAI API Key。",
+    "这个版本还不能用 ChatGPT 计划登录，Botler 开源版发布后提供。现在可以先用 OpenAI API Key。",
   "chatgpt.firstUse.title": "你将使用自己的 ChatGPT 计划",
   "chatgpt.firstUse.body":
-    "登录在 OpenAI 的页面上完成。之后选用这个计划的 Bot，对话内容会直接发给 OpenAI，并计入你的 ChatGPT 计划用量，不经过其他服务器。登录令牌只加密保存在这台电脑上。你可以在 ChatGPT 设置里给 Pi Bot 设用量上限，或随时断开。",
+    "登录在 OpenAI 的页面上完成。之后选用这个计划的 Bot，对话内容会直接发给 OpenAI，并计入你的 ChatGPT 计划用量，不经过其他服务器。登录令牌只加密保存在这台电脑上。你可以在 ChatGPT 设置里给 Botler 设用量上限，或随时断开。",
   "chatgpt.firstUse.confirm": "继续",
   "chatgpt.browser": "请在浏览器里完成登录。",
-  "chatgpt.manual": "浏览器显示「无法访问此网站」，或没有回到 Pi Bot？",
+  "chatgpt.manual": "浏览器显示「无法访问此网站」，或没有回到 Botler？",
   "chatgpt.manualHint":
-    "登录完成后浏览器会打开一个以 http://127.0.0.1 开头的地址。如果那一页打不开（例如 Pi Bot 在虚拟机或远程桌面里，链接在另一台电脑的浏览器里打开），把浏览器地址栏里的完整地址复制下来，粘贴到这里。",
+    "登录完成后浏览器会打开一个以 http://127.0.0.1 开头的地址。如果那一页打不开（例如 Botler 在虚拟机或远程桌面里，链接在另一台电脑的浏览器里打开），把浏览器地址栏里的完整地址复制下来，粘贴到这里。",
   "chatgpt.manualField": "浏览器地址栏里的完整地址",
   "chatgpt.manualSubmit": "完成登录",
   "chatgpt.signedIn": "已登录：{account}",
@@ -131,9 +131,9 @@ export const providersZh = {
   "openrouter.connect.button": "通过 OpenRouter 一键连接",
   "openrouter.connect.reconnect": "重新通过 OpenRouter 连接",
   "openrouter.connect.note":
-    "在浏览器里登录 OpenRouter 并点同意，Pi Bot 会自动拿到一把专用的 API Key 并加密保存，不用自己复制粘贴。没充值的账号也能用名字里带 free 的免费模型；如果用免费模型时提示隐私设置不允许，到 OpenRouter 的隐私设置里打开免费模型即可。",
+    "在浏览器里登录 OpenRouter 并点同意，Botler 会自动拿到一把专用的 API Key 并加密保存，不用自己复制粘贴。没充值的账号也能用名字里带 free 的免费模型；如果用免费模型时提示隐私设置不允许，到 OpenRouter 的隐私设置里打开免费模型即可。",
   "openrouter.connect.browser": "请在浏览器里完成 OpenRouter 授权。",
-  "openrouter.connect.manual": "浏览器没有自动跳回 Pi Bot？",
+  "openrouter.connect.manual": "浏览器没有自动跳回 Botler？",
   "openrouter.connect.manualHint":
     "在 OpenRouter 点同意后，浏览器会跳转到以 http://localhost 开头的地址。如果页面打不开，把浏览器地址栏里的完整地址（或授权码）粘贴到这里即可完成连接。",
   "openrouter.connect.manualField": "回调地址或授权码",
@@ -149,10 +149,10 @@ export const providersZh = {
     "API Key 暂时无法保存到系统密钥库，请重试并在系统弹窗中选择允许。",
   "openrouter.connect.error.internal": "连接 OpenRouter 失败，请重试。",
   "openrouter.page.connectedTitle": "已连接 OpenRouter",
-  "openrouter.page.connectedBody": "API Key 已加密保存到 Pi Bot。可以关闭这个标签页，回到 Pi Bot。",
+  "openrouter.page.connectedBody": "API Key 已加密保存到 Botler。可以关闭这个标签页，回到 Botler。",
   "openrouter.page.failedTitle": "授权未完成",
   "openrouter.page.cancelled": "你在 OpenRouter 取消了授权，可以关闭这个标签页。",
-  "openrouter.page.invalid": "无法确认这次授权来自 Pi Bot，请回到 Pi Bot 重新连接。",
+  "openrouter.page.invalid": "无法确认这次授权来自 Botler，请回到 Botler 重新连接。",
   "auth.method": "认证方式",
   "auth.active": "当前使用",
   "auth.use": "使用此认证",
@@ -197,8 +197,8 @@ export const providersZh = {
   "welcome.model.connectNote": "使用 API Key、云端凭据或自定义地址连接。",
   "setup.discardProvider": "放弃未保存的配置并离开？已接受的保存操作不会因此撤回。",
   "setup.useLocal": "配置这个本机模型",
-  "setup.onboardingProviderNote": "先完成厂商配置，再选择 Pi 使用的文本模型。",
-  "setup.retryModelConfirmation": "重新确认 Pi 模型",
+  "setup.onboardingProviderNote": "先完成厂商配置，再选择 Botler 使用的文本模型。",
+  "setup.retryModelConfirmation": "重新确认 Botler 模型",
   "setup.installHint": "请在系统浏览器中打开安装说明：",
   "setup.custom.editNote": "留空 Key 和请求头会保留已保存的凭据。",
   "setup.keyUnchanged": "已保存，留空则不修改",
@@ -223,7 +223,7 @@ export const providersZh = {
   "setup.api": "API Key",
   "setup.headerRemove": "删除请求头",
   "setup.modelRemove": "删除模型",
-  "setup.preview": "你好，我是 Pi",
+  "setup.preview": "你好，我是 Botler",
   "setup.modelSaved": "默认模型已更新",
   "models.addModel.title": "手动填模型名",
   "models.addModel.note":

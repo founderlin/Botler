@@ -83,6 +83,7 @@ export const APP_FILES = [
   "out/migrations/**",
   "out/third-party-dependencies.json",
   "resources/tray*.png",
+  "resources/botler/*.png",
   "package.json",
 ] as const;
 
@@ -114,6 +115,8 @@ export function assertApplicationFiles(files: readonly string[]) {
       file.startsWith("node_modules/") ||
       file === "resources" ||
       /^resources\/tray[^/]*\.png$/.test(file) ||
+      file === "resources/botler" ||
+      /^resources\/botler\/(botler|dock)-(hat|bull|horse)\.png$/.test(file) ||
       file === "package.json"
     )
       continue;

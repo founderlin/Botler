@@ -48,7 +48,7 @@ export async function sendExpo(
             data: { kind: "wake", id: push.route },
           }
         : {
-            title: "Pi Bot",
+            title: "Botler",
             body: bodies[push.kind],
             data: { route: push.route, kind: push.kind },
             channelId: channels[push.kind],

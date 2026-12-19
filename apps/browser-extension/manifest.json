@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Pi Bot Browser",
+  "name": "Botler Browser",
   "version": "0.0.4.6",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",

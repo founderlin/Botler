@@ -97,7 +97,7 @@ export function useChatWorkspace({
     messages: state.messages,
     topics: execution.topics,
     notices: notices.all,
-    // "/name 帮助" is answered by Pi Bot itself, which does not happen in an agent's topic.
+    // "/name 帮助" is answered by Botler itself, which does not happen in an agent's topic.
     completion: agentBot ? undefined : skillMenu.helpCompletion,
     completionHidden:
       !visible ||

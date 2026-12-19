@@ -27,7 +27,7 @@ const isTimeoutError = (error: unknown) =>
 /**
  * Reads the running macOS app's own CFBundleIdentifier from its enclosing `.app/Contents/Info.plist`.
  * Never accepts a caller-supplied id or falls back to a hard-coded id, so tccutil can only ever
- * touch the running Pi Bot bundle.
+ * touch the running Botler bundle.
  */
 async function readOwnMacBundleId(
   execPath: string,
@@ -54,7 +54,7 @@ async function readOwnMacBundleId(
 }
 
 /**
- * Resets macOS TCC Accessibility and ScreenCapture entries for Pi Bot's own bundle id, then opens
+ * Resets macOS TCC Accessibility and ScreenCapture entries for Botler's own bundle id, then opens
  * System Settings on the matching privacy pane so macOS can ask again cleanly.
  */
 export async function resetMacComputerPermissions(options: {

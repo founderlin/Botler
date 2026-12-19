@@ -48,7 +48,7 @@ export const conversationImportZh = {
     "勾选要导入的对话（最多 {max} 个），或选择导入项目规则。",
   "conversationImport.listIntroChatsOnly": "勾选要导入的对话（最多 {max} 个）。",
   "conversationImport.listClaudePrivacy":
-    "列出 Claude Code 对话时，Pi Bot 会在本机读取文件开头，从你的消息里摘一行作为标题，并查找工作文件夹。预览时会读取你勾选的对话内容。",
+    "列出 Claude Code 对话时，Botler 会在本机读取文件开头，从你的消息里摘一行作为标题，并查找工作文件夹。预览时会读取你勾选的对话内容。",
   "conversationImport.listSearch": "搜索对话标题或项目…",
   "conversationImport.listEmpty": "没有找到可列出的对话。",
   "conversationImport.listNoMatch": "没有匹配的对话。",
@@ -387,7 +387,7 @@ export const conversationImportEn: Record<keyof typeof conversationImportZh, str
     "Select conversations to import (up to {max}), or include project rules.",
   "conversationImport.listIntroChatsOnly": "Select conversations to import (up to {max}).",
   "conversationImport.listClaudePrivacy":
-    "To list Claude Code chats, Pi Bot reads the start of the files on this computer. It looks up the working folder and uses a line from your messages as the title when available. Preview reads the chats you select.",
+    "To list Claude Code chats, Botler reads the start of the files on this computer. It looks up the working folder and uses a line from your messages as the title when available. Preview reads the chats you select.",
   "conversationImport.listSearch": "Search titles or projects…",
   "conversationImport.listEmpty": "No conversations found.",
   "conversationImport.listNoMatch": "No matching conversations.",
@@ -563,7 +563,7 @@ export const conversationImportEn: Record<keyof typeof conversationImportZh, str
   "conversationImport.quoteUnavailable":
     "No distillation model is available, or the selection has no chats that can be distilled. You can still import your selection.",
   "conversationImport.quoteFailed":
-    "Pi Bot couldn’t calculate the cost this time. You can retry with the same selection or import it now.",
+    "Botler couldn’t calculate the cost this time. You can retry with the same selection or import it now.",
   "conversationImport.quoteRetry": "Retry estimate",
   "conversationImport.quoteAdvancedToggle": "Advanced details",
   "conversationImport.quoteAdvanced":
@@ -571,9 +571,9 @@ export const conversationImportEn: Record<keyof typeof conversationImportZh, str
   "conversationImport.confirmDistilLocal":
     "Memory distillation on: will run locally with {model} on this computer (free)",
   "conversationImport.confirmDistilCloud":
-    "Estimated {cost} · On import, Pi Bot masks recognizable secrets before sending chats to the service configured for {provider} ({model}).",
+    "Estimated {cost} · On import, Botler masks recognizable secrets before sending chats to the service configured for {provider} ({model}).",
   "conversationImport.confirmDistilCloudUnknown":
-    "Cost unknown · On import, Pi Bot masks recognizable secrets before sending chats to the service configured for {provider} ({model}).",
+    "Cost unknown · On import, Botler masks recognizable secrets before sending chats to the service configured for {provider} ({model}).",
   "conversationImport.distillation.completed": "Distilled {count} conversations.",
   "conversationImport.distillation.completedWithMemories":
     "Distilled {count} conversations, added {memories} memories.",

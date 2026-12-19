@@ -272,7 +272,7 @@ export class BotsRepo {
       // Persona text belongs to brain; store only supplies the specified persistence defaults.
       return this.insert(
         {
-          name: "Pi",
+          name: "Botler",
           isMain: true,
           avatarShape: "blob",
           avatarColor: "violet",

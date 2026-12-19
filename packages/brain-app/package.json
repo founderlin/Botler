@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@pibot/botler": "workspace:0.0.0",
     "@pibot/brain": "workspace:0.0.0",
     "@pibot/browser": "workspace:0.0.0",
     "@pibot/channels": "workspace:0.0.0",

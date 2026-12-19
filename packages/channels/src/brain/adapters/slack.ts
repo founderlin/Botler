@@ -409,7 +409,7 @@ function buildModalView(meta: z.infer<typeof ModalMetaSchema>, initialText?: str
     type: "modal",
     callback_id: MODAL_CALLBACK_ID,
     private_metadata: JSON.stringify(meta),
-    title: { type: "plain_text", text: "Pi Bot" },
+    title: { type: "plain_text", text: "Botler" },
     submit: { type: "plain_text", text: "Send" },
     close: { type: "plain_text", text: "Cancel" },
     blocks: [
@@ -422,7 +422,7 @@ function buildModalView(meta: z.infer<typeof ModalMetaSchema>, initialText?: str
           type: "external_select",
           action_id: WHO_ACTION_ID,
           min_query_length: 0,
-          placeholder: { type: "plain_text", text: "Pi / Bot / Group" },
+          placeholder: { type: "plain_text", text: "Botler / Bot / Group" },
         },
       },
       {

@@ -1,7 +1,7 @@
 /**
  * Bot names are unique among non-archived Bots. Two names are the same when they match
  * after trimming, NFKC (full-width/half-width and compatibility forms) and lower-casing, so
- * 「Ｐｉ」, "pi " and "Pi" cannot live side by side. Shared by brain, store and the window.
+ * 「Ｐｉ」, "pi " and "Botler" cannot live side by side. Shared by brain, store and the window.
  */
 export const BOT_NAME_MAX = 200;
 

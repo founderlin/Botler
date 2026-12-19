@@ -199,6 +199,6 @@ export function noticeText(
   const title =
     (notice.groupId && names.group(notice.groupId)) ||
     (notice.botId && names.bot(notice.botId)) ||
-    "Pi Bot";
+    "Botler";
   return { title, body: text(bodies[notice.kind]) };
 }

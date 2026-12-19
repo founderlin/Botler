@@ -29,7 +29,7 @@ export function WindowTitleBar() {
   return (
     <div className={styles.strip}>
       <Logo size={14} />
-      <span className={styles.name}>Pi Bot</span>
+      <span className={styles.name}>Botler</span>
     </div>
   );
 }

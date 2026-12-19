@@ -59,11 +59,11 @@ if [ "$mode" = internal ]; then
   root=/data/caddy/data/caddy/pki/authorities/local/root.crt
   i=0
   while [ ! -f "$root" ] && [ "$i" -lt 50 ]; do i=$((i + 1)); sleep 0.2; done
-  [ -f "$root" ] && echo "Pi Bot relay: internal CA certificate at $root (copy it to the computer and runners that use this relay)"
+  [ -f "$root" ] && echo "Botler relay: internal CA certificate at $root (copy it to the computer and runners that use this relay)"
 fi
 pids="$relay_pid $caddy_pid $stun_pid"
 trap 'kill $pids 2>/dev/null || true' INT TERM
 while :; do
-  for p in $pids; do kill -0 "$p" 2>/dev/null || { echo "Pi Bot relay: a process stopped ($p)" >&2; kill $pids 2>/dev/null || true; exit 1; }; done
+  for p in $pids; do kill -0 "$p" 2>/dev/null || { echo "Botler relay: a process stopped ($p)" >&2; kill $pids 2>/dev/null || true; exit 1; }; done
   sleep 2
 done

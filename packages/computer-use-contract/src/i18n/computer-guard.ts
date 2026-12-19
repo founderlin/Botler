@@ -1,6 +1,6 @@
 // The always-on-top indicator shown while a Bot operates the computer.
 export const computerGuardZh = {
-  "computerGuard.title": "Pi Bot 正在操作电脑",
+  "computerGuard.title": "Botler 正在操作电脑",
   "computerGuard.operatingStep": "{bot} · 正在操作「{app}」：{step}",
   "computerGuard.operating": "{bot} · 正在操作「{app}」",
   "computerGuard.operatingGenericStep": "{bot} · 正在操作电脑：{step}",
@@ -24,7 +24,7 @@ export const computerGuardZh = {
 } as const;
 
 export const computerGuardEn = {
-  "computerGuard.title": "Pi Bot is operating the computer",
+  "computerGuard.title": "Botler is operating the computer",
   "computerGuard.operatingStep": "{bot} · Operating {app}: {step}",
   "computerGuard.operating": "{bot} · Operating {app}",
   "computerGuard.operatingGenericStep": "{bot} · Operating computer: {step}",

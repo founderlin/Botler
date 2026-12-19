@@ -364,7 +364,7 @@ export async function launchBackground(options: {
         // listener, where a socket would refuse the connection (ECONNREFUSED, handled above). A
         // live claimant is still starting: wait within the budget. Waiting trusts nothing; it
         // must still pass every identity check. Giving up here left a crashed owner's successor
-        // unreachable ("quit the old Pi Bot completely and reopen", Windows 2026-11-04).
+        // unreachable ("quit the old Botler completely and reopen", Windows 2026-11-04).
         // Our own spawned owner may also be between claims (replacing a dead predecessor's file
         // took 6 s on the Windows test machine), so an unreadable descriptor is not a stop either.
         // While it swaps the claim file, the private-file check of a half-written descriptor can

@@ -320,7 +320,8 @@ export const ChatMessage = memo(function ChatMessage({
   );
   const streaming = message.status === "streaming" && showProgress;
   // Every private chat used to say "Pi is replying", whichever Bot was answering.
-  const generating = generatingLabel ?? t("chat.generating", { name: bot?.name ?? name ?? "Pi" });
+  const generating =
+    generatingLabel ?? t("chat.generating", { name: bot?.name ?? name ?? "Botler" });
   // Maintainers 2026-11-13: a direct chat's split replies read "what I'm about to do", then the steps
   // it ran (the brain keeps steps run before any words in their own message). Groups keep the
   // steps above the reply, which there is one message per turn.

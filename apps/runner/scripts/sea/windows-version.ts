@@ -5,7 +5,7 @@ import * as ResEdit from "resedit";
 /**
  * The SEA executable is Node's own node.exe, so Windows showed "Node.js JavaScript Runtime /
  * Node.js" in the firewall prompt and Task Manager (round-1 VM 2026-11-12). Its version strings
- * and icon become Pi Bot Runner's after the SEA blob is injected and before signing. Every other
+ * and icon become Botler Runner's after the SEA blob is injected and before signing. Every other
  * resource, the NODE_SEA_BLOB included, is carried over unchanged.
  */
 export async function brandWindowsExecutable(executable: string, repo: string, version: string) {
@@ -28,15 +28,15 @@ export async function brandWindowsExecutable(executable: string, repo: string, v
   info.setProductVersion(major, minor, patch, 0);
   for (const language of info.getAllLanguagesForStringValues())
     info.setStringValues(language, {
-      CompanyName: "Pi Bot",
-      FileDescription: "Pi Bot Runner",
-      ProductName: "Pi Bot Runner",
-      InternalName: "pibot",
-      OriginalFilename: "pibot.exe",
+      CompanyName: "Botler",
+      FileDescription: "Botler Runner",
+      ProductName: "Botler Runner",
+      InternalName: "botler",
+      OriginalFilename: "botler.exe",
       FileVersion: version,
       ProductVersion: version,
       // Node's licence notice stays with the program (resources/NODE-LICENSE ships beside it).
-      LegalCopyright: "Pi Bot. Includes Node.js (MIT licence).",
+      LegalCopyright: "Botler. Includes Node.js (MIT licence).",
     });
   info.outputToResourceEntries(resources.entries);
   resources.outputResource(program);

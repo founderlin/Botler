@@ -2,9 +2,6 @@ import { constants } from "node:fs";
 import { access, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
-/** Where a reinstall comes from; the page lists every platform's installer. */
-export const INSTALLER_PAGE_URL = "https://pibot.space/";
-
 /**
  * Packaged files the background service cannot start without, relative to resources/.
  * Issue #47: an interrupted Windows update left resources\wasm, plugins and licenses out; the

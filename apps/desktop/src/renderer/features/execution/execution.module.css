@@ -1106,11 +1106,7 @@ button.stepText {
   gap: 8px;
   padding: 12px;
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-amber) 12%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
   box-shadow: var(--shadow-soft);
 }
 .taskDetail .detailHead > strong {

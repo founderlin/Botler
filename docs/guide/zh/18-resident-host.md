@@ -1,12 +1,12 @@
 # 18 · 常驻主机（NAS 与树莓派）
 
-不用让桌面电脑一直开机，也可以使用 Pi Bot。常驻主机将大脑放在你自己常开的 64 位 Linux 设备上，手机是操作界面。
+不用让桌面电脑一直开机，也可以使用 Botler。常驻主机将大脑放在你自己常开的 64 位 Linux 设备上，手机是操作界面。
 
 | 部分 | 运行位置 | 负责什么 |
 |---|---|---|
 | 大脑 | NAS、树莓派或 Linux 服务器 | Bot、模型与密钥、聊天、群、例行任务、审批和数据 |
 | 执行端 Runner | 可选的另一台电脑 | 在它自己的工作文件夹完成经过授权的任务，见[执行端](10-runners.md) |
-| 手机 | Pi Bot App | 聊天、首次设置模型、审批和管理主机 |
+| 手机 | Botler App | 聊天、首次设置模型、审批和管理主机 |
 
 执行端不是大脑：服务器上只安装 Runner 并不会建立一个 Bot 团队。常驻大脑也能在本机执行获准的任务。无需开着桌面 App，也不需要公网网页管理端口。
 
@@ -21,7 +21,7 @@
 ```sh
 sudo apt install bubblewrap socat git ca-certificates libstdc++6 libatomic1 procps
 sudo mkdir -p /opt/pibot-resident
-sudo tar --no-same-owner -xzf PiBot-Resident-VERSION-linux-ARCH.tar.gz -C /opt/pibot-resident
+sudo tar --no-same-owner -xzf Botler-Resident-VERSION-linux-ARCH.tar.gz -C /opt/pibot-resident
 mkdir -m 700 -p "$HOME/.local/share/pibot-brain"
 /opt/pibot-resident/linux-ARCH/pibot brain serve --data "$HOME/.local/share/pibot-brain"
 ```
@@ -30,14 +30,14 @@ mkdir -m 700 -p "$HOME/.local/share/pibot-brain"
 
 ## 配对并设置
 
-1. 手机打开 Pi Bot，选「连接你的电脑」，扫描终端中的二维码，也可输入配对码。若两端显示确认码，请核对一致。
+1. 手机打开 Botler，选「连接你的电脑」，扫描终端中的二维码，也可输入配对码。若两端显示确认码，请核对一致。
 2. 配对后进入「设置这台主机」，选择模型服务商、输入 API Key、测试连接、选择默认模型。密钥保存在主机上，详见[模型与密钥](09-models-and-keys.md)。
 3. 如果你更习惯终端，在大脑运行时执行 `pibot brain setup --data <你的数据目录> --lang zh`。交互式向导复用手机设置的主机操作，输入 Key 不回显，可测试连接并选择默认模型，最后打印配对二维码和配对码。非交互终端只会提示从手机设置。
 4. 后续可在手机管理设备、模型设置和审批。配对码及含配对码的日志不要分享。可在运行主机上用 `pibot brain pair` 生成新码、`pibot brain devices` 列出设备、`pibot brain revoke <ID 或名称>` 撤销设备；指定相同的数据目录。
 
 ## 命令隔离、网络与能力差异
 
-Linux 通过 bubblewrap 隔离命令，Pi Bot 同时按自身的命令权限策略审批。大脑用普通专用用户运行，不需要 root 或额外权限。若内核不支持普通用户创建 user namespace，或系统安全策略（如 AppArmor）阻止沙箱运行，状态中会明确显示「命令隔离不可用」。此时命令不能自动批准，也不会悄悄绕过沙箱。需要隔离的命令须在隔离恢复后再执行。不要为了消除警告放宽宿主机安全策略。
+Linux 通过 bubblewrap 隔离命令，Botler 同时按自身的命令权限策略审批。大脑用普通专用用户运行，不需要 root 或额外权限。若内核不支持普通用户创建 user namespace，或系统安全策略（如 AppArmor）阻止沙箱运行，状态中会明确显示「命令隔离不可用」。此时命令不能自动批准，也不会悄悄绕过沙箱。需要隔离的命令须在隔离恢复后再执行。不要为了消除警告放宽宿主机安全策略。
 
 大脑只需要出站网络，不需要路由器端口转发；手机通过正常的远程连接访问它（能直连就直连，必要时经中继）。
 
@@ -49,7 +49,7 @@ Linux 通过 bubblewrap 隔离命令，Pi Bot 同时按自身的命令权限策�
 
 在主机上按 Agent 厂商的官方指引安装，确保安装的程序在运行大脑的专用用户的 PATH 上。
 
-请用同一个运行用户在终端执行 Agent 自己的登录命令。向导与状态会显示已探测到的 Agent、安装状态、可确认的版本和登录状态；「登录状态未知」表示 Pi Bot 未能确认登录。向导可将探测到的 Agent 添加成 Bot，并在需要时提示 Agent 自己的登录命令。Pi Bot 不读取、保存它们的登录凭据。若 Agent 需要适配器，向导会先征得同意再下载固定版本适配器；其他厂商特有设置仍按厂商指引完成。
+请用同一个运行用户在终端执行 Agent 自己的登录命令。向导与状态会显示已探测到的 Agent、安装状态、可确认的版本和登录状态；「登录状态未知」表示 Botler 未能确认登录。向导可将探测到的 Agent 添加成 Bot，并在需要时提示 Agent 自己的登录命令。Botler 不读取、保存它们的登录凭据。若 Agent 需要适配器，向导会先征得同意再下载固定版本适配器；其他厂商特有设置仍按厂商指引完成。
 
 ## 备份、更新与排查
 

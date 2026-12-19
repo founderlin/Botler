@@ -30,10 +30,10 @@ export async function readLogTail(file: LogReader, size: number, signal?: AbortS
   const start = position ? (first < 0 ? offset : first + 1) : 0;
   const end = Math.max(start, read.lastIndexOf(10) + 1);
   return Buffer.concat([
-    ...(position ? [Buffer.from("[Pi Bot log truncated: earlier lines omitted]\n")] : []),
+    ...(position ? [Buffer.from("[Botler log truncated: earlier lines omitted]\n")] : []),
     read.subarray(start, end),
     ...(offset < length || end < offset
-      ? [Buffer.from("[Pi Bot log truncated: incomplete tail omitted]\n")]
+      ? [Buffer.from("[Botler log truncated: incomplete tail omitted]\n")]
       : []),
   ]);
 }

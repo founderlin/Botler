@@ -370,11 +370,13 @@ export async function startMain(options: {
           defaultId: 0,
           cancelId: 1,
         })
-        .then(async ({ response }) => {
+        .then(({ response }) => {
           if (response === 0 && code === "install_incomplete") {
-            const { INSTALLER_PAGE_URL } = await import("./install-integrity.ts");
-            // No browser to open is no worse than closing the box; the text names the fix.
-            await shell.openExternal(INSTALLER_PAGE_URL).catch(() => undefined);
+            shell.showItemInFolder(
+              process.platform === "darwin"
+                ? join(process.execPath, "..", "..", "..")
+                : process.execPath,
+            );
           } else if (response === 0) app.relaunch();
           exit();
         }, exit);

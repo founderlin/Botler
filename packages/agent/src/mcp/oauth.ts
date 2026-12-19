@@ -71,7 +71,7 @@ export async function createConnectorOAuthProvider(
   return {
     redirectUrl: interactive?.redirectUrl ?? state.redirectUrl,
     clientMetadata: {
-      client_name: "Pi Bot",
+      client_name: "Botler",
       redirect_uris: [
         interactive?.redirectUrl ?? state.redirectUrl ?? "http://127.0.0.1/oauth/callback",
       ],
@@ -224,7 +224,7 @@ export async function authorizeConnectorOAuth(
       })) !== "AUTHORIZED"
     )
       throw new ConnectorAuthenticationError();
-    callbackResponse?.end(oauthSuccessHtml("You can return to Pi Bot."));
+    callbackResponse?.end(oauthSuccessHtml("You can return to Botler."));
   } catch (error) {
     signal.throwIfAborted();
     if (error instanceof ConnectorAuthenticationError) throw error;
@@ -233,7 +233,7 @@ export async function authorizeConnectorOAuth(
     if (callbackResponse && !callbackResponse.writableEnded) {
       callbackResponse.statusCode = 400;
       callbackResponse.end(
-        oauthErrorHtml("Authorization could not be completed. Return to Pi Bot to try again."),
+        oauthErrorHtml("Authorization could not be completed. Return to Botler to try again."),
       );
     }
     signal.removeEventListener("abort", cancel);

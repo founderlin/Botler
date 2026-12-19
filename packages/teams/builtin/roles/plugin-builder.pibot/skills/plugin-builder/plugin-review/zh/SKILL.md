@@ -2,7 +2,7 @@
 name: plugin-review
 description: "Review plugin safety and installation readiness."
 metadata:
-  pibot-version: "4"
+  pibot-version: "5"
   pibot-name: "插件交付检查"
 ---
 
@@ -12,7 +12,7 @@ metadata:
 - 先读随技能附带的 SDK 文档，使用本地 tgz，不猜接口。
 - 只在自己的工作位置里创建插件，保留可复现的源码。
 - 插件包含 .claude-plugin/plugin.json、.mcp.json 和 skills。
-- 界面遵循 Pi Bot 风格：简洁克制、中文英文成对、浅色深色一致；配置项用用户可读标题，枚举用双语选项，互斥设置按条件显示。
+- 界面遵循 Botler 风格：简洁克制、中文英文成对、浅色深色一致；配置项用用户可读标题，枚举用双语选项，互斥设置按条件显示。
 - 网络域名使用最小清单，不关闭隔离或证书校验。
 - 工具输入在边界校验，输出不含凭据，明确只读与写操作。
 - 自测先列工具，再调用无副作用的只读工具；失败先修复。

@@ -214,11 +214,7 @@
 .slide {
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-orange) 12%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
   box-shadow: var(--shadow-soft);
 }
 

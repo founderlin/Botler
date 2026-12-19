@@ -220,11 +220,7 @@
   border-start-start-radius: 20px;
   border-end-start-radius: 20px;
   background: var(--bg);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--avatar-blue) 10%, transparent),
-    transparent 220px
-  );
+  background-image: none;
   color: var(--text);
   box-shadow: var(--shadow-soft);
   overflow: hidden;

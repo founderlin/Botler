@@ -742,7 +742,7 @@ export class ExternalAgentsService {
         options: [
           {
             ...profile,
-            name: zh ? "Pi Bot 沙箱（命令审批）" : "Pi Bot sandbox (command approvals)",
+            name: zh ? "Botler 沙箱（命令审批）" : "Botler sandbox (command approvals)",
           },
         ],
       },

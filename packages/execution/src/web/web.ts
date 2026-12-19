@@ -103,7 +103,7 @@ export async function fetchPage(options: PageOptions): Promise<PageResult> {
           redirect: "manual",
           credentials: "omit",
           headers: {
-            "User-Agent": "Pi Bot/0.0.0 (web_fetch)",
+            "User-Agent": "Botler/0.0.0 (web_fetch)",
             Accept: "text/html,text/plain,application/json,application/xml,application/pdf",
           },
         };

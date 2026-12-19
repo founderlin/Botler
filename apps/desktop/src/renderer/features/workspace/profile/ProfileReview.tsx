@@ -13,7 +13,7 @@ import type { BotUpdate } from "./use-bot-editor.ts";
 const AUTO = "";
 
 /**
- * 「代码审查」: who reviews this Bot's code (empty = Pi Bot recommends one) and
+ * 「代码审查」: who reviews this Bot's code (empty = Botler recommends one) and
  * whether a turn that changed files asks for a review by itself. Turning that on with no
  * built-in code reviewer around creates 小审 and makes it the default, as the role list would.
  */

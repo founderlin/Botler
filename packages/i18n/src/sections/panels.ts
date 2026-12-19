@@ -1,7 +1,7 @@
 // Bot and group panel cleanup (one-row tabs, "⋯" menus, effective-value permission rows).
 export const panelsZh = {
   "panel.more": "更多",
-  "panel.export": "导出 .pibot 文件",
+  "panel.export": "导出 .botler 文件",
   "panel.editAvatar": "点一下换头像",
   "panel.avatarCollapse": "点头像收起",
   "panel.editName": "点一下改名字",
@@ -58,7 +58,7 @@ export const panelsZh = {
 
 export const panelsEn: Record<keyof typeof panelsZh, string> = {
   "panel.more": "More",
-  "panel.export": "Export .pibot file",
+  "panel.export": "Export .botler file",
   "panel.editAvatar": "Click to change the avatar",
   "panel.avatarCollapse": "Click the avatar to close",
   "panel.editName": "Click to rename",

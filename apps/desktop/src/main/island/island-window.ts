@@ -47,7 +47,7 @@ body[data-dragging="true"] .pill{cursor:grabbing}
 .pill.guard + .pill.guard{margin-top:6px}
 .pill.guard.paused{background:var(--warn);color:var(--bg)}
 .face{width:26px;height:26px;flex:none;display:inline-flex;border-radius:50%;background:var(--bg);overflow:hidden}
-.face svg,.face img{width:26px;height:26px;display:block}
+.face img{width:26px;height:26px;display:block;object-fit:contain}
 .details{display:flex;align-items:baseline;flex:1;min-width:0}
 .text,.runner{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .runner{flex:none;max-width:38%;margin-left:4px}

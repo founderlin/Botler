@@ -80,7 +80,7 @@ export function createPluginOAuthLoopback(signal: AbortSignal) {
           consumed = true;
           if (!code || code.length > 4096) rejectCode(new Error("oauth_authorization_denied"));
           else resolveCode({ code });
-          res.end("Authorization received. Return to Pi Bot. / 已收到授权，请返回 Pi Bot。");
+          res.end("Authorization received. Return to Botler. / 已收到授权，请返回 Botler。");
           server.close();
         };
         if (req.method === "GET") {

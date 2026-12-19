@@ -7,7 +7,7 @@ export const providersEn: { [K in keyof typeof providersZh]: string } = {
   "models.arkPlan.note":
     "Paste the API key from your Ark Agent Plan subscription. The plan has its own key and endpoint; your regular Ark API key is not interchangeable.",
   "models.arkPlan.manualModels":
-    "Pi Bot does not request a model directory for this plan. Use the automatic model, or add the exact name of a model enabled in the console (for example, doubao-seed-2.0-pro if supported by your plan).",
+    "Botler does not request a model directory for this plan. Use the automatic model, or add the exact name of a model enabled in the console (for example, doubao-seed-2.0-pro if supported by your plan).",
   "models.arkPlan.payg":
     "This Ark API address uses pay-as-you-go billing, not your Agent Plan quota. Switch to the plan address and paste your plan key to use the subscription.",
   "models.arkPlan.endpointModel":
@@ -27,7 +27,7 @@ export const providersEn: { [K in keyof typeof providersZh]: string } = {
     "The plan has reached a request or quota limit. Check your remaining Agent Plan quota and try again later.",
   "models.magpie.name": "Magpie (local gateway)",
   "models.magpie.discoveryTitle": "Magpie detected",
-  "models.magpie.discoveryNote": "Local gateway · {version} · Add its models to Pi Bot.",
+  "models.magpie.discoveryNote": "Local gateway · {version} · Add its models to Botler.",
   "models.magpie.addAction": "Add",
   "models.magpie.notNow": "Not now",
   "models.magpie.welcomeTitle": "Use Magpie's models",
@@ -103,18 +103,18 @@ export const providersEn: { [K in keyof typeof providersZh]: string } = {
   "chatgpt.codex.intro":
     'Also runs on your ChatGPT plan, but signs in as the Codex command-line tool. Works with any account that can use ChatGPT on the web. Try "ChatGPT plan" above first; use this one if it says your account isn\'t eligible.',
   "chatgpt.codex.firstUse":
-    "You sign in on OpenAI's page, but Pi Bot signs in as the Codex command-line tool. This isn't OpenAI's route for third-party apps, and OpenAI may restrict it later. Afterwards, conversations of Bots that use it go straight to OpenAI and count toward your ChatGPT plan's usage; no other server is involved. Sign-in tokens are stored encrypted on this computer only, and you can disconnect at any time.",
+    "You sign in on OpenAI's page, but Botler signs in as the Codex command-line tool. This isn't OpenAI's route for third-party apps, and OpenAI may restrict it later. Afterwards, conversations of Bots that use it go straight to OpenAI and count toward your ChatGPT plan's usage; no other server is involved. Sign-in tokens are stored encrypted on this computer only, and you can disconnect at any time.",
   "chatgpt.openSource": "Available in the open-source release",
   "chatgpt.openSourceNote":
-    "This build cannot sign in with a ChatGPT plan yet; it comes with Pi Bot's open-source release. You can use an OpenAI API key now.",
+    "This build cannot sign in with a ChatGPT plan yet; it comes with Botler's open-source release. You can use an OpenAI API key now.",
   "chatgpt.firstUse.title": "You're using your ChatGPT plan",
   "chatgpt.firstUse.body":
-    "You sign in on OpenAI's page. Afterwards, conversations of Bots that use this plan go straight to OpenAI and count toward your ChatGPT plan's usage; no other server is involved. Sign-in tokens are stored encrypted on this computer only. You can set a usage limit for Pi Bot in ChatGPT settings or disconnect at any time.",
+    "You sign in on OpenAI's page. Afterwards, conversations of Bots that use this plan go straight to OpenAI and count toward your ChatGPT plan's usage; no other server is involved. Sign-in tokens are stored encrypted on this computer only. You can set a usage limit for Botler in ChatGPT settings or disconnect at any time.",
   "chatgpt.firstUse.confirm": "Got it, continue",
   "chatgpt.browser": "Finish signing in in your browser.",
-  "chatgpt.manual": "Browser says \"can't be reached\", or didn't return to Pi Bot?",
+  "chatgpt.manual": "Browser says \"can't be reached\", or didn't return to Botler?",
   "chatgpt.manualHint":
-    "After you sign in, the browser opens an address starting with http://127.0.0.1. If that page doesn't load (for example Pi Bot runs in a virtual machine or a remote desktop and the link opened in another computer's browser), copy the full address from the browser's address bar and paste it here.",
+    "After you sign in, the browser opens an address starting with http://127.0.0.1. If that page doesn't load (for example Botler runs in a virtual machine or a remote desktop and the link opened in another computer's browser), copy the full address from the browser's address bar and paste it here.",
   "chatgpt.manualField": "Full address from the browser's address bar",
   "chatgpt.manualSubmit": "Finish sign-in",
   "chatgpt.signedIn": "Signed in as {account}",
@@ -140,9 +140,9 @@ export const providersEn: { [K in keyof typeof providersZh]: string } = {
   "openrouter.connect.button": "Connect with OpenRouter",
   "openrouter.connect.reconnect": "Reconnect with OpenRouter",
   "openrouter.connect.note":
-    "Sign in to OpenRouter in your browser and approve: Pi Bot gets its own API key and saves it encrypted, with no copy-paste. Accounts without credit can use the free models (with free in their name); if a free model says your privacy settings do not allow it, turn on free models in OpenRouter's privacy settings.",
-  "openrouter.connect.browser": "Finish authorizing Pi Bot in your browser.",
-  "openrouter.connect.manual": "Browser didn't return to Pi Bot?",
+    "Sign in to OpenRouter in your browser and approve: Botler gets its own API key and saves it encrypted, with no copy-paste. Accounts without credit can use the free models (with free in their name); if a free model says your privacy settings do not allow it, turn on free models in OpenRouter's privacy settings.",
+  "openrouter.connect.browser": "Finish authorizing Botler in your browser.",
+  "openrouter.connect.manual": "Browser didn't return to Botler?",
   "openrouter.connect.manualHint":
     "After you authorize in OpenRouter, the browser redirects to an address starting with http://localhost. Paste that full address (or the authorization code) below to finish.",
   "openrouter.connect.manualField": "Callback URL or authorization code",
@@ -163,12 +163,12 @@ export const providersEn: { [K in keyof typeof providersZh]: string } = {
   "openrouter.connect.error.internal": "Could not connect to OpenRouter. Try again.",
   "openrouter.page.connectedTitle": "Connected to OpenRouter",
   "openrouter.page.connectedBody":
-    "Your API key is saved encrypted in Pi Bot. You can close this tab and go back to Pi Bot.",
+    "Your API key is saved encrypted in Botler. You can close this tab and go back to Botler.",
   "openrouter.page.failedTitle": "Authorization not completed",
   "openrouter.page.cancelled":
     "You cancelled the authorization in OpenRouter. You can close this tab.",
   "openrouter.page.invalid":
-    "Pi Bot could not confirm this authorization. Go back to Pi Bot and connect again.",
+    "Botler could not confirm this authorization. Go back to Botler and connect again.",
   "auth.method": "Authentication",
   "auth.active": "Currently selected",
   "auth.use": "Use this authentication",
@@ -214,8 +214,9 @@ export const providersEn: { [K in keyof typeof providersZh]: string } = {
   "setup.discardProvider":
     "Discard unsaved configuration and leave? Accepted saves cannot be withdrawn this way.",
   "setup.useLocal": "Configure this local model",
-  "setup.onboardingProviderNote": "Configure a provider, then choose the text model Pi will use.",
-  "setup.retryModelConfirmation": "Retry Pi model confirmation",
+  "setup.onboardingProviderNote":
+    "Configure a provider, then choose the text model Botler will use.",
+  "setup.retryModelConfirmation": "Retry Botler model confirmation",
   "setup.installHint": "Open these installation instructions in your system browser:",
   "setup.custom.editNote": "Empty key and header inputs preserve saved credentials.",
   "setup.keyUnchanged": "Saved; leave empty to keep unchanged",
@@ -242,7 +243,7 @@ export const providersEn: { [K in keyof typeof providersZh]: string } = {
   "setup.api": "API Key",
   "setup.headerRemove": "Remove header",
   "setup.modelRemove": "Remove model",
-  "setup.preview": "Hi, I’m Pi",
+  "setup.preview": "Hi, I’m Botler",
   "setup.modelSaved": "Default model updated",
   "models.addModel.title": "Add a model by id",
   "models.addModel.note":

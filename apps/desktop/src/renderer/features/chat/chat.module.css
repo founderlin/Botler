@@ -36,14 +36,7 @@
   display: flex;
   flex-direction: column;
   overflow-wrap: anywhere;
-  /* The conversation's colour (a DM's Bot, a group's coordinator) washes the top of the chat;
-     without --chat-c it falls back to the group teal. */
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--chat-c, var(--avatar-teal)) 15%, transparent),
-    transparent 240px
-  );
-  background-repeat: no-repeat;
+  background: var(--paper);
 }
 .scrollViewport {
   position: relative;
@@ -607,7 +600,7 @@
 /* The hello avatar floats on a soft glow in the Bot's colour. */
 .empty > :first-child {
   /* A drop shadow follows the avatar's own shape (blob, circle, square …). */
-  filter: drop-shadow(0 14px 18px color-mix(in srgb, var(--chat-c, var(--b3)) 40%, transparent));
+  filter: none;
   animation: rise 450ms var(--ease-out) both;
 }
 .empty h1 {
@@ -638,11 +631,7 @@
   max-width: min(78%, 780px);
   box-sizing: border-box;
   /* The conversation's colour, deepened so white text keeps its contrast. */
-  background: linear-gradient(
-    135deg,
-    var(--userBubble),
-    color-mix(in srgb, var(--userBubble) 84%, var(--chat-c, var(--userBubble)))
-  );
+  background: var(--userBubble);
   color: var(--onUser);
   padding: 10px 14px;
   border-radius: 18px 18px 4px 18px;
@@ -1278,13 +1267,7 @@
   box-sizing: border-box;
   padding: 6px;
   border-radius: 16px;
-  background:
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--chat-c, var(--text2)) 9%, transparent),
-      transparent 140px
-    ),
-    var(--card);
+  background: var(--paper-card);
   box-shadow: var(--shadow-soft);
   animation: drop 350ms var(--ease-out);
 }
@@ -1337,4 +1320,28 @@
 }
 .jumpLatest > svg {
   transform: rotate(180deg);
+}
+
+.messages[data-brief] {
+  --chat-c: var(--paper-muted);
+  --chat-ink: var(--paper-ink);
+  --shadow-soft: none;
+  --accent: var(--paper-ink);
+  --card: var(--paper);
+  padding-inline: clamp(16px, 5cqi, 46px);
+  gap: 22px;
+}
+.messages[data-brief] .user {
+  background: var(--paper-soft);
+  color: var(--paper-ink);
+  box-shadow: none;
+  border-radius: 17px;
+}
+.messages[data-brief] .bubble {
+  box-shadow: none;
+  background: transparent;
+  padding: 4px 0;
+}
+.messages[data-brief] .notice {
+  font-size: 12px;
 }

@@ -16,11 +16,15 @@ import {
 
 export { DesktopStateSchema } from "./desktop-state.ts";
 
+export const BotlerLogoSchema = z.enum(["hat", "bull", "horse"]);
+export type BotlerLogo = z.infer<typeof BotlerLogoSchema>;
+
 const name = z.string().min(1);
 /** Reading size of the conversation view only; the rest of the app keeps its own type scale. */
 export const ChatFontSizeSchema = z.enum(["small", "medium", "large"]);
 export type ChatFontSize = z.infer<typeof ChatFontSizeSchema>;
 export const SettingsSchema = z.strictObject({
+  botlerLogo: BotlerLogoSchema.optional(),
   personalTodoView: z.enum(["list", "calendar"]).optional(),
   /** Open / Completed filter shared by the list and the calendar; at least one stays on. */
   personalTodoStatuses: z

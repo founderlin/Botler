@@ -20,15 +20,15 @@ const CONVERT_MAX_BYTES = 100 * 1024 * 1024;
 /** Reasons are fixed strings; the note only explains what the user can do next. */
 export const LIBREOFFICE_NOTES = {
   libreoffice_missing:
-    "Install LibreOffice, then ask Pi Bot to try the conversion again. Pi Bot shows the official download link on the computer doing the conversion.",
+    "Install LibreOffice, then ask Botler to try the conversion again. Botler shows the official download link on the computer doing the conversion.",
   libreoffice_platform_unsupported:
     "This conversion is available on macOS and Linux with system protection enabled. On Windows, ask the user to save or export the file in the needed format from the source app and send it again; do not parse the file with scripts.",
   libreoffice_ready_to_retry:
-    "LibreOffice is now available. Ask the user to retry so Pi Bot can check permission to write the converted file.",
+    "LibreOffice is now available. Ask the user to retry so Botler can check permission to write the converted file.",
   libreoffice_isolation_unavailable:
     "System protection needed for conversion could not start. Ask the user to check Settings → Permissions before retrying.",
   libreoffice_cleanup_unconfirmed:
-    "Pi Bot is waiting for the conversion process to exit before deleting its private temporary files. The user can export the original file in their office app. / Pi Bot 正在等待转换进程退出，届时会清理此次转换的私有临时文件。可先用原来的办公软件导出文件。",
+    "Botler is waiting for the conversion process to exit before deleting its private temporary files. The user can export the original file in their office app. / Botler 正在等待转换进程退出，届时会清理此次转换的私有临时文件。可先用原来的办公软件导出文件。",
   libreoffice_timeout:
     "The conversion did not finish within 120 seconds and was stopped. / 转换在 120 秒内没有完成，已停止。",
   libreoffice_unsupported_format:

@@ -19,13 +19,8 @@ export interface IconTileProps extends Omit<ComponentPropsWithRef<"span">, "chil
   size?: "sm" | "md" | "lg";
 }
 
-/**
- * A small coloured square with a white icon; marks list rows, menu items and section headers. A
- * provider's own mark (`brand`) takes the place of the line icon, filled and slightly larger so it
- * reads at the same weight.
- */
 export function IconTile({ icon, brand, tone, size = "md", className, ...props }: IconTileProps) {
-  const px = size === "sm" ? 12 : size === "lg" ? 18 : 14;
+  const px = size === "sm" ? 14 : size === "lg" ? 20 : 17;
   return (
     <span
       {...props}

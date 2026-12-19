@@ -88,7 +88,7 @@ export function ConnectorSignIn({
   signIn: PluginSignInDeclaration;
   documentationUrl?: string;
   /**
-   * The state Pi Bot last recorded. Shown at once, because the live check may first have to start
+   * The state Botler last recorded. Shown at once, because the live check may first have to start
    * the plugin and its program (seconds); the live answer replaces it.
    */
   known?: "signed_in" | "signed_out" | "reauth_required";

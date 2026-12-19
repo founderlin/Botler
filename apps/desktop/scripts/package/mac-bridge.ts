@@ -1,4 +1,4 @@
-const BUNDLE_ID = "app.pibot.desktop";
+const BUNDLE_ID = "app.botler.desktop";
 // Certificate extensions Apple uses in default designated requirements.
 const APPLE_DEVELOPMENT_CA = "certificate 1[field.1.2.840.113635.100.6.2.1]";
 const DEVELOPER_ID_CA = "certificate 1[field.1.2.840.113635.100.6.2.6]";

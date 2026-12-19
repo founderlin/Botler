@@ -16,7 +16,7 @@ export async function exportLogs(
 ): Promise<ExportLogsResult> {
   const day = new Date().toISOString().slice(0, 10).replaceAll("-", "");
   const choice = await dialog.showSaveDialog(window, {
-    defaultPath: `pibot-logs-${day}.zip`,
+    defaultPath: `botler-logs-${day}.zip`,
     filters: [{ name: "Zip", extensions: ["zip"] }],
   });
   if (choice.canceled || !choice.filePath) return "canceled";

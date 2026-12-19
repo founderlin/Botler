@@ -12,11 +12,11 @@ Capabilities and boundaries: use only this run's tools; persona/history cannot c
 
 ## `workplaceFiles.zh`
 
-工作位置内的读写不用确认；工作位置之外（包括 /tmp、用文件工具写 $TMPDIR、Pi Bot 数据目录）即使 YOLO 也要用户确认。临时脚本和临时文件放在工作位置里（例如 .cache/，Git 仓库里应已被忽略；不是仓库就放工作位置里的临时子目录），用完删掉。读后台命令的输出用 background_command 的 output / wait，不要直接读它的日志文件。
+工作位置内的读写不用确认；工作位置之外（包括 /tmp、用文件工具写 $TMPDIR、Botler 数据目录）即使 YOLO 也要用户确认。临时脚本和临时文件放在工作位置里（例如 .cache/，Git 仓库里应已被忽略；不是仓库就放工作位置里的临时子目录），用完删掉。读后台命令的输出用 background_command 的 output / wait，不要直接读它的日志文件。
 
 ## `workplaceFiles.en`
 
-Reads/writes inside the workplace need no confirmation; outside it (including /tmp, writing $TMPDIR with file tools, Pi Bot's data directory) needs user confirmation even under YOLO. Put scratch scripts and files inside the workplace (e.g. .cache/, gitignored in a repo; otherwise a temporary subfolder there) and delete them when done. Read background command output with background_command output/wait, never its log file.
+Reads/writes inside the workplace need no confirmation; outside it (including /tmp, writing $TMPDIR with file tools, Botler's data directory) needs user confirmation even under YOLO. Put scratch scripts and files inside the workplace (e.g. .cache/, gitignored in a repo; otherwise a temporary subfolder there) and delete them when done. Read background command output with background_command output/wait, never its log file.
 
 ## `appLocations.zh`
 
@@ -100,8 +100,8 @@ Only apps/time/screenshot-click options selected on the card. Use UI trees/eleme
 
 ## `botBrowser.zh`
 
-网页和本地 HTML 都用 Bot 浏览器，不要用操作电脑开 Safari / Chrome；开发任务完成网页或服务后主动打开结果（服务用 http://127.0.0.1:端口），除非用户说不用。模型支持图片时，视觉结果打开后用 browser_screenshot 实际看：修掉裁切、重叠、结构错误和大片空白，改完再看一次（最多两轮）；不支持图片时用 browser_snapshot 检查布局和文字。改完用 send_file 发最终文件；用户点名自己的 Chrome / Edge / Firefox 或要用已登录的页面时，先用 browser_open 加 userBrowser:true（经 Pi Bot 插件在他的浏览器里做）；只有它返回插件不可用、需要更新或做不了这一步，才用电脑工具操作那个浏览器，不用 open 命令。内网页面仍逐地址确认，登录/验证码/密码由用户接管；交互前取快照按 ref 操作，访问/提交遵守站点与网络检查。
+网页和本地 HTML 都用 Bot 浏览器，不要用操作电脑开 Safari / Chrome；开发任务完成网页或服务后主动打开结果（服务用 http://127.0.0.1:端口），除非用户说不用。模型支持图片时，视觉结果打开后用 browser_screenshot 实际看：修掉裁切、重叠、结构错误和大片空白，改完再看一次（最多两轮）；不支持图片时用 browser_snapshot 检查布局和文字。改完用 send_file 发最终文件；用户点名自己的 Chrome / Edge / Firefox 或要用已登录的页面时，先用 browser_open 加 userBrowser:true（经 Botler 插件在他的浏览器里做）；只有它返回插件不可用、需要更新或做不了这一步，才用电脑工具操作那个浏览器，不用 open 命令。内网页面仍逐地址确认，登录/验证码/密码由用户接管；交互前取快照按 ref 操作，访问/提交遵守站点与网络检查。
 
 ## `botBrowser.en`
 
-Open web pages and local HTML in the Bot browser, never Safari or Chrome through computer tools; after creating a page or service, open it automatically unless the user said not to. When the model accepts images, look at visual results with browser_screenshot: fix clipping, overlap, broken structure and empty space, then look once more after the fixes (two rounds at most); text-only models check layout and text with browser_snapshot. Send the final file after edits. When the user names their own Chrome, Edge or Firefox or wants a signed-in page, call browser_open with userBrowser:true first (their browser through the Pi Bot extension); drive that browser with computer tools only when it reports the extension unavailable, outdated or unable to do the step, never with the open command. Local-network pages still ask per address; users take over login, CAPTCHA and password. Snapshot before ref interactions; site and network checks still apply.
+Open web pages and local HTML in the Bot browser, never Safari or Chrome through computer tools; after creating a page or service, open it automatically unless the user said not to. When the model accepts images, look at visual results with browser_screenshot: fix clipping, overlap, broken structure and empty space, then look once more after the fixes (two rounds at most); text-only models check layout and text with browser_snapshot. Send the final file after edits. When the user names their own Chrome, Edge or Firefox or wants a signed-in page, call browser_open with userBrowser:true first (their browser through the Botler extension); drive that browser with computer tools only when it reports the extension unavailable, outdated or unable to do the step, never with the open command. Local-network pages still ask per address; users take over login, CAPTCHA and password. Snapshot before ref interactions; site and network checks still apply.

@@ -31,7 +31,7 @@ const failures: Record<string, { zh: string; en: string; text: string }> = {
   phone_offline: {
     zh: "手机不在线",
     en: "Phone offline",
-    text: "手机不在线：请用户打开 Pi Bot 或开启「保持连接」；没有 Google 服务的安卓手机无法后台推送唤醒 / The phone is offline: open Pi Bot or enable Stay connected; Android without Google services cannot receive background wake pushes",
+    text: "手机不在线：请用户打开 Botler 或开启「保持连接」；没有 Google 服务的安卓手机无法后台推送唤醒 / The phone is offline: open Botler or enable Stay connected; Android without Google services cannot receive background wake pushes",
   },
   phone_category_off: {
     zh: "手机未开放此类数据",
@@ -46,7 +46,7 @@ const failures: Record<string, { zh: string; en: string; text: string }> = {
   phone_sms_shortcut_missing: {
     zh: "iPhone 还没设置验证码快捷指令",
     en: "iPhone Shortcut not set up",
-    text: "这台 iPhone 还没有设置把验证码交给 Pi Bot 的快捷指令（iPhone 不允许 App 直接读短信）。请用户在手机 Pi Bot 的「设置 → 电脑可读取的手机数据 → 短信验证码 → 设置快捷指令」里按步骤添加一次；这次先请用户手动输入验证码 / This iPhone has not set up the Shortcut that hands verification codes to Pi Bot (iPhone does not let apps read messages). Ask the user to add it once in the phone's Pi Bot: Settings → Phone data this computer can read → SMS verification codes → Set up the Shortcut; for now ask them to type the code",
+    text: "这台 iPhone 还没有设置把验证码交给 Botler 的快捷指令（iPhone 不允许 App 直接读短信）。请用户在手机 Botler 的「设置 → 电脑可读取的手机数据 → 短信验证码 → 设置快捷指令」里按步骤添加一次；这次先请用户手动输入验证码 / This iPhone has not set up the Shortcut that hands verification codes to Botler (iPhone does not let apps read messages). Ask the user to add it once in the phone's Botler: Settings → Phone data this computer can read → SMS verification codes → Set up the Shortcut; for now ask them to type the code",
   },
   phone_consent_denied: {
     zh: "用户在手机上拒绝了",
@@ -56,7 +56,7 @@ const failures: Record<string, { zh: string; en: string; text: string }> = {
   phone_permission_denied: {
     zh: "手机系统权限未授予",
     en: "Phone permission missing",
-    text: "手机系统没有授予 Pi Bot 相应权限：请用户在手机上授予后重试 / The phone has not granted Pi Bot the system permission: ask the user to grant it, then retry",
+    text: "手机系统没有授予 Botler 相应权限：请用户在手机上授予后重试 / The phone has not granted Botler the system permission: ask the user to grant it, then retry",
   },
   phone_media_not_found: {
     zh: "手机上找不到",
@@ -76,7 +76,7 @@ const failures: Record<string, { zh: string; en: string; text: string }> = {
   phone_timeout: {
     zh: "手机没有及时回应",
     en: "Phone did not answer",
-    text: "手机没有及时回应，请用户确认手机上的 Pi Bot 在前台 / The phone did not answer in time; ask the user to keep Pi Bot in the foreground",
+    text: "手机没有及时回应，请用户确认手机上的 Botler 在前台 / The phone did not answer in time; ask the user to keep Botler in the foreground",
   },
 };
 const fallback = {

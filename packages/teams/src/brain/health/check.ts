@@ -97,7 +97,7 @@ export function piHealthCheck(
       botId: context.botId,
       runId: context.runId,
       kind: "pi.health_checked",
-      summary: `Pi health check: ${page.total} stuck / Pi 体检卡住的状态`,
+      summary: `Botler health check: ${page.total} stuck / Botler 体检卡住的状态`,
       detail: {
         actor: "user",
         reasonCode: "pi_health_check",

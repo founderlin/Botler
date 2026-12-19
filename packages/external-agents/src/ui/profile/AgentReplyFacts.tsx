@@ -22,7 +22,7 @@ const MARK = { completed: "✓", in_progress: "•", pending: "·" } as const;
 
 /**
  * The end of an agent Bot's reply (external-agents.html `chat`): the agent's own plan and a note
- * that its account pays for the turn (a custom agent has none: a neutral line). Steps, changes and the receipt are Pi Bot's ordinary card.
+ * that its account pays for the turn (a custom agent has none: a neutral line). Steps, changes and the receipt are Botler's ordinary card.
  */
 export function AgentReplyFacts({ usage }: { usage: unknown }) {
   const t = useT();

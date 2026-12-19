@@ -208,7 +208,7 @@ async function executePhase(
     if (e.rolling) {
       rolling = await createRollingCommandLog(e.logPath);
       log = rolling.stream;
-      log.write(`\n[PiBot command start] ${JSON.stringify(e.segment)}\n`);
+      log.write(`\n[Botler command start] ${JSON.stringify(e.segment)}\n`);
     } else {
       file = await open(e.logPath, constants.O_APPEND | constants.O_WRONLY | constants.O_NOFOLLOW);
       const identity = await file.stat({ bigint: true });
@@ -565,7 +565,7 @@ async function loggedCommand(
         ? input.toolCallId
         : "unavailable";
     await file?.write(
-      `\n[PiBot command start] ${JSON.stringify({ toolCallId: segmentId, startedAt: segmentStartedAt })}\n`,
+      `\n[Botler command start] ${JSON.stringify({ toolCallId: segmentId, startedAt: segmentStartedAt })}\n`,
     );
     const logIdentity = await file?.stat({ bigint: true });
     if (logIdentity && !logIdentity.isFile()) throw new ExecError("output_failed");
@@ -649,7 +649,7 @@ async function loggedCommand(
       : undefined;
     try {
       await (file ?? segmentFile)?.write(
-        `\n[PiBot command end] ${JSON.stringify({ toolCallId: segmentId, startedAt: segmentStartedAt, exitCode: result.exitCode, interrupted: signal.aborted })}\n`,
+        `\n[Botler command end] ${JSON.stringify({ toolCallId: segmentId, startedAt: segmentStartedAt, exitCode: result.exitCode, interrupted: signal.aborted })}\n`,
       );
     } finally {
       await segmentFile?.close();

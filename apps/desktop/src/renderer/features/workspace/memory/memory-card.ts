@@ -12,7 +12,7 @@ export function memoryProposalDestination(proposal: MemoryProposal): MemoryPropo
   return "bot";
 }
 
-/** The project folder's own name, so the card can say 「PiBot_web」 instead of a full path. */
+/** The project folder's own name, so the card can say 「Botler_web」 instead of a full path. */
 export function memoryProposalFolder(proposal: MemoryProposal): string {
   const path = proposal.card?.fileChange?.path ?? proposal.projectPath ?? "";
   // Both separators: Windows paths (drive letters, UNC shares) arrive with backslashes.

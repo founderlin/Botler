@@ -74,7 +74,7 @@ export async function createOffice(
   input: OfficeContent,
   images: Record<string, Uint8Array> = {},
   retainedTemplateParts?: Set<string>,
-  author = "Pi Bot · Bot",
+  author = "Botler · Bot",
 ): Promise<Uint8Array> {
   const content = stableIds(OfficeContentSchema.parse(input));
   validateContent(content);

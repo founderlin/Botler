@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
-export const NODE_HELPER_IDENTIFIER = "app.pibot.node-helper";
+export const NODE_HELPER_IDENTIFIER = "app.botler.node-helper";
 
 /**
  * Option a: the helper Node gets its own code identity (identifier, hardened runtime,

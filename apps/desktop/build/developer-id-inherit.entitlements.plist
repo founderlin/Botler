@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Everything nested in a notarized (Developer ID) build except Pi Bot itself and the Node helper:
+  Everything nested in a notarized (Developer ID) build except Botler itself and the Node helper:
   Electron's helper apps, the Cua daemon, rg and the native addons. Same exceptions those files
   carry in today's hardened-runtime builds; no Apple Events or personal-information access.
   The Node helper keeps its own node-helper.entitlements.plist.

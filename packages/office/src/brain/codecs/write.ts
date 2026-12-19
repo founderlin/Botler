@@ -127,7 +127,7 @@ async function writeDocx(
       );
   }
   const doc = new Document({
-    creator: "PiBot",
+    creator: "Botler",
     title: content.title,
     styles: {
       default: {
@@ -168,7 +168,7 @@ export function estimatedXlsxTextHeight(value: string): number {
 
 async function writeXlsx(content: Extract<OfficeContent, { kind: "xlsx" }>): Promise<Uint8Array> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "PiBot";
+  workbook.creator = "Botler";
   workbook.calcProperties.fullCalcOnLoad = true;
   // 公式结果在写入时算出，其它阅读器不必自己重算；算不出来的留给 Excel（calcProperties 已设全量重算）。
   const results = new FormulaBook(content.sheets).results();

@@ -144,7 +144,7 @@ export function semanticErrorText(code: SemanticFailure, language: "zh" | "en"):
 export function readableError(error: ExecError, tool: string, platform?: NodeJS.Platform): string {
   if (error.code === "command_failed" && error.reason === "cleanup_failed")
     return platform === "win32"
-      ? "Pi Bot 未能确认这条命令已停下，请先检查它的结果再决定是否重试。其他命令仍可运行。 / Pi Bot couldn't confirm that this command stopped. Check its results before retrying it. Other commands can still run."
+      ? "Botler 未能确认这条命令已停下，请先检查它的结果再决定是否重试。其他命令仍可运行。 / Botler couldn't confirm that this command stopped. Check its results before retrying it. Other commands can still run."
       : EXECUTION_PAUSED;
   const checkText = error.reason ? executionChecks[error.reason] : undefined;
   if (checkText) return checkText;

@@ -29,7 +29,7 @@ export async function executeTaskTool(
         task,
         ...childModelNote(service, context, input, task.id),
         scheduling:
-          "Independent task. Update the authorized TODO plan, then use todo_pause reason=waiting_tasks and finish this turn to release shared write ownership. Pi Bot checks results and continues that parent's authorized unfinished plan after children drain; genuine needs_user/review/checkpoint/blocked pauses remain stopped. Do not compete with children for the same write folder or repeatedly poll while holding it.",
+          "Independent task. Update the authorized TODO plan, then use todo_pause reason=waiting_tasks and finish this turn to release shared write ownership. Botler checks results and continues that parent's authorized unfinished plan after children drain; genuine needs_user/review/checkpoint/blocked pauses remain stopped. Do not compete with children for the same write folder or repeatedly poll while holding it.",
       };
     } else if (call.tool === "task_status")
       result = service.status(context, TaskStatusInputSchema.parse(call.input));

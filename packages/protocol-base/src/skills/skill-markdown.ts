@@ -28,7 +28,7 @@ export type SkillMarkdownResult =
 
 /**
  * The SKILL.md a person edits: `name` is the display name (not the folder slug the saved file
- * uses), parameters stay where saved files keep them (`metadata.pibot-params`). Version and work
+ * uses), parameters stay where saved files keep them (`metadata.botler-params`). Version and work
  * contract are left out: the editor never changed them and a patch without them keeps them.
  */
 export function renderSkillMarkdown(
@@ -42,7 +42,7 @@ export function renderSkillMarkdown(
   if (document.params.length) {
     const json = JSON.stringify(document.params);
     // Bare JSON is valid flow YAML and easier to edit; ` #` would start a YAML comment.
-    lines.push("metadata:", `  pibot-params: ${/\s#/.test(json) ? JSON.stringify(json) : json}`);
+    lines.push("metadata:", `  botler-params: ${/\s#/.test(json) ? JSON.stringify(json) : json}`);
   }
   lines.push("---", "", document.body);
   return lines.join("\n");
@@ -50,14 +50,14 @@ export function renderSkillMarkdown(
 
 /**
  * Reads what the editor submits. Accepts both a hand-written file (`name` = display name) and a
- * saved Agent Skills file (`name` = slug, display name in `metadata.pibot-name`), like an import.
+ * saved Agent Skills file (`name` = slug, display name in `metadata.botler-name`), like an import.
  */
 export function parseSkillMarkdown(text: string): SkillMarkdownResult {
   const parsed = parseSkillFile(text);
   if (!parsed.frontMatter) return { ok: false, issues: ["front_matter"] };
   const issues = new Set<SkillMarkdownIssue>();
   let params: unknown = [];
-  const rawParams = parsed.metadata["pibot-params"];
+  const rawParams = parsed.metadata["botler-params"] ?? parsed.metadata["pibot-params"];
   if (rawParams?.trim()) {
     try {
       params = SkillFileParamsSchema.parse(JSON.parse(rawParams));

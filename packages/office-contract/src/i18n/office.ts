@@ -1,6 +1,6 @@
 export const officeZh = {
   "office.warning.rowHeight":
-    "长文本可能超出电子表格的行高限制，内容已保留，可在编辑栏或 PiBot 预览查看。",
+    "长文本可能超出电子表格的行高限制，内容已保留，可在编辑栏或 Botler 预览查看。",
   "office.warning.partial": "内容预览不包含文档的全部格式和元素，完整效果请在办公软件中查看。",
   "office.convertHelp.title": "无法转换这份文件",
   "office.convertHelp.libreoffice_missing": "这次转换需要 LibreOffice。安装后请让 Bot 再试一次。",
@@ -9,9 +9,9 @@ export const officeZh = {
   "office.convertHelp.libreoffice_isolation_unavailable":
     "这次转换所需的系统保护没能启动。请到「设置 › 权限」检查，再让 Bot 重试。",
   "office.convertHelp.libreoffice_cleanup_unconfirmed":
-    "Pi Bot 正在等待转换程序退出，之后会删除这次转换的私有临时文件。你可以先用原来的办公软件导出文件。",
+    "Botler 正在等待转换程序退出，之后会删除这次转换的私有临时文件。你可以先用原来的办公软件导出文件。",
   "office.convertHelp.download": "下载 LibreOffice",
-  "office.convertHelp.libreoffice_timeout": "转换用时过长，Pi Bot 已停止这次转换。",
+  "office.convertHelp.libreoffice_timeout": "转换用时过长，Botler 已停止这次转换。",
   "office.convertHelp.libreoffice_failed": "LibreOffice 未能完成这次转换。",
   "office.convertHelp.recovery": "查看恢复方法",
   "office.convertHelp.recoverySteps":
@@ -36,7 +36,7 @@ export const officeZh = {
   "office.render.expired": "本次渲染结果不可用或已过期。",
   "office.render.issuesExpired": "渲染的图片已不可用；下面是当时的自查结果。",
   "office.render.status.partial": "部分页面不可用或超出范围。",
-  "office.render.status.unsupported": "预览需要 Pi Bot 桌面版。下方显示可用的程序自查结果。",
+  "office.render.status.unsupported": "预览需要 Botler 桌面版。下方显示可用的程序自查结果。",
   "office.render.status.restricted": "文档未通过敏感内容检查，已跳过渲染。",
   "office.render.status.failed": "页面渲染失败或超时。下方显示可用的程序自查结果。",
   "office.render.activeContent": "检测到宏、活动内容或外部链接；不会运行或加载。",
@@ -58,7 +58,7 @@ export const officeZh = {
   "tool.office_capabilities": "查看办公能力",
   "tool.office_convert": "转换办公文档",
   "office.changed": "文件已被修改。请刷新预览以查看新版本。",
-  "office.preview": "PiBot 预览",
+  "office.preview": "Botler 预览",
   "office.open": "打开",
   "office.systemApp": "系统默认应用",
   "office.openIn": "用 {app} 打开",
@@ -66,7 +66,7 @@ export const officeZh = {
   "office.openWith": "用其他应用打开",
   "office.contentPreview": "内容预览",
   "office.layoutNotice": "这里只显示文档内容；版式、图片、动画和公式重算结果请在办公软件中查看。",
-  "office.editNotice": "外部文档只读；首版仅支持编辑未被外部修改的 PiBot 创建文档。",
+  "office.editNotice": "外部文档只读；首版仅支持编辑未被外部修改的 Botler 创建文档。",
   "office.noApps": "没有发现支持此文件的办公应用。仍可使用系统默认方式打开。",
   "office.appsFailed": "无法读取办公应用列表，请重试。",
   "office.previewFailed": "无法预览此文件。可以用本机办公软件打开。",
@@ -88,7 +88,7 @@ export const officeZh = {
 } as const;
 export const officeEn: Record<keyof typeof officeZh, string> = {
   "office.warning.rowHeight":
-    "Long text may exceed spreadsheet row-height limits. The content is preserved and can be viewed in the formula bar or PiBot preview.",
+    "Long text may exceed spreadsheet row-height limits. The content is preserved and can be viewed in the formula bar or Botler preview.",
   "office.warning.partial":
     "Content preview omits some formatting and elements. Use an office app to view the complete document.",
   "office.convertHelp.title": "This file couldn’t be converted",
@@ -99,10 +99,10 @@ export const officeEn: Record<keyof typeof officeZh, string> = {
   "office.convertHelp.libreoffice_isolation_unavailable":
     "The system protection needed for this conversion couldn’t start. Check Settings → Permissions, then ask your Bot to try again.",
   "office.convertHelp.libreoffice_cleanup_unconfirmed":
-    "Pi Bot is waiting for the converter to exit before deleting this conversion’s private temporary files. You can export the file in its original office app in the meantime.",
+    "Botler is waiting for the converter to exit before deleting this conversion’s private temporary files. You can export the file in its original office app in the meantime.",
   "office.convertHelp.download": "Download LibreOffice",
   "office.convertHelp.libreoffice_timeout":
-    "Pi Bot stopped the conversion because it took too long.",
+    "Botler stopped the conversion because it took too long.",
   "office.convertHelp.libreoffice_failed": "LibreOffice couldn’t finish the conversion.",
   "office.convertHelp.recovery": "See how to recover",
   "office.convertHelp.recoverySteps":
@@ -129,7 +129,7 @@ export const officeEn: Record<keyof typeof officeZh, string> = {
     "The rendered images are no longer available; the checks from that render are shown below.",
   "office.render.status.partial": "Some pages are unavailable or out of range.",
   "office.render.status.unsupported":
-    "Preview needs Pi Bot desktop. Available programmatic checks are shown below.",
+    "Preview needs Botler desktop. Available programmatic checks are shown below.",
   "office.render.status.restricted":
     "The document did not pass the sensitive content check. Rendering was skipped.",
   "office.render.status.failed":
@@ -155,7 +155,7 @@ export const officeEn: Record<keyof typeof officeZh, string> = {
   "tool.office_capabilities": "Check office capabilities",
   "tool.office_convert": "Convert office document",
   "office.changed": "The file has changed. Refresh the preview to view its new version.",
-  "office.preview": "PiBot preview",
+  "office.preview": "Botler preview",
   "office.open": "Open",
   "office.systemApp": "System default app",
   "office.openIn": "Open in {app}",
@@ -165,7 +165,7 @@ export const officeEn: Record<keyof typeof officeZh, string> = {
   "office.layoutNotice":
     "This view shows document content. Use an office app for layout, images, animation and recalculated formulas.",
   "office.editNotice":
-    "External documents are read-only. Editing currently supports PiBot-created documents that have not been modified externally.",
+    "External documents are read-only. Editing currently supports Botler-created documents that have not been modified externally.",
   "office.noApps":
     "No compatible office app was found. You can still open the file with the system default.",
   "office.appsFailed": "Could not load office apps. Please retry.",

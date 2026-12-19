@@ -170,7 +170,7 @@ export async function managedPlanKeys(primaryPath: string) {
       try {
         return isManagedFolderRepository(primaryPath, managedFolderRepository(primaryPath, name));
       } catch {
-        return false; // Not a name Pi Bot ever creates; it is left alone.
+        return false; // Not a name Botler ever creates; it is left alone.
       }
     });
   } catch {

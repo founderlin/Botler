@@ -41,7 +41,7 @@ const MID_STREAM_RETRIES = 2;
 
 /** Fixed text (prompt cache): the dropped response was never shown and none of it ran. */
 export const DROPPED_RESPONSE_HINT =
-  "[Pi Bot connection retry] 上一次回复在传输中断线，已丢弃，其中的工具调用都没有执行。请重新生成；写大文件时分成几次较小的写入，断线时损失更少。 / The connection dropped while your previous response was streaming; it was discarded and none of its tool calls ran. Generate it again; write large files in several smaller writes so a drop loses less.";
+  "[Botler connection retry] 上一次回复在传输中断线，已丢弃，其中的工具调用都没有执行。请重新生成；写大文件时分成几次较小的写入，断线时损失更少。 / The connection dropped while your previous response was streaming; it was discarded and none of its tool calls ran. Generate it again; write large files in several smaller writes so a drop loses less.";
 
 /**
  * The text the user already saw, as a finished reply the next request can continue. Reasoning

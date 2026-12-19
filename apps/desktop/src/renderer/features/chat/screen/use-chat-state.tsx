@@ -6,7 +6,6 @@ import type { ExecutionMode, FolderSelection } from "@pibot/protocol";
 import { folderLabel, useNavigation, useT } from "@pibot/renderer-kit";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRuntimeHealth } from "../../../app/runtime-health.ts";
-import { useDisplayConversation } from "../../../app/startup-display.tsx";
 import { useChatFolders } from "../../folders/use-chat-folders.ts";
 import { useCatalog } from "../../workspace/profile/catalog.ts";
 import {
@@ -59,17 +58,6 @@ export function useChatState({ peer, target, visible, disconnected }: ConnectedC
     controller.getSnapshot,
   );
 
-  useDisplayConversation({
-    botId: state.bot?.id,
-    topicId: state.conversationId,
-    name: state.bot?.name ?? "Pi Bot",
-    bot: state.bot,
-    complete: !state.hasMore,
-    messages: state.messages,
-    ready: state.historyReady,
-    failed: state.historyError,
-    visible: visible && !disconnected,
-  });
   useEffect(() => {
     if (
       visible &&
@@ -166,7 +154,7 @@ export function useChatState({ peer, target, visible, disconnected }: ConnectedC
   const messageContent = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   const anchor = useRef<{ height: number; top: number } | undefined>(undefined);
-  const name = state.bot?.name ?? "Pi";
+  const name = state.bot?.name ?? "Botler";
   const notices = usePlacedNotices(
     disconnected ? null : peer,
     state.conversationId,
@@ -261,7 +249,8 @@ export function useChatState({ peer, target, visible, disconnected }: ConnectedC
   );
   const attachmentDrop = useAttachmentDrop(attachments.add, visible && !topic.locked);
   const modelsSettings = useCallback(() => {
-    if (state.bot) openWorkspace({ name: "profile", botId: state.bot.id });
+    // Botler uses the default model. Only other Bots have a separate per-Bot override.
+    if (state.bot && !state.bot.isMain) openWorkspace({ name: "profile", botId: state.bot.id });
     else openSettings("models", "pi-model");
   }, [openSettings, openWorkspace, state.bot]);
   const credentialsSettings = useCallback(() => openSettings("models"), [openSettings]);

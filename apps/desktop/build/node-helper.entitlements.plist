@@ -3,7 +3,7 @@
 <!--
   The helper Node child workloads run on. Its own identifier
   (app.pibot.node-helper), hardened runtime, and only what V8 and N-API addons need. No keychain
-  access groups and no other Pi Bot entitlement: the keychain does not treat it as Pi Bot.
+  access groups and no other Botler entitlement: the keychain does not treat it as Botler.
 -->
 <plist version="1.0">
 <dict>

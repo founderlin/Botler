@@ -1,3 +1,4 @@
+import { botlerCapability, OwnerRelay } from "@pibot/botler/brain";
 import { type BrainCapability, startBrain as startKernel } from "@pibot/brain";
 import { browserCapability } from "@pibot/browser/brain";
 import { type ChannelKernelPort, channelsCapability } from "@pibot/channels/brain";
@@ -94,6 +95,8 @@ export function capabilities(
       | { remoteKernel?: undefined; isPhoneRequest?: undefined }
     ) & { channelsKernel?: ChannelKernelPort },
 ): BrainCapability[] {
+  const routineHost = opts.routineHost;
+  const relay = new OwnerRelay();
   // Providers supply authentication; connectors need credentials before routines register.
   return [
     providersCapability(opts.video?.testBuiltinBaseUrls),
@@ -116,10 +119,29 @@ export function capabilities(
     browserCapability(),
     workspacesCapability(),
     teamsCapability({ builtinDir: opts.builtinDir }),
-    routinesCapability({ routineDev: opts.routineDev, host: opts.routineHost }),
+    routinesCapability({ routineDev: opts.routineDev, host: routineHost }),
+    botlerCapability(
+      routineHost
+        ? (check) =>
+            routineHost.onControl(async (control) => {
+              if (control.type === "power-event" && control.event.kind === "resume") check();
+            })
+        : undefined,
+      relay,
+      opts.isPhoneRequest,
+    ),
     endpointCapability(endpointCapabilityCatalog, opts.isPhoneRequest ?? (() => false)),
     remoteCapability({ ...opts.remote, kernel: opts.remoteKernel }),
-    channelsCapability({ kernel: opts.channelsKernel }),
+    channelsCapability({
+      kernel: opts.channelsKernel,
+      ownerWork: {
+        connect: (port) => {
+          relay.port = port;
+        },
+        changed: () => relay.connected?.(),
+        confirm: (...args) => relay.confirm?.(...args) ?? false,
+      },
+    }),
   ];
 }
 

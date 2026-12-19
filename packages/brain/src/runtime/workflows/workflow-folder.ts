@@ -13,7 +13,7 @@ import type { WorkflowRun } from "./workflow-prepare.ts";
 export const OUTPUT_ROOT_SEGMENTS = [".pibot", "out"] as const;
 export const OUTPUT_ROOT = OUTPUT_ROOT_SEGMENTS.join("/");
 /** Older output roots; still recognised in paths (older plans, model habits) and migrated. */
-export const LEGACY_OUTPUT_ROOTS = ["Pi Bot 产出", "Pi Bot Output", "Pi Bot Outputs"] as const;
+export const LEGACY_OUTPUT_ROOTS = ["Botler 产出", "Botler Output", "Botler Outputs"] as const;
 /** The output root and older spellings, as portable relative paths (`.pibot/out` first). */
 export function workflowOutputRoots(): readonly string[] {
   return [OUTPUT_ROOT, ...LEGACY_OUTPUT_ROOTS];

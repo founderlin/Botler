@@ -135,7 +135,8 @@ async function stageTree(options: LinuxInstallerBuild, staging: string) {
   const binDir = join(staging, "usr", "bin");
   await mkdir(binDir, { recursive: true });
   await chmod(binDir, 0o755);
-  await symlink(join(INSTALL_ROOT, "pibot"), join(binDir, "pibot"), "file");
+  for (const name of ["botler", "pibot"])
+    await symlink(join(INSTALL_ROOT, "pibot"), join(binDir, name), "file");
 }
 
 async function normalizeModes(directory: string) {
@@ -172,15 +173,13 @@ function fpmArgs(
     "--architecture",
     linuxArch(options.target.arch, type),
     "--maintainer",
-    "Pi Bot <noreply@pibot.space>",
+    "Botler <noreply@localhost.invalid>",
     "--vendor",
-    "Pi Bot",
-    "--url",
-    "https://pibot.space",
+    "Botler",
     "--license",
     "UNLICENSED",
     "--description",
-    "Pi Bot runner: runs commands and file tools for a paired desktop",
+    "Botler runner: runs commands and file tools for a paired desktop",
     // 沙箱要 bubblewrap，Linux 上的隔离探测要用 socat。
     "--depends",
     "bubblewrap",
@@ -203,7 +202,7 @@ function fpmArgs(
       "--rpm-group",
       "root",
       "--rpm-summary",
-      "Pi Bot runner",
+      "Botler runner",
       "--category",
       "Applications/System",
     );

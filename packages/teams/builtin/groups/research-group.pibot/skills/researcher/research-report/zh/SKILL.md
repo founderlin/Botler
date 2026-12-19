@@ -3,7 +3,7 @@ name: research-report
 description: "做调研并写报告时使用：拆问题、找来源、区分事实与推断，结论附来源和把握程度。"
 metadata:
   pibot-contract: "{\"inputs\":[],\"deliverables\":[{\"id\":\"report\",\"path\":\"报告.md\",\"kind\":\"md\",\"sections\":[\"结论摘要\",\"子问题\",\"来源\"]}],\"acceptance\":[{\"id\":\"exists\",\"check\":\"exists\",\"deliverable\":\"report\"},{\"id\":\"sections\",\"check\":\"sections\",\"deliverable\":\"report\"},{\"id\":\"source-count\",\"check\":\"minCitations\",\"min\":3,\"deliverable\":\"report\"},{\"id\":\"sourced\",\"check\":\"sectionsSourced\",\"deliverable\":\"report\"}],\"maxFixRounds\":2}"
-  pibot-version: "7"
+  pibot-version: "8"
   pibot-name: "调研报告"
   pibot-params: "[{\"name\":\"调研问题\",\"description\":\"要弄清楚的问题\"},{\"name\":\"用途\",\"description\":\"报告给谁看、用来做什么决定\",\"default\":\"帮助用户做决定\"}]"
 ---
@@ -71,6 +71,6 @@ metadata:
 ## Word 报告、模板与修订
 1. 用户要求 Word 时，用 office_create 写真正的标题层级、段落、表格、题注与来源；按需要设置页眉页脚、页码和目录域（注明打开后更新），不要仅改扩展名。原程序合同的 Markdown 报告仍保留，用户明确的格式与交付路径按当前有效合同处理。
 2. 模板：有 office_template_fields / office_template_fill 时先用它们填字段；没有时用 office_inspect 找占位符与表区域，再用 office_edit 替换；核对跨 run 字段与循环表格行，保留样式和页眉页脚，不猜字段值。
-3. 改已有 Word 前读取最新 revision、结构与书签，先建检查点；要求修订模式时写真正修订（作者 Pi Bot · 当前 Bot 名）与批注，可按书签替换。接受或拒绝修订只按本次要求，不自动清空所有修订。
+3. 改已有 Word 前读取最新 revision、结构与书签，先建检查点；要求修订模式时写真正修订（作者 Botler · 当前 Bot 名）与批注，可按书签替换。接受或拒绝修订只按本次要求，不自动清空所有修订。
 4. 用 office_validate 核对标题、表头和关系，必要时 office_render 看版式；报告未验证项。可用工具不支持时说明阻塞，不重建外部文件冒充保真。
 5. 群里需要 PPT 时将结论、来源映射和待确认项交给演示设计师。

@@ -1,4 +1,10 @@
-export { Logo, type LogoProps, type LogoTone, type LogoVariant } from "./brand/Logo.tsx";
+export {
+  Logo,
+  type LogoProps,
+  LogoSource,
+  type LogoTone,
+  type LogoVariant,
+} from "./brand/Logo.tsx";
 export {
   Avatar,
   type AvatarColor,

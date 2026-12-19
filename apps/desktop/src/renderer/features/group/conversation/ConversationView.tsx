@@ -1,6 +1,6 @@
 import type { ChatPeer } from "@pibot/client-core";
 import { GroupConversation, type GroupTarget, groupTimeline, replyCards } from "@pibot/client-core";
-import { BotAvatar, groupColor, KeychainErrorCard, useNavigation, useT } from "@pibot/renderer-kit";
+import { BotAvatar, KeychainErrorCard, useNavigation, useT } from "@pibot/renderer-kit";
 import { Button, GroupAvatar } from "@pibot/ui";
 import {
   Fragment,
@@ -13,7 +13,6 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { useDisplayConversation } from "../../../app/startup-display.tsx";
 import chatStyles from "../../chat/chat.module.css";
 import { JumpLatest } from "../../chat/messages/JumpLatest.tsx";
 import { useTimelineDay } from "../../chat/messages/MessageTime.tsx";
@@ -95,20 +94,6 @@ export function GroupConversationView({
   const coordinatorColor = data.bots.find(
     (bot) => bot.id === data.group?.coordinatorBotId,
   )?.avatarColor;
-  useDisplayConversation({
-    groupId: target.groupId,
-    color: groupColor({ avatarColor: coordinatorColor }),
-    topicId: target.conversationId,
-    name: data.group?.name ?? "Pi Bot",
-    bots: data.bots,
-    messages: state.messages,
-    ready: state.confirmed && !state.loading,
-    failed: state.error,
-    visible:
-      !target.threadId &&
-      view.groupId === target.groupId &&
-      target.conversationId === data.group?.conversationId,
-  });
   const execution = useExecution();
   const executionReplies = useMemo(
     () =>

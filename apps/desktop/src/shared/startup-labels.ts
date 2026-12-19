@@ -1,51 +1,25 @@
 import type { TranslationKey } from "@pibot/i18n";
 
 /**
- * The only strings the first frame draws (starting page and cached screen). The renderer's
+ * The only strings the first frame draws. The renderer's
  * first paint used to evaluate both full translation tables and, through them, the shared zod /
  * protocol chunk (~1.7 MB of script) before anything appeared. The GUI main process reads these
  * from @pibot/i18n and hands them over with the display snapshot, so the text still comes from
  * the one translation source.
  */
 export const STARTUP_LABEL_KEYS = [
-  "activity.routines",
-  "appMenu.profile",
-  "appMenu.title",
-  "attachments.menu",
-  "audit.title",
+  "app.name",
   "brain.starting",
-  "chat.inputHint",
-  "chat.noMoreHistory",
-  "chat.placeholder",
-  "chat.send",
-  "chat.sendOptions",
-  "chat.you",
-  "common.search",
-  "sidebar.chats",
-  "sidebar.mainBot",
-  "startup.cached",
-  "startup.connecting",
-  "startup.connectingPhase",
-  "startup.readonly",
+  "brain.restarting",
+  "brain.failed",
+  "common.retry",
   "startup.refreshing",
+  "startup.settingsFailed",
   "startup.startingPhase",
   "startup.step.capabilities",
   "startup.step.network",
   "startup.step.recovery",
   "startup.step.services",
-  "workspace.auditShort",
-  "workspace.connectApps",
-  "workspace.connectHint",
-  "workspace.empty",
-  "workspace.inbox",
-  "workspace.inboxShort",
-  "workspace.messageToday",
-  "workspace.new",
-  "workspace.newTopic",
-  "workspace.routinesShort",
-  "workspace.search",
-  "workspace.sectionMenu",
-  "workspace.unreadLabel",
 ] as const satisfies readonly TranslationKey[];
 export type StartupLabelKey = (typeof STARTUP_LABEL_KEYS)[number];
 export type StartupLabels = Readonly<Record<StartupLabelKey, string>>;

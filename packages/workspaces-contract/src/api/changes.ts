@@ -279,7 +279,7 @@ export const ChangesMethods = {
   },
   /**
    * The Bot that should review this target's next review request (used once). `review`
-   *What the request asks for, so an author that cannot call Pi Bot's review tool (an
+   *What the request asks for, so an author that cannot call Botler's review tool (an
    * external agent) has Pi Bot start the same review itself.
    */
   "changes.reviewerSet": {

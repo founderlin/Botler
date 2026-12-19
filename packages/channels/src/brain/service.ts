@@ -4,6 +4,7 @@ import {
   type ChannelCredentials,
   ChannelCredentialsSchema,
   type ChannelFailure,
+  type ChannelMethodResults,
   type ChannelPlatform,
 } from "@pibot/channels-contract";
 import { channelsEn, channelsZh } from "@pibot/channels-contract/i18n";
@@ -26,12 +27,15 @@ import { ApprovalCards } from "./approvals.ts";
 import type { ChannelChatPort, ChannelKernelPort, ChannelLog, ChannelRepos } from "./context.ts";
 import { ReplyDelivery, type ReplyFile } from "./delivery.ts";
 import { ChannelDirectory } from "./directory.ts";
+import { joinTime } from "./feishu-history.ts";
 import { InboundHandler } from "./inbound.ts";
 import { Notices } from "./notices.ts";
 import { OnboardingCards } from "./onboarding.ts";
 import { OutboundQueue } from "./outbound.ts";
+import { type OwnerWork, ownerKey } from "./owner-work.ts";
 import { PickerCards } from "./picker.ts";
 import { QuestionCards } from "./questions.ts";
+import { sameTarget } from "./router.ts";
 import { channelHello, menuCommands } from "./switch-card.ts";
 
 const SECRET_SCOPE = "channel-credentials";
@@ -64,6 +68,7 @@ export interface ChannelAuditFacts {
   directorsCount?: number;
 }
 export interface ChannelServiceDeps {
+  ownerWork?: OwnerWork;
   repos: ChannelRepos;
   secrets: ChannelSecrets;
   kernel: ChannelKernelPort;
@@ -250,7 +255,159 @@ export class ChannelsService {
       d.log,
       signal,
       d.audit,
+      d.ownerWork,
     );
+    d.ownerWork?.connect({
+      identity: async () => {
+        // An ambiguous owner must not silently pick a different organization.
+        const targets = this.workTargets();
+        const chosen = targets[0];
+        if (!chosen || targets.length !== 1) return;
+        const { accountId } = chosen.chat;
+        const owner = d.repos.people.owner(accountId);
+        const raw = await d.secrets.get(SECRET_SCOPE, accountId);
+        if (!raw || !owner) return;
+        const v = ChannelCredentialsSchema.parse(JSON.parse(raw));
+        if (
+          v.platform !== "feishu" ||
+          v.lark ||
+          !this.workTargets().some((t) => t.id === chosen.id)
+        )
+          return;
+        return {
+          account: chosen.id,
+          openId: owner.platformUserId,
+          appId: v.appId,
+          appSecret: v.appSecret,
+        };
+      },
+      active: (key) => this.workTargets().some((t) => t.id === key),
+      targets: () =>
+        this.workTargets().map(({ id, label, connected }) => ({ id, label, connected })),
+      send: async (target, text, valid, abort) => {
+        const chosen = this.workTargets().find((t) => t.id === target);
+        if (!chosen?.connected) return null;
+        const { chat } = chosen;
+        const signal = AbortSignal.any([abort, this.lifetime.signal]);
+        return this.outbound.enqueue(
+          chat.accountId + ":" + chat.platformChatId,
+          signal,
+          async () => {
+            const live = this.live.get(chat.accountId);
+            if (
+              !live?.connection ||
+              signal.aborted ||
+              !valid() ||
+              !this.workTargets().some((t) => t.id === target && t.connected)
+            )
+              return null;
+            const receipt = await live.connection.send(
+              chat.platformChatId,
+              { markdown: text },
+              signal,
+            );
+            d.audit({
+              kind: "channels.sent",
+              platform: "feishu",
+              detail: { conversationId: chat.id, contentLength: text.length },
+            });
+            return receipt;
+          },
+        );
+      },
+    });
+  }
+
+  private readonly historyChecks = new Set<string>();
+  async checkHistory(
+    id: string,
+    joinedAt: string | null,
+    signal: AbortSignal,
+  ): Promise<ChannelMethodResults["channels.feishu.checkHistory"]> {
+    const { repos } = this.d;
+    const chat = repos.conversations.get(id);
+    if (chat?.kind !== "group" || chat.status !== "active" || chat.target?.kind !== "bot")
+      return { status: "denied" };
+    const account = repos.accounts.get(chat.accountId);
+    const owner = repos.people.owner(chat.accountId);
+    if (!owner || account?.platform !== "feishu" || !account.enabled) return { status: "denied" };
+    if (this.historyChecks.has(id)) return { status: "failed" };
+    if (joinedAt === null) {
+      repos.settings.setJoinedAt(id, null);
+      this.d.audit({
+        kind: "channels.history.cleared",
+        platform: "feishu",
+        detail: { conversationId: id },
+      });
+      this.d.changed("feishu");
+      return { status: "cleared" };
+    }
+    const end = joinTime(joinedAt);
+    if (!Number.isFinite(end) || end > Date.now() / 1000) return { status: "invalid" };
+    const connection = this.live.get(account.id)?.connection;
+    if (!connection?.groupHistory) return { status: "offline" };
+    this.historyChecks.add(id);
+    try {
+      this.d.audit({
+        kind: "channels.history.check",
+        platform: "feishu",
+        detail: { conversationId: id },
+      });
+      const { rows, limited } = await connection.groupHistory(chat.platformChatId, { end }, signal);
+      const current = repos.conversations.get(id);
+      if (
+        signal.aborted ||
+        connection !== this.live.get(account.id)?.connection ||
+        !repos.accounts.get(account.id)?.enabled ||
+        repos.people.owner(account.id)?.id !== owner.id ||
+        current?.status !== "active" ||
+        current.platformChatId !== chat.platformChatId ||
+        !current.target ||
+        !sameTarget(current.target, chat.target)
+      )
+        return { status: "denied" };
+      repos.settings.setJoinedAt(id, joinedAt);
+      this.d.changed("feishu");
+      return {
+        status: "ok",
+        count: rows.length,
+        first: rows[0]?.time ?? "",
+        last: rows.at(-1)?.time ?? "",
+        limited,
+      };
+    } catch (error) {
+      return {
+        status:
+          error instanceof ChannelError && error.failure === "permission_missing"
+            ? "denied"
+            : "failed",
+      };
+    } finally {
+      this.historyChecks.delete(id);
+    }
+  }
+
+  private workTargets() {
+    const { repos } = this.d;
+    return repos.conversations.ownerDms().flatMap((chat) => {
+      const account = repos.accounts.get(chat.accountId);
+      if (
+        account?.platform !== "feishu" ||
+        !account.enabled ||
+        !chat.personId ||
+        repos.people.owner(account.id)?.id !== chat.personId
+      )
+        return [];
+      const live = this.live.get(account.id);
+      return [
+        {
+          id: ownerKey(account, chat),
+          chat,
+          label: [account.label || "Feishu", chat.title].filter(Boolean).join(" · ").slice(0, 200),
+          connected: live?.status === "connected" && !!live.connection,
+        },
+      ];
+    });
   }
 
   private rememberRun(runId: string) {
@@ -670,6 +827,10 @@ export class ChannelsService {
         credentials,
         {
           message: handleMessage,
+          inboundFailure: (code) => {
+            if (active())
+              this.d.log.warn({ module: "channels.inbound", platform: account.platform, code });
+          },
           action: (press) =>
             enqueueChat(press.chatId, async () => {
               if (!active()) return;
@@ -716,6 +877,7 @@ export class ChannelsService {
             live.status = state.connected ? "connected" : "error";
             live.failure = state.connected ? null : state.failure;
             if (state.connected) live.connectedAt ??= new Date().toISOString();
+            if (state.connected && account.platform === "feishu") this.d.ownerWork?.changed();
             this.d.changed(account.platform);
           },
           cursor: (cursor) => {
@@ -743,6 +905,7 @@ export class ChannelsService {
       live.connectedAt = new Date().toISOString();
       live.backoff = 1000;
       connection.start?.();
+      if (account.platform === "feishu") this.d.ownerWork?.changed();
       this.d.changed(account.platform);
       // Approvals that expired while Pi Bot was closed must not leave live buttons behind.
       void this.approvals.sweep(account.id);

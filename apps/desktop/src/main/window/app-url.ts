@@ -5,12 +5,12 @@ import { z } from "zod";
 import type { DesktopRegistrationSkipReason } from "./login-item-scope.ts";
 
 /**
- * `pibot://` links only bring Pi Bot's window to the front, e.g. from the subscription
+ * `botler://` links only bring Botler's window to the front, e.g. from the subscription
  * sign-in page once the browser is done. Any web page can open such a link, so it carries no
  * command or data: only the known actions count and nothing from the URL reaches the window or
  * brain.
  */
-export const APP_URL_SCHEME = "pibot";
+export const APP_URL_SCHEME = "botler";
 const ACTIONS = new Set(["open", "signed-in", "import"]);
 
 const RoleImportQuery = z
@@ -40,7 +40,7 @@ export function isAppUrl(value: string): boolean {
  * macOS gets the scheme from Info.plist and Linux packages from the desktop file (both written by
  * electron-builder `protocols`); the Windows installer writes nothing, so the app registers itself.
  * Account-wide registrations belong to the packaged app using the default data root.
- * The handler persists across quit so links can open Pi Bot when it is stopped.
+ * The handler persists across quit so links can open Botler when it is stopped.
  */
 export function registerAppUrlScheme(
   reason: DesktopRegistrationSkipReason | undefined,
@@ -50,11 +50,11 @@ export function registerAppUrlScheme(
     logger.info(JSON.stringify({ module: "app-url", event: "register_skipped", reason }));
     return;
   }
-  // macOS reads Info.plist and Linux packages register MimeType=x-scheme-handler/pibot in
-  // pi-bot.desktop (via update-desktop-database); Electron's setAsDefaultProtocolClient only
+  // macOS reads Info.plist and Linux packages register MimeType=x-scheme-handler/botler in
+  // botler.desktop (via update-desktop-database); Electron's setAsDefaultProtocolClient only
   // implements macOS and Windows and always returns false on Linux.
   if (process.platform !== "win32") return;
-  // Not fatal: the sign-in page still says it can be closed; only its "back to Pi Bot" link fails.
+  // Not fatal: the sign-in page still says it can be closed; only its "back to Botler" link fails.
   if (!app.setAsDefaultProtocolClient(APP_URL_SCHEME))
-    logger.warn("pibot:// link registration unavailable");
+    logger.warn("botler:// link registration unavailable");
 }

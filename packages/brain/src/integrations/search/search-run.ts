@@ -96,8 +96,8 @@ export function failure(
       )
     : reason === "dns_blocked"
       ? new SearchRunError(
-          `当前网络的 DNS 把 ${provider} 解析到本机或内网地址，搜索被网络拦截（Pi Bot 不连接这类地址）`,
-          `Your network's DNS resolves ${provider} to a local or private address, so the network blocks this search provider (Pi Bot does not connect to such addresses)`,
+          `当前网络的 DNS 把 ${provider} 解析到本机或内网地址，搜索被网络拦截（Botler 不连接这类地址）`,
+          `Your network's DNS resolves ${provider} to a local or private address, so the network blocks this search provider (Botler does not connect to such addresses)`,
         )
       : reason === "blocked"
         ? new SearchRunError(

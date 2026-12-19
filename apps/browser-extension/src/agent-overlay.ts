@@ -49,11 +49,11 @@ const TEXT = {
     bot: "Bot",
   },
 } as const;
-// Pi Bot sends its own language; an older Pi Bot does not, and then the browser's UI language
+// Botler sends its own language; an older Botler does not, and then the browser's UI language
 // (what a content script's navigator.language is) decides.
 const browserLang: Lang = /^zh\b/i.test(navigator.language) ? "zh" : "en";
 
-// The extension has no theme tokens of its own; these mirror Pi Bot's overlay colours (dark
+// The extension has no theme tokens of its own; these mirror Botler's overlay colours (dark
 // glass pill in both themes, a blue glow lighter on dark pages).
 const STYLE = `
 :host{all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;display:block}
@@ -87,7 +87,7 @@ const STYLE = `
   font:500 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   white-space:nowrap;cursor:default;user-select:none}
 .dock[data-faded] .pill{pointer-events:none}
-.face{width:28px;height:28px;border-radius:50%;background:#9159fe;color:#fff;display:grid;
+.face{width:28px;height:28px;border-radius:50%;background:${__BOTLER_BADGE__};color:#fff;display:grid;
   place-items:center;font-weight:600;font-size:13px;flex:none}
 .dot{width:7px;height:7px;border-radius:50%;background:#3ddc84;flex:none;animation:pulse 1.6s ease-in-out infinite}
 .dot[data-paused]{background:#a1a1aa;animation:none}
@@ -178,7 +178,7 @@ function teardown() {
 
 /**
  * The background confirms every few seconds that this page's Bot still works here. No answer
- * (the worker restarted and forgot it, Pi Bot went away, the extension was updated or removed)
+ * (the worker restarted and forgot it, Botler went away, the extension was updated or removed)
  * takes the overlay and its shield down.
  */
 function holdLease() {

@@ -30,11 +30,11 @@ export function resumeNote(
           zh: "上一次运行因审批到期在执行前暂停；用户现在已回答卡片，要求继续。",
         }
       : {
-          en: "The previous run in this conversation was interrupted (Pi Bot restarted while it was working) and the user asked to continue it.",
-          zh: "上一次运行因 Pi Bot 重启而中断，用户要求继续。",
+          en: "The previous run in this conversation was interrupted (Botler restarted while it was working) and the user asked to continue it.",
+          zh: "上一次运行因 Botler 重启而中断，用户要求继续。",
         };
   return [
-    `${opening.en} Pi Bot's execution journal answers for the calls it already made: a completed call is not executed again (you get its recorded result), and an identical call whose outcome is unknown is refused. ${calls.en} Before relying on them, check what they actually did with read-only tools (read_file, list_dir, find_files, search_text). If one did not take effect and is still needed, tell the user: Pi Bot does not repeat it within this continuation, and the user can confirm it in a new message.`,
-    `${opening.zh}Pi Bot 的执行登记会处理已经发出的调用：已完成的不再执行（交还登记的结果），结果不明的相同调用会被拒绝。${calls.zh}继续之前先用只读工具（read_file、list_dir、find_files、search_text）核对它们实际做了什么。如果某个调用没有生效且仍然需要，告诉用户：本次继续里 Pi Bot 不会重复它，用户可以在新消息里确认。`,
+    `${opening.en} Botler's execution journal answers for the calls it already made: a completed call is not executed again (you get its recorded result), and an identical call whose outcome is unknown is refused. ${calls.en} Before relying on them, check what they actually did with read-only tools (read_file, list_dir, find_files, search_text). If one did not take effect and is still needed, tell the user: Botler does not repeat it within this continuation, and the user can confirm it in a new message.`,
+    `${opening.zh}Botler 的执行登记会处理已经发出的调用：已完成的不再执行（交还登记的结果），结果不明的相同调用会被拒绝。${calls.zh}继续之前先用只读工具（read_file、list_dir、find_files、search_text）核对它们实际做了什么。如果某个调用没有生效且仍然需要，告诉用户：本次继续里 Botler 不会重复它，用户可以在新消息里确认。`,
   ].join("\n");
 }

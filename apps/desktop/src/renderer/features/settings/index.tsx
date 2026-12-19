@@ -5,53 +5,29 @@ import {
   SETTINGS_SECTIONS,
   type SettingsSectionId,
   type SettingsTarget,
-  setupStyles as styles,
   useNavigation,
   useSettingsDialog,
   useT,
 } from "@pibot/renderer-kit";
-import { Button, CloseButton, type IconName, IconTile, type Tone } from "@pibot/ui";
-import { type CSSProperties, useId, useState } from "react";
+import { CloseButton, Icon, type IconName, Logo } from "@pibot/ui";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { BrowserSettings } from "./browser.tsx";
-import dialogStyles from "./dialog.module.css";
+import styles from "./dialog.module.css";
 import { GeneralSettings } from "./general.tsx";
 import { PermissionsSettings } from "./permissions/permissions.tsx";
 import { RemoteAccessSettings } from "./RemoteAccessSettings.tsx";
 import { ScheduleSettings } from "./ScheduleSettings.tsx";
 import { SearchSettings, SearchSettingsEntry } from "./search-settings.tsx";
 
-/** Each settings page has its own colour and mark. */
-/** The one-line lead under a page title (settings-lively.html); pages without one keep theirs. */
-const LEADS: Partial<
-  Record<
-    (typeof SETTINGS_SECTIONS)[number],
-    | "settings.lead.general"
-    | "settings.lead.models"
-    | "settings.lead.computer"
-    | "settings.lead.routines"
-  >
-> = {
-  general: "settings.lead.general",
-  models: "settings.lead.models",
-  computer: "settings.lead.computer",
-  routines: "settings.lead.routines",
+const icons: Record<SettingsSectionId, IconName> = {
+  general: "settings",
+  models: "key",
+  permissions: "shield",
+  computer: "hand",
+  routines: "clock",
+  remote: "phone",
+  browser: "globe",
 };
-const LOOK: Record<SettingsSectionId, [IconName, Tone]> = {
-  general: ["settings", "blue"],
-  models: ["key", "violet"],
-  permissions: ["shield", "orange"],
-  computer: ["hand", "pink"],
-  routines: ["clock", "amber"],
-  remote: ["phone", "teal"],
-  browser: ["globe", "blue"],
-};
-const pageStyle = (id: SettingsSectionId) =>
-  ({
-    "--page-c": `var(--avatar-${LOOK[id][1]})`,
-    "--accent-fill": `var(--avatar-${LOOK[id][1]})`,
-    "--accent-knob": "var(--on-tone)",
-    "--accent-ink": `var(--ink-${LOOK[id][1]})`,
-  }) as CSSProperties;
 
 export function SettingsScreen({
   section,
@@ -68,6 +44,15 @@ export function SettingsScreen({
   const { dialog, closing, close, trapFocus } = useSettingsDialog(onClose);
   const [dirty, setDirty] = useState(false);
   const [modelsVisited, setModelsVisited] = useState(section === "models");
+  const scroll = useRef<HTMLDivElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  // The model form stays mounted to preserve unsaved provider edits.
+  useLayoutEffect(() => {
+    if (scroll.current && !target) scroll.current.scrollTop = 0;
+    navigation.current
+      ?.querySelector(`[data-section="${section}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [section, target]);
   return (
     <dialog
       ref={dialog}
@@ -76,7 +61,7 @@ export function SettingsScreen({
       aria-modal="true"
       aria-labelledby={titleId}
       tabIndex={-1}
-      className={dialogStyles.dialog}
+      className={styles.dialog}
       data-closing={closing || undefined}
       onKeyDown={trapFocus}
       onCancel={(event) => {
@@ -96,41 +81,41 @@ export function SettingsScreen({
       }}
     >
       <div className={styles.root}>
-        <nav className={styles.nav} aria-label={t("settings.title")}>
-          <strong className={dialogStyles.navTitle}>{t("settings.title")}</strong>
+        <nav ref={navigation} className={styles.nav} aria-label={t("settings.title")}>
+          <div className={styles.brand}>
+            <Logo size={34} />
+            <div>
+              <strong>{t("appMenu.productName")}</strong>
+              <span>{t("botler.connections")}</span>
+            </div>
+          </div>
           {SETTINGS_SECTIONS.map((item) => (
-            <Button
+            <button
+              type="button"
               key={item}
-              variant="ghost"
-              className={dialogStyles.navItem}
-              style={pageStyle(item)}
+              data-section={item}
+              className={styles.navItem}
               aria-current={section === item ? "page" : undefined}
               onClick={() => {
                 if (item === "models") setModelsVisited(true);
                 openSettings(item);
               }}
             >
-              <IconTile icon={LOOK[item][0]} tone={LOOK[item][1]} />
+              <Icon name={icons[item]} size={17} />
               {t(`settings.${item}`)}
-            </Button>
+            </button>
           ))}
         </nav>
-        <div className={`${styles.main} ${dialogStyles.lively}`} style={pageStyle(section)}>
+        <div className={styles.main}>
           {/* The close button lives in this fixed header so it never floats over content. */}
           <header className={styles.header}>
-            <h1
-              id={titleId}
-              tabIndex={-1}
-              data-dialog-initial-focus
-              className={dialogStyles.heading}
-            >
+            <h1 id={titleId} tabIndex={-1} data-dialog-initial-focus className={styles.heading}>
               {t(`settings.${section}`)}
             </h1>
             <CloseButton label={t("setup.close")} onClick={close} />
           </header>
-          <div className={styles.scroll} data-settings-scroll>
+          <div className={styles.scroll} data-settings-scroll ref={scroll}>
             <div className={styles.content}>
-              {LEADS[section] && <p className={dialogStyles.lead}>{t(LEADS[section])}</p>}
               {section === "general" && (
                 <GeneralSettings showNetworkProxy={target === "network-proxy"} />
               )}

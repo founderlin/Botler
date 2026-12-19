@@ -442,12 +442,12 @@ export function CustomMcp({
               <label className={styles.field}>
                 {t("connectors.paste.savedKey")}
                 <input
-                  list="pibot-mcp-saved-keys"
+                  list="botler-mcp-saved-keys"
                   value={savedKeyName}
                   maxLength={64}
                   onChange={(event) => setSavedKeyName(event.currentTarget.value)}
                 />
-                <datalist id="pibot-mcp-saved-keys">
+                <datalist id="botler-mcp-saved-keys">
                   {savedKeys.map((name) => (
                     <option key={name} value={name} />
                   ))}

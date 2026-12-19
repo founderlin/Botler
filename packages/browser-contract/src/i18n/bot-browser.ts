@@ -48,7 +48,7 @@ export const botBrowserZh = {
   "googleCompat.cancel": "取消",
   "googleCompat.bannerButton": "打开 Google 兼容模式",
   "botBrowser.googleSigninRefused":
-    "Google 不允许在内嵌的浏览器（包括这个 Bot 浏览器）里登录 Google 账号。这不是你的账号或密码有问题，重试也不会通过。要用 Google 的服务，以后请通过 Pi Bot 的官方 Google 连接；如果是想用 Google 账号登录别的网站，请改用那个网站自己的账号或其他登录方式。",
+    "Google 不允许在内嵌的浏览器（包括这个 Bot 浏览器）里登录 Google 账号。这不是你的账号或密码有问题，重试也不会通过。要用 Google 的服务，以后请通过 Botler 的官方 Google 连接；如果是想用 Google 账号登录别的网站，请改用那个网站自己的账号或其他登录方式。",
   "botBrowser.takeoverStatus": "已接管 {time} · 登录状态会留在{name}的浏览器里",
   "botBrowser.statusWorking": "{name}正在使用浏览器",
   "botBrowser.statusIdle": "{name}用完了浏览器 · 10 分钟没用会自动关掉页面",
@@ -62,7 +62,7 @@ export const botBrowserZh = {
   "botBrowser.loadFailed":
     "这个页面没有打开（{error}），画面是空白的出错页。检查网络或代理设置后重新加载。",
   "botBrowser.loadBlocked":
-    "这个页面被 Pi Bot 拦下了（{error}），画面是空白的出错页。重新加载试试；还不行就检查联网设置。",
+    "这个页面被 Botler 拦下了（{error}），画面是空白的出错页。重新加载试试；还不行就检查联网设置。",
   "botBrowser.reloadPage": "重新加载",
   "botBrowser.paused": "画面已暂停",
   "botBrowser.unavailable": "这台电脑上暂时不能显示浏览器画面。",
@@ -116,19 +116,19 @@ export const botBrowserZh = {
   // Grey line when the extension cannot do one step. The model may switch to computer use, or
   // may not (the person can forbid it), so the line only says what is possible.
   "browserExtension.update.required":
-    "Pi Bot 浏览器插件需要更新才能做这一步（按快捷键、上传文件或等待网页请求）；更新前，这类步骤只能改用电脑操作。",
-  "browserExtension.update.how": "怎么更新",
+    "Botler 浏览器插件需要更新才能做这一步（按快捷键、上传文件或等待网页请求）；更新前，这类步骤只能改用电脑操作。",
+  "browserExtension.update.how": "打开新版扩展文件夹",
   "browserExtension.update.needsApproval":
-    "浏览器更新了 Pi Bot 插件，需要你在浏览器的扩展页面点一下「重新启用」同意新权限；在那之前，这类步骤只能改用电脑操作。",
-  "browserExtension.update.openPage": "打开插件页面",
+    "浏览器更新了 Botler 插件，需要你在浏览器的扩展页面点一下「重新启用」同意新权限；在那之前，这类步骤只能改用电脑操作。",
+  "browserExtension.update.openPage": "打开扩展文件夹",
   // Grey line when the extension stopped answering and reconnecting by itself did not work.
   "browserExtension.notResponding.line":
-    "你浏览器里的 Pi Bot 插件没有响应，自动重连没成功。这只影响刚才这一步，Bot 之后仍可以用你的浏览器。",
+    "你浏览器里的 Botler 插件没有响应，自动重连没成功。这只影响刚才这一步，Bot 之后仍可以用你的浏览器。",
   "browserExtension.notResponding.reconnect": "重新连接",
   "browserExtension.notResponding.connecting": "正在重新连接…",
   "browserExtension.notResponding.connected": "已重新连上，可以让 Bot 再试一次。",
   "browserExtension.notResponding.failed":
-    "还是没连上：请确认浏览器开着、Pi Bot 插件已启用，再点一次。",
+    "还是没连上：请确认浏览器开着、Botler 插件已启用，再点一次。",
   // Grey line when a dialog in the user's browser (a file picker, say) holds the Bot's tabs.
   "browserExtension.dialogOpen.line":
     "你浏览器里有个对话框（比如选择文件）挡住了 Bot 的标签页，关掉它 Bot 才能继续。",
@@ -136,20 +136,22 @@ export const botBrowserZh = {
   "browserExtension.dialogOpen.shown": "已调到前面，关掉对话框后让 Bot 再试一次。",
   "browserExtension.dialogOpen.failed": "没能调出那个窗口，请在浏览器里找到它并关掉对话框。",
   "browserExtension.install.description":
-    "装好后，Bot 可以在你的浏览器里用你已有的登录状态。它在自己的「Pi Bot」标签组里操作，提交表单时遵循你设置的权限。当前任务继续使用 Bot 自带的浏览器。",
-  "browserExtension.install.step.open": "在 {browser} 里打开 Pi Bot Browser 的商店页",
-  "browserExtension.install.step.add": "在商店页点「添加扩展」",
-  "browserExtension.install.step.addFirefox": "点「添加到 Firefox」，再在扩展按钮里允许访问网站",
+    "装好后，Bot 可以在你的浏览器里用你已有的登录状态。它在自己的「Botler」标签组里操作，提交表单时遵循你设置的权限。当前任务继续使用 Bot 自带的浏览器。",
+  "browserExtension.install.step.open": "打开扩展文件夹，再进入 {browser} 的扩展管理页面",
+  "browserExtension.install.step.add":
+    "开启开发者模式，选择「加载已解压的扩展程序」，选中刚打开的 chrome 文件夹",
+  "browserExtension.install.step.addFirefox":
+    "在 about:debugging 的「此 Firefox」中临时加载 manifest.json，重启后需要重新加载",
   "browserExtension.install.step.connect": "装好后会自动连上，之后的任务就用你的浏览器",
-  "browserExtension.install.open": "打开安装页",
+  "browserExtension.install.open": "打开扩展文件夹",
   "browserExtension.install.again": "再打开一次",
   "browserExtension.install.useBot": "继续用 Bot 浏览器",
-  "browserExtension.install.waiting": "已在 {browser} 里打开商店页，装好后这里会自动显示已连上。",
+  "browserExtension.install.waiting": "请在 {browser} 中加载扩展，连接后会自动更新。",
   "browserExtension.install.success": "已连上你的 {browser}",
   "browserExtension.install.successNote": "之后会优先用它；可在 设置 › 浏览器 里改回 Bot 浏览器。",
   "browserExtension.install.failed": "还没连上扩展",
   "browserExtension.install.failedNote":
-    "如果已经装好，打开浏览器的扩展按钮看看是否显示「已连接」；也可以再打开一次安装页。任务继续用 Bot 浏览器。",
+    "请在浏览器工具栏查看 Botler 扩展的连接状态。当前任务继续使用内置浏览器。",
   "browserExtension.install.never": "不再提示",
   "botBrowser.notice.tookUnderMinute": "你接管了不到 1 分钟",
   "botBrowser.notice.tookMinutes": "你接管了 {minutes} 分钟",
@@ -159,7 +161,7 @@ export const botBrowserZh = {
   // Page shown inside the Bot browser instead of a blank one ({host}, {error} are plain).
   "botBrowser.page.privateTitle": "已拦截：没有获准的本机或内网地址",
   "botBrowser.page.privateBody":
-    "{host} 指向这台电脑、内网地址或局域网里的设备。Bot 要打开内网页面（包括解析到内网 IP 的内部域名、路由器管理页等）时会先请你确认（可仅本次允许，或记住并随时撤销）；云元数据地址、Pi Bot 自身内部服务、未确认的内网地址和接管时手动输入的本机地址都不会打开。",
+    "{host} 指向这台电脑、内网地址或局域网里的设备。Bot 要打开内网页面（包括解析到内网 IP 的内部域名、路由器管理页等）时会先请你确认（可仅本次允许，或记住并随时撤销）；云元数据地址、Botler 自身内部服务、未确认的内网地址和接管时手动输入的本机地址都不会打开。",
   "botBrowser.page.notListedTitle": "已拦截：这个网站不在只允许访问的列表里",
   "botBrowser.page.notListedBody":
     "联网设置只允许访问列表里的网站，{host} 不在其中。需要的话，在设置 · 权限 · 联网里把它加进去。",
@@ -215,7 +217,7 @@ export const botBrowserEn: { [K in keyof typeof botBrowserZh]: string } = {
   "googleCompat.cancel": "Cancel",
   "googleCompat.bannerButton": "Turn on Google compatibility mode",
   "botBrowser.googleSigninRefused":
-    "Google doesn't allow signing in to a Google account from embedded browsers like this Bot browser. It isn't your account or password, and trying again won't get through. To use Google services, connect Google later through Pi Bot's official Google connection; to sign in to another site, use that site's own account or another sign-in option.",
+    "Google doesn't allow signing in to a Google account from embedded browsers like this Bot browser. It isn't your account or password, and trying again won't get through. To use Google services, connect Google later through Botler's official Google connection; to sign in to another site, use that site's own account or another sign-in option.",
   "botBrowser.takeoverStatus": "Taken over for {time} · Sign-ins stay in {name}'s browser",
   "botBrowser.statusWorking": "{name} is using the browser",
   "botBrowser.statusIdle": "{name} is done with the browser · Pages close after 10 minutes unused",
@@ -231,7 +233,7 @@ export const botBrowserEn: { [K in keyof typeof botBrowserZh]: string } = {
   "botBrowser.loadFailed":
     "This page didn't load ({error}), so the view shows a blank error page. Check the network or proxy settings, then reload.",
   "botBrowser.loadBlocked":
-    "Pi Bot stopped this page ({error}), so the view shows a blank error page. Try reloading; if that doesn't help, check the network settings.",
+    "Botler stopped this page ({error}), so the view shows a blank error page. Try reloading; if that doesn't help, check the network settings.",
   "botBrowser.reloadPage": "Reload",
   "botBrowser.paused": "View paused",
   "botBrowser.unavailable": "The browser view isn't available on this computer yet.",
@@ -282,18 +284,18 @@ export const botBrowserEn: { [K in keyof typeof botBrowserZh]: string } = {
   "botBrowser.notice.handBackSignedIn": "{took} (signed in to {sites}) · Handed back to {name}",
   "browserExtension.install.title": "Let the Bot use your {browser}?",
   "browserExtension.update.required":
-    "The Pi Bot browser extension needs an update for this step (shortcuts, uploads or waiting for a page request); until then, such steps can only use computer use.",
-  "browserExtension.update.how": "How to update",
+    "The Botler browser extension needs an update for this step (shortcuts, uploads or waiting for a page request); until then, such steps can only use computer use.",
+  "browserExtension.update.how": "Open the updated extension folder",
   "browserExtension.update.needsApproval":
-    "Your browser updated the Pi Bot extension and needs you to choose “Re-enable” on its extensions page to accept the new permission; until then, such steps can only use computer use.",
-  "browserExtension.update.openPage": "Open the extension page",
+    "Your browser updated the Botler extension and needs you to choose “Re-enable” on its extensions page to accept the new permission; until then, such steps can only use computer use.",
+  "browserExtension.update.openPage": "Open extension folder",
   "browserExtension.notResponding.line":
-    "The Pi Bot extension in your browser stopped answering, and reconnecting by itself did not work. Only that step is affected; the Bot can still use your browser afterwards.",
+    "The Botler extension in your browser stopped answering, and reconnecting by itself did not work. Only that step is affected; the Bot can still use your browser afterwards.",
   "browserExtension.notResponding.reconnect": "Reconnect",
   "browserExtension.notResponding.connecting": "Reconnecting…",
   "browserExtension.notResponding.connected": "Reconnected. You can ask the Bot to try again.",
   "browserExtension.notResponding.failed":
-    "Still not connected: check that the browser is open and the Pi Bot extension is enabled, then try again.",
+    "Still not connected: check that the browser is open and the Botler extension is enabled, then try again.",
   "browserExtension.dialogOpen.line":
     "A dialog in your browser (such as a file picker) is blocking the Bot's tab. Close it so the Bot can go on.",
   "browserExtension.dialogOpen.show": "Show that window",
@@ -302,23 +304,25 @@ export const botBrowserEn: { [K in keyof typeof botBrowserZh]: string } = {
   "browserExtension.dialogOpen.failed":
     "Couldn't bring that window forward. Find it in your browser and close the dialog.",
   "browserExtension.install.description":
-    "With the extension, Bots can use your existing sign-ins in your browser. They work in their own Pi Bot tab group and follow your permissions when submitting forms. This task continues in the built-in Bot browser.",
-  "browserExtension.install.step.open": "Open Pi Bot Browser’s store page in {browser}",
-  "browserExtension.install.step.add": "Choose the store’s add or install button",
+    "With the extension, Bots can use your existing sign-ins in your browser. They work in their own Botler tab group and follow your permissions when submitting forms. This task continues in the built-in Bot browser.",
+  "browserExtension.install.step.open":
+    "Open the extension folder and go to the extensions page in {browser}",
+  "browserExtension.install.step.add":
+    "Enable developer mode and use Load unpacked to select the chrome folder",
   "browserExtension.install.step.addFirefox":
-    "Choose “Add to Firefox”, then allow website access from the extension button",
+    "In about:debugging → This Firefox, temporarily load manifest.json. Repeat after restarting Firefox",
   "browserExtension.install.step.connect": "It connects by itself; later tasks use your browser",
-  "browserExtension.install.open": "Open the store page",
+  "browserExtension.install.open": "Open extension folder",
   "browserExtension.install.again": "Open it again",
   "browserExtension.install.useBot": "Keep using the Bot browser",
   "browserExtension.install.waiting":
-    "The store page is open in {browser}. This changes to connected once the extension is added.",
+    "Load the extension in {browser}. This status updates when it connects.",
   "browserExtension.install.success": "Your {browser} is connected",
   "browserExtension.install.successNote":
-    "Pi Bot will use it from now on. Change this in Settings › Browser.",
+    "Botler will use it from now on. Change this in Settings › Browser.",
   "browserExtension.install.failed": "The extension hasn’t connected yet",
   "browserExtension.install.failedNote":
-    "If you added it, check that its toolbar button says Connected, or open the store page again. This task continues in the Bot browser.",
+    "Check the Botler extension in your browser toolbar. This task continues in the built-in browser.",
   "browserExtension.install.never": "Don’t ask again",
   "botBrowser.notice.tookUnderMinute": "You took over for less than a minute",
   "botBrowser.notice.tookMinutes": "You took over for {minutes} min",
@@ -327,7 +331,7 @@ export const botBrowserEn: { [K in keyof typeof botBrowserZh]: string } = {
   "botBrowser.notice.someone": "the Bot",
   "botBrowser.page.privateTitle": "Blocked: a local or private address that wasn't allowed",
   "botBrowser.page.privateBody":
-    "{host} points to this computer, an intranet address, or a device on your local network. Before the Bot opens a private-network page (including internal domains that resolve to a private IP or a router admin page), it asks for your approval (allow for this task or remember and revoke anytime). Cloud metadata endpoints, Pi Bot's own internal services, unapproved private addresses, and local addresses typed during a takeover remain blocked.",
+    "{host} points to this computer, an intranet address, or a device on your local network. Before the Bot opens a private-network page (including internal domains that resolve to a private IP or a router admin page), it asks for your approval (allow for this task or remember and revoke anytime). Cloud metadata endpoints, Botler's own internal services, unapproved private addresses, and local addresses typed during a takeover remain blocked.",
   "botBrowser.page.notListedTitle": "Blocked: this website isn't on the allowed list",
   "botBrowser.page.notListedBody":
     "Network settings only allow the websites on the list, and {host} isn't one of them. You can add it in Settings · Permissions · Network.",

@@ -304,10 +304,10 @@ try {
     noPromptTemplates: true,
     noThemes: true,
     noContextFiles: true,
-    systemPrompt: "Pi Bot probe",
+    systemPrompt: "Botler probe",
   });
   await defaultLoader.reload();
-  assert.equal(defaultLoader.getSystemPrompt(), "Pi Bot probe");
+  assert.equal(defaultLoader.getSystemPrompt(), "Botler probe");
   assert.deepEqual(defaultLoader.getExtensions().extensions, []);
   assert.deepEqual(defaultLoader.getSkills().skills, []);
   assert.deepEqual(defaultLoader.getPrompts().prompts, []);
@@ -322,7 +322,7 @@ try {
     getPrompts: () => ({ prompts: [], diagnostics: [] }),
     getThemes: () => ({ themes: [], diagnostics: [] }),
     getAgentsFiles: () => ({ agentsFiles: [] }),
-    getSystemPrompt: () => "Pi Bot probe",
+    getSystemPrompt: () => "Botler probe",
     getSystemPromptSource: () => undefined,
     getAppendSystemPrompt: () => [],
     getAppendSystemPromptSources: () => [],

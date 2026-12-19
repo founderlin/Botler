@@ -1,4 +1,4 @@
-/* Lively primitives. Colours come from theme tokens only. */
+/* Icons are neutral. Reserve colour for status, warnings and destructive actions. */
 .tile {
   --tile: var(--text2);
   display: inline-grid;
@@ -7,8 +7,8 @@
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  color: var(--on-tone);
-  background: var(--tile);
+  color: var(--paper-muted);
+  background: transparent;
 }
 .tile[data-size="sm"] {
   width: 18px;
@@ -20,50 +20,18 @@
   height: 32px;
   border-radius: 10px;
 }
-.tile[data-tone="orange"],
-.chip[data-tone="orange"] {
-  --tile: var(--avatar-orange);
-  --tint: var(--ink-orange);
+.tile[data-tone="red"] {
+  color: var(--danger);
 }
-.tile[data-tone="amber"],
-.chip[data-tone="amber"] {
-  --tile: var(--avatar-amber);
-  --tint: var(--ink-amber);
-}
-.tile[data-tone="blue"],
-.chip[data-tone="blue"] {
-  --tile: var(--avatar-blue);
-  --tint: var(--ink-blue);
-}
-.tile[data-tone="violet"],
-.chip[data-tone="violet"] {
-  --tile: var(--avatar-violet);
-  --tint: var(--ink-violet);
-}
-.tile[data-tone="pink"],
-.chip[data-tone="pink"] {
-  --tile: var(--avatar-pink);
-  --tint: var(--ink-pink);
-}
-.tile[data-tone="teal"],
-.chip[data-tone="teal"] {
-  --tile: var(--avatar-teal);
-  --tint: var(--ink-teal);
-}
-.tile[data-tone="green"],
-.chip[data-tone="green"] {
-  --tile: var(--avatar-green);
-  --tint: var(--ink-green);
-}
-.tile[data-tone="red"],
 .chip[data-tone="red"] {
-  --tile: var(--danger);
   --tint: var(--danger);
 }
-.tile[data-tone="neutral"] {
-  --tile: var(--text2);
+.chip[data-tone="green"] {
+  --tint: var(--ok);
 }
-
+.chip[data-tone="amber"] {
+  --tint: var(--warn);
+}
 .dot {
   display: inline-block;
   flex: none;

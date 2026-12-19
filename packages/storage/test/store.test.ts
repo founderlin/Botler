@@ -96,14 +96,14 @@ it.each([false, true])(
 
 describe("resolveDataDir", () => {
   it.each([
-    ["darwin", false, {}, "/home/test/Library/Application Support/Pi Bot"],
-    ["darwin", true, {}, "/home/test/Library/Application Support/Pi Bot Dev"],
-    ["linux", false, {}, "/home/test/.local/share/pi-bot"],
-    ["linux", true, {}, "/home/test/.local/share/pi-bot-dev"],
-    ["linux", false, { XDG_DATA_HOME: "/xdg" }, "/xdg/pi-bot"],
-    ["linux", true, { XDG_DATA_HOME: "/xdg" }, "/xdg/pi-bot-dev"],
-    ["win32", false, { APPDATA: "C:\\Roaming" }, "C:\\Roaming\\Pi Bot"],
-    ["win32", true, { APPDATA: "C:\\Roaming" }, "C:\\Roaming\\Pi Bot Dev"],
+    ["darwin", false, {}, "/home/test/Library/Application Support/Botler"],
+    ["darwin", true, {}, "/home/test/Library/Application Support/Botler Dev"],
+    ["linux", false, {}, "/home/test/.local/share/botler"],
+    ["linux", true, {}, "/home/test/.local/share/botler-dev"],
+    ["linux", false, { XDG_DATA_HOME: "/xdg" }, "/xdg/botler"],
+    ["linux", true, { XDG_DATA_HOME: "/xdg" }, "/xdg/botler-dev"],
+    ["win32", false, { APPDATA: "C:\\Roaming" }, "C:\\Roaming\\Botler"],
+    ["win32", true, { APPDATA: "C:\\Roaming" }, "C:\\Roaming\\Botler Dev"],
   ] as const)("%s dev=%s env=%j", (platform, dev, env, expected) => {
     const frozenEnv = Object.freeze(env);
     expect(resolveDataDir({ platform, dev, env: frozenEnv, homedir: "/home/test" })).toBe(expected);
@@ -111,7 +111,7 @@ describe("resolveDataDir", () => {
 
   it.each([false, true])("uses the Windows roaming fallback dev=%s", (dev) => {
     expect(resolveDataDir({ platform: "win32", dev, env: {}, homedir: "C:\\Users\\test" })).toBe(
-      `C:\\Users\\test\\AppData\\Roaming\\${dev ? "Pi Bot Dev" : "Pi Bot"}`,
+      `C:\\Users\\test\\AppData\\Roaming\\${dev ? "Botler Dev" : "Botler"}`,
     );
   });
 
@@ -159,6 +159,23 @@ describe("database and migrations", () => {
       "bot_messages",
       "bot_sessions",
       "bot_workplace",
+      "botler_activity",
+      "botler_approval",
+      "botler_availability",
+      "botler_block",
+      "botler_decision",
+      "botler_dependency",
+      "botler_draft",
+      "botler_estimate",
+      "botler_evidence",
+      "botler_grant",
+      "botler_inbox",
+      "botler_material",
+      "botler_outbox",
+      "botler_route",
+      "botler_simulation",
+      "botler_watch",
+      "botler_work",
       "bots",
       "budget_events",
       "builtin_bot_baselines",
@@ -379,8 +396,8 @@ describe("database and migrations", () => {
       "worktree_allocations",
     ]);
     const versions = db.prepare("SELECT * FROM schema_migrations").all();
-    expect(versions).toHaveLength(211);
-    expect(versions.at(-1)?.version).toBe(311);
+    expect(versions).toHaveLength(214);
+    expect(versions.at(-1)?.version).toBe(901);
     expect(versions[0]?.version).toBe(1);
     expect(String(versions[0]?.applied_at)).toMatch(/Z$/);
     const bot = new BotsRepo(db).ensureMainBot();
@@ -553,18 +570,18 @@ describe("repositories", () => {
     expect(() => settings.set({ language: "invalid", theme: "light" } as never)).toThrow();
     expect(settings.get().theme).toBe("dark");
     expect(settings.remove("theme")).toBe(true);
-    expect(settings.get().theme).toBe("system");
+    expect(settings.get().theme).toBe("light");
     expect(settings.remove("theme")).toBe(false);
     expect(db.prepare("SELECT value FROM settings WHERE key = 'language'").get()?.value).toBe(
       '"zh"',
     );
   });
 
-  it("ensures Pi once and preserves later model, avatar and persona edits", () => {
+  it("ensures Botler once and preserves later model, avatar and persona edits", () => {
     const bots = new BotsRepo(db);
     const pi = bots.ensureMainBot("test persona");
     expect(pi).toMatchObject({
-      name: "Pi",
+      name: "Botler",
       isMain: true,
       avatarShape: "blob",
       avatarColor: "violet",
@@ -927,7 +944,7 @@ describe("repositories", () => {
         baseUrl: "http://127.0.0.1:11434/v1",
         api: "openai-completions",
         models: [{ id: "local-model", maxTokens: 2048 }],
-        headers: { "X-Client": "Pi Bot" },
+        headers: { "X-Client": "Botler" },
         compat: { supportsDeveloperRole: false },
       },
     });

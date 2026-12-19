@@ -1,10 +1,10 @@
 import { SecretsPage } from "@pibot/credentials/ui";
 import { ConnectorsPage } from "@pibot/plugins/ui";
 import { useNavigation, useRpc, useSettings } from "@pibot/renderer-kit";
-import { RoutinesPage } from "@pibot/routines/ui";
 import { SkillCopyEditor, SkillDetailExtras, SkillWriter, TeachPage } from "@pibot/skills/ui";
 import { useRef } from "react";
 import { AuditLog } from "../audit/index.tsx";
+import { Workbench } from "../botler/Workbench.tsx";
 import { GroupChat } from "../group/index.tsx";
 import { Sidebar } from "../sidebar/index.tsx";
 import { Inbox } from "../workspace/inbox/Inbox.tsx";
@@ -21,13 +21,21 @@ export function ChatScreen() {
   if (groupScope.current.peer !== peer)
     groupScope.current = { peer, revision: groupScope.current.revision + 1 };
   const { t, settings } = useSettings();
+  const workbench =
+    view.name === "botler-home" ||
+    view.name === "botler-work" ||
+    view.name === "botler-records" ||
+    view.name === "routines"
+      ? view.name
+      : undefined;
   const retainedDm = view.name === "chat" && !view.groupId;
   const retainedPeer = useRef(peer);
   if (peer) retainedPeer.current = peer;
   const target = { botId: view.botId, topicId: view.topicId, draftId: view.draftId };
   return (
     <div className={styles.shell} data-chat-font={settings?.chatFontSize ?? "medium"}>
-      <Sidebar />
+      {!workbench && <Sidebar />}
+      <Workbench view={workbench} />
       {retainedPeer.current && retainedDm && (
         <div className={styles.chatViewport} hidden={view.name !== "chat"}>
           <MessageReplyProvider key={JSON.stringify(target)}>
@@ -54,13 +62,11 @@ export function ChatScreen() {
             />
           )}
         />
-      ) : view.name === "routines" ? (
-        <RoutinesPage />
       ) : !peer && (!retainedDm || !retainedPeer.current) ? (
         <main className={workspaceStyles.placeholder}>
           <p role="status">{t("workspace.brainUnavailable")}</p>
         </main>
-      ) : view.name === "inbox" ? (
+      ) : workbench ? null : view.name === "inbox" ? (
         <Inbox close={closeWorkspace} />
       ) : view.name === "teach" && view.botId && peer ? (
         <TeachPage key={view.botId} botId={view.botId} peer={peer} />

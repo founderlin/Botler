@@ -47,7 +47,7 @@ export function NetworkProxySettings({ focus = false }: { focus?: boolean } = {}
   const [address, setAddress] = useState("");
   const [testResult, setTestResult] = useState<MethodResults["network.test"]>();
   // The proxy this computer already uses, offered only while nothing is saved; the user's own
-  // switch or Enter saves it, so Pi Bot never starts routing through it by itself.
+  // switch or Enter saves it, so Botler never starts routing through it by itself.
   const [suggested, setSuggested] = useState<string>();
   useEffect(() => {
     let live = true;

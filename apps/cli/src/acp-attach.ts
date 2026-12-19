@@ -63,9 +63,9 @@ export async function runAcpAttach() {
       code === "version_mismatch"
         ? " (build this checkout first: pnpm build)"
         : code === "app_not_running"
-          ? " (open Pi Bot first, or use --data for standalone mode)"
+          ? " (open Botler first, or use --data for standalone mode)"
           : "";
-    process.stderr.write(`pibot acp: ${code}${hint}\n`);
+    process.stderr.write(`botler acp: ${code}${hint}\n`);
     return 1;
   } finally {
     process.off("SIGINT", interrupt);

@@ -43,7 +43,7 @@ export interface NativeMessageBridge {
   close(): Promise<void>;
 }
 
-/** Bridges the browser's stdio stream to an already authenticated Pi Bot transport. */
+/** Bridges the browser's stdio stream to an already authenticated Botler transport. */
 export function createNativeMessageBridge(options: {
   input: Readable;
   output: Writable;

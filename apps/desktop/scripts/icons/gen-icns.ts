@@ -1,7 +1,9 @@
 // Write standard PNG-backed ICNS slots without depending on the host's iconutil service.
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { dockLogos, renderDock } from "./logo-source.ts";
 
 const build = fileURLToPath(new URL("../../build/", import.meta.url));
 // Include both logical sizes and Retina slots, preserving each PNG's alpha channel.
@@ -18,6 +20,17 @@ const slots = [
   ["ic13", 256],
   ["ic14", 512],
 ] as const;
+// The installed hat and the selected running icon must have exactly the same silhouette.
+const directory = join(build, "icons", "mac");
+mkdirSync(directory, { recursive: true });
+const resources = join(build, "..", "resources", "botler");
+mkdirSync(resources, { recursive: true });
+for (const logo of dockLogos) {
+  writeFileSync(join(resources, `dock-${logo}.png`), renderDock(logo, 1024));
+}
+for (const size of new Set(slots.map(([, size]) => size))) {
+  writeFileSync(join(directory, `${size}x${size}.png`), renderDock("hat", size));
+}
 const chunks = slots.map(([type, size]) => {
   const png = readFileSync(join(build, "icons", "mac", `${size}x${size}.png`));
   const header = Buffer.alloc(8);

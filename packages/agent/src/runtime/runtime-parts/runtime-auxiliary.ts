@@ -23,11 +23,58 @@ export function createAuxiliaryOperations({
   | "generateGroupStarters"
   | "draftCommitMessage"
   | "draftSkill"
+  | "draftStructured"
   | "draftMemories"
   | "quoteMemoryDraft"
   | "translateStrings"
 > {
   return {
+    async draftStructured(request) {
+      const timeoutMs = 20_000;
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(timeoutMs)]);
+      try {
+        signal.throwIfAborted();
+        const { runtime } = await buildRuntime();
+        const fits = (candidate: { maxTokens: number; contextWindow: number }) =>
+          textTokens(request.instruction) +
+            textTokens(request.text) +
+            Math.min(candidate.maxTokens, 1536) <
+          candidate.contextWindow;
+        const model = await auxiliaryModel(
+          runtime,
+          request.model,
+          "structured_draft",
+          signal,
+          fits,
+        );
+        signal.throwIfAborted();
+        if (!fits(model)) throw new AgentError("context_too_large");
+        const result = await runtime.completeSimple(
+          model,
+          {
+            systemPrompt: request.instruction,
+            messages: [{ role: "user", content: request.text, timestamp: Date.now() }],
+          },
+          {
+            signal,
+            maxTokens: Math.min(1536, model.maxTokens),
+            maxRetries: 0,
+            timeoutMs,
+            cacheRetention: "none",
+          },
+        );
+        signal.throwIfAborted();
+        if (result.stopReason !== "stop") throw new AgentError("provider_error");
+        const text = result.content
+          .flatMap((part) => (part.type === "text" ? [part.text] : []))
+          .join("")
+          .trim();
+        return JSON.parse(text.replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1")) as unknown;
+      } catch (error) {
+        throw new AgentError(signal.aborted ? "aborted" : mapAgentError(error));
+      }
+    },
+
     async transformMessage(request) {
       const toolInput = request.kind === "tool_input_translation";
       const timeoutMs = toolInput ? 8_000 : 90_000;

@@ -28,8 +28,8 @@ export function registerPiHealth(ctx: CapabilityContext, handle: RegisterRpc) {
         : {
             text: say(
               context.language,
-              "只有默认 Pi 在和用户的私聊里能用",
-              "Only the default Pi can use this, in its own chat with the person",
+              "只有默认 Botler 在和用户的私聊里能用",
+              "Only the default Botler can use this, in its own chat with the person",
             ),
             isError: true,
           };

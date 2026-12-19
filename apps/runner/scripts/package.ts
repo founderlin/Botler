@@ -133,7 +133,8 @@ async function packageTarget(
       join(resources, "THIRD_PARTY_NOTICES.md"),
     );
     const { main } = await bundleRunner(repo, directory, temporary, versions.app, fixture);
-    const executableName = target.platform === "win32" ? "pibot.exe" : "pibot";
+    const executableName =
+      target.platform === "win32" ? (fixture ? "pibot.exe" : "botler.exe") : "pibot";
     const executable = join(directory, executableName);
     const config = join(temporary, "sea-config.json");
     await writeFile(
@@ -152,11 +153,11 @@ async function packageTarget(
     await command(process.execPath, ["--build-sea", config], repo);
     if (target.platform === "win32") await brandWindowsExecutable(executable, repo, versions.app);
     if (target.platform !== "win32") await chmod(executable, 0o755);
-    // macOS ships as Pi Bot Runner.app (LSUIElement tray, login item, permission prompts that name
+    // macOS ships as Botler Runner.app (LSUIElement tray, login item, permission prompts that name
     // it); a fixture package keeps the bare layout its probes call. One copy of the resources only.
     const macApp = target.platform === "darwin" && !fixture;
-    const bundle = join(directory, "Pi Bot Runner.app");
-    const shippedPath = macApp ? "Pi Bot Runner.app/Contents/MacOS/runner-core" : executableName;
+    const bundle = join(directory, "Botler Runner.app");
+    const shippedPath = macApp ? "Botler Runner.app/Contents/MacOS/runner-core" : executableName;
     // The runtime check compares this exact list with the digest built into the executable.
     const resourceList = macApp ? await resourceManifest(directory) : undefined;
     if (macApp) {
@@ -244,8 +245,8 @@ for (const target of options.targets) {
       version,
       repo,
       makensis: options.makensis,
-      // Single executable: the installer checks for and launches pibot.exe, not the old pibot.cmd.
-      executable: "pibot.exe",
+      // Single executable: the installer checks for and launches botler.exe, not the old pibot.cmd.
+      executable: options.fixture ? "pibot.exe" : "botler.exe",
     });
   else if (target.platform === "linux")
     await buildLinuxInstallers({

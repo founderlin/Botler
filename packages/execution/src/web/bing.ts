@@ -129,7 +129,7 @@ export async function bingSearch(
   const headers = {
     accept: "text/html",
     "accept-encoding": "identity",
-    "user-agent": "PiBot/1.0 (HTML search)",
+    "user-agent": "Botler/1.0 (HTML search)",
   };
   try {
     signal.throwIfAborted();

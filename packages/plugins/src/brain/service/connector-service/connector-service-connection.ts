@@ -134,7 +134,7 @@ export function buildTargetStep(
     if (platforms.length > 0 && !platforms.includes(this.deps.platform ?? process.platform))
       throw new ConnectorOpenError(
         "unsupported_platform",
-        "Pi Bot application is not supported on this platform",
+        "Botler application is not supported on this platform",
       );
   }
   const mcp = this.registry.fromInstallation(installation)?.mcp;

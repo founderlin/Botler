@@ -13,8 +13,6 @@ import {
 } from "@pibot/renderer-kit";
 import { type ReactNode, useCallback, useRef, useState } from "react";
 
-import { useStartupDisplay } from "./startup-display.tsx";
-
 function returnTarget(view: View): View {
   const target = { ...view };
   delete target.focus;
@@ -24,13 +22,7 @@ function returnTarget(view: View): View {
 }
 
 export function NavigationProvider({ children }: { children: ReactNode }) {
-  const cached = useStartupDisplay()?.snapshot?.conversation;
-  const [view, setView] = useState<View>(() => ({
-    name: "chat",
-    botId: cached?.botId,
-    groupId: cached?.groupId,
-    topicId: cached?.topicId,
-  }));
+  const [view, setView] = useState<View>({ name: "botler-home" });
   const [settingsOverlay, setSettingsOverlay] = useState<SettingsOverlay>();
   const [dialog, setDialog] = useState<ShellDialog>();
   const [revisions, setRevisions] = useState<Readonly<Record<string, number>>>({});

@@ -35,7 +35,7 @@ type HistoryMessage = ChatScreenModel["state"]["messages"][number];
 
 /**
  * What an empty chat offers: a role's or an image Bot's own starters; for an ordinary Bot with a
- * model, the four cards only Pi Bot can do (without a model the composer's "set up a model" line is
+ * model, the four cards only Botler can do (without a model the composer's "set up a model" line is
  * the next step, so nothing competes with it). An external agent keeps the plain suggestions.
  */
 function welcomeKind({ state, starters, model }: ChatScreenModel) {
@@ -93,7 +93,7 @@ function turnPositions(list: readonly HistoryMessage[]) {
   return result;
 }
 
-export function renderChatHistory(screen: ChatScreenModel) {
+export function renderChatHistory(screen: ChatScreenModel, brief = false) {
   const {
     t,
     controller,
@@ -151,7 +151,8 @@ export function renderChatHistory(screen: ChatScreenModel) {
         <div
           ref={messageContent}
           className={styles.messages}
-          style={userBubbleStyle(state.bot?.avatarColor)}
+          data-brief={brief || undefined}
+          style={brief ? undefined : userBubbleStyle(state.bot?.avatarColor)}
         >
           {(state.loading || state.metadataRetrying) && (
             <p className={styles.notice} role="status">

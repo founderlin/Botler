@@ -21,7 +21,7 @@ const PROBE = "pibot-keyring-readiness-v1";
 export function createSecureStorage(
   storage: StorageCipher,
   logger: Pick<Logger, "info">,
-  options: { platform: NodeJS.Platform; health?: StorageHealth },
+  options: { platform: NodeJS.Platform; health?: StorageHealth; permitted?(): boolean },
 ) {
   const { health } = options;
   const lifetime = new AbortController();
@@ -40,7 +40,8 @@ export function createSecureStorage(
   // The session gate protects the provider's first key fetch, which Chromium caches. Once that
   // fetch succeeded, a locked screen or a resigned session must not refuse encryption: the
   // keychain still serves an already-authorized app, and night routines depend on it.
-  const gated = () => !!health && !validated && !health.ready();
+  const gated = () =>
+    options.permitted?.() === false || (!!health && !validated && !health.ready());
   async function run<T>(
     method: string,
     effect: "read" | "write",

@@ -68,10 +68,19 @@ export type ChannelTarget = z.infer<typeof ChannelTargetSchema>;
  * The owner can reach every Bot and group and approve; an authorized person reaches only what the
  * owner allowed (default: Pi only) and never approves.
  */
+export const ChannelPreferredName = z
+  .string()
+  .trim()
+  .max(40)
+  .regex(/^[\p{L}\p{M}\p{N} .·'-]*$/u);
+export const FeishuJoinedAt = z.iso
+  .datetime({ local: true, precision: -1 })
+  .refine((value) => !value.endsWith("Z") && Date.parse(`${value}:00+08:00`) > 0);
 export const ChannelPersonSchema = z.strictObject({
   id: IdSchema,
   accountId: IdSchema,
   displayName: z.string().max(200),
+  preferredName: ChannelPreferredName.optional(),
   /** True when the platform has supplied only an account identifier. */
   nameUnresolved: z.literal(true).optional(),
   role: z.enum(["owner", "authorized"]),
@@ -109,6 +118,7 @@ export const ChannelConversationSchema = z.strictObject({
   /** Group only: people in it who may direct Bots (in addition to the owner). */
   directors: z.array(IdSchema).max(200),
   lastMessageAt: z.iso.datetime().nullable(),
+  feishuJoinedAt: FeishuJoinedAt.optional(),
 });
 export type ChannelConversation = z.infer<typeof ChannelConversationSchema>;
 

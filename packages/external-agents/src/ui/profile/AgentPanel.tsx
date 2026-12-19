@@ -283,7 +283,7 @@ export function AgentPanel({ botId, conversationId }: { botId: string; conversat
               {t(
                 detected?.adapter?.installed
                   ? "externalAgents.settings.remove"
-                  : // The Bot was made with an older pinned adapter: Pi Bot's update brought a new one.
+                  : // The Bot was made with an older pinned adapter: Botler's update brought a new one.
                     bot.adapterVersion && bot.adapterVersion !== adapter.version
                     ? "externalAgents.settings.update"
                     : "externalAgents.settings.download",

@@ -4,7 +4,7 @@ import { Button, IconTile } from "@pibot/ui";
 import { useCommandPause } from "../../app/command-pause.ts";
 
 /**
- * Commands are paused because Pi Bot could not confirm a previous command stopped. The brain
+ * Commands are paused because Botler could not confirm a previous command stopped. The brain
  * releases the pause only with proof, so "Check again" asks for one more check and never forces it.
  */
 export function CommandPauseBanner({ className }: { className?: string }) {

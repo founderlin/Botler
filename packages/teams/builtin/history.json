@@ -3434,6 +3434,40 @@
             }
           }
         }
+      ],
+      "25": [
+        {
+          "thinkingLevel": "low",
+          "permissionOverrides": {
+            "run_command": "never"
+          },
+          "norms": {
+            "zh": "4ffe4acfc60d9a69",
+            "en": "5797d994cacc4166"
+          },
+          "skills": {
+            "research-report": {
+              "zh": "eb8cc1e1a796feb3",
+              "en": "b7e30ab01dac3db9"
+            },
+            "competitive-analysis": {
+              "zh": "504f659abd6dd62c",
+              "en": "5b2d8be0c2604a6d"
+            },
+            "source-notes": {
+              "zh": "359ab4567634dda3",
+              "en": "47fb2732bb6404c0"
+            },
+            "periodic-brief": {
+              "zh": "415caea393627a7c",
+              "en": "5a4d03f9f668a785"
+            },
+            "fact-check": {
+              "zh": "78573270abec6929",
+              "en": "15423bd1612cd6bb"
+            }
+          }
+        }
       ]
     },
     "social-media": {
@@ -4718,6 +4752,44 @@
             }
           }
         }
+      ],
+      "12": [
+        {
+          "thinkingLevel": "low",
+          "permissionOverrides": {
+            "run_command": "always"
+          },
+          "norms": {
+            "zh": "bbc5695d3775ca9d",
+            "en": "42a4982706880ad1"
+          },
+          "skills": {
+            "deck-storyline": {
+              "zh": "b016e6e50e3cfccc",
+              "en": "fffc2da8cf292aa7"
+            },
+            "deck-design-review": {
+              "zh": "e7142fafb6bd898a",
+              "en": "d967dfd019d2a509"
+            },
+            "deck-from-document": {
+              "zh": "f25caa35fa46a45e",
+              "en": "a7012e3b20ff941f"
+            },
+            "deck-polish": {
+              "zh": "d03db6d350d4a9b1",
+              "en": "43fd06c4d9f6a8a9"
+            },
+            "courseware-interaction": {
+              "zh": "6abef8f1a066fc39",
+              "en": "886300d30045cc69"
+            },
+            "deck-review": {
+              "zh": "0a3d188df39cbbd2",
+              "en": "e1aea4c492020183"
+            }
+          }
+        }
       ]
     },
     "plugin-builder": {
@@ -4869,6 +4941,28 @@
             "plugin-review": {
               "zh": "2b71e98a7a122e32",
               "en": "c35196ca76616bff"
+            }
+          }
+        }
+      ],
+      "9": [
+        {
+          "thinkingLevel": "low",
+          "permissionOverrides": {
+            "run_command": "always"
+          },
+          "norms": {
+            "zh": "91c7a52b63cb5642",
+            "en": "cd82926c779dc756"
+          },
+          "skills": {
+            "plugin-building": {
+              "zh": "46be3c226ec120ed",
+              "en": "ee08bf01cd1feacc"
+            },
+            "plugin-review": {
+              "zh": "dc9f56fcf6d63470",
+              "en": "80065a76cd61425b"
             }
           }
         }
@@ -5142,6 +5236,33 @@
             "media-desk-produce": {
               "zh": "c4efe3866185681a",
               "en": "e5cfbe62bb2e3ca2"
+            },
+            "media-desk-review": {
+              "zh": "c0d8905753c89517",
+              "en": "78c2a449320809ff"
+            },
+            "media-desk-style": {
+              "zh": "f9e04c088fc730d0",
+              "en": "3cf3fbdc57a9d8dd"
+            }
+          }
+        }
+      ],
+      "4": [
+        {
+          "thinkingLevel": "low",
+          "permissionOverrides": {
+            "run_command": "never",
+            "send_out": "never"
+          },
+          "norms": {
+            "zh": "0e8f2b4ce1ecd020",
+            "en": "c19d5f5e286dc508"
+          },
+          "skills": {
+            "media-desk-produce": {
+              "zh": "2403b9c8378c9cff",
+              "en": "dab5c3069fabd378"
             },
             "media-desk-review": {
               "zh": "c0d8905753c89517",
@@ -6916,6 +7037,12 @@
           "zh": "648b2ef267dfa928",
           "en": "8752aa132dc84aae"
         }
+      ],
+      "8": [
+        {
+          "zh": "eb8cc1e1a796feb3",
+          "en": "b7e30ab01dac3db9"
+        }
       ]
     },
     "source-notes": {
@@ -7268,6 +7395,12 @@
           "zh": "b93d22050ef03877",
           "en": "ae62f0645da45bd2"
         }
+      ],
+      "3": [
+        {
+          "zh": "f25caa35fa46a45e",
+          "en": "a7012e3b20ff941f"
+        }
       ]
     },
     "deck-polish": {
@@ -7281,6 +7414,12 @@
         {
           "zh": "8d98ad921439eb8f",
           "en": "409f03883e1815fb"
+        }
+      ],
+      "4": [
+        {
+          "zh": "d03db6d350d4a9b1",
+          "en": "43fd06c4d9f6a8a9"
         }
       ]
     },
@@ -7334,6 +7473,12 @@
           "zh": "06f563e40293f72d",
           "en": "c982eed158e46c24"
         }
+      ],
+      "7": [
+        {
+          "zh": "46be3c226ec120ed",
+          "en": "ee08bf01cd1feacc"
+        }
       ]
     },
     "plugin-review": {
@@ -7353,6 +7498,12 @@
         {
           "zh": "2b71e98a7a122e32",
           "en": "c35196ca76616bff"
+        }
+      ],
+      "5": [
+        {
+          "zh": "dc9f56fcf6d63470",
+          "en": "80065a76cd61425b"
         }
       ]
     },
@@ -7483,6 +7634,12 @@
         {
           "zh": "c4efe3866185681a",
           "en": "e5cfbe62bb2e3ca2"
+        }
+      ],
+      "5": [
+        {
+          "zh": "2403b9c8378c9cff",
+          "en": "dab5c3069fabd378"
         }
       ]
     },

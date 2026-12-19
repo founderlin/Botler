@@ -542,6 +542,7 @@ export function createAgentRuntime(deps: AgentRuntimeDeps): AgentRuntime {
     generateGroupStarters: auxiliary.generateGroupStarters,
     draftCommitMessage: auxiliary.draftCommitMessage,
     draftSkill: auxiliary.draftSkill,
+    draftStructured: auxiliary.draftStructured,
     quoteMemoryDraft: auxiliary.quoteMemoryDraft,
     draftMemories: auxiliary.draftMemories,
     translateStrings: auxiliary.translateStrings,

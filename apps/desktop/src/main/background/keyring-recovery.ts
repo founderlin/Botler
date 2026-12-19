@@ -80,7 +80,7 @@ export function createKeyringRecovery(deps: {
   let deferredSince: number | undefined;
   let noticed = false;
   // Timeouts can simply mean the user is answering an OS keyring password/unlock dialog; only a
-  // real failure may surface a manual "please restart Pi Bot" notice.
+  // real failure may surface a manual "please restart Botler" notice.
   let noticeAllowed = false;
   // This platform cannot restart its owner itself; only the user can, until storage recovers.
   let manual = false;

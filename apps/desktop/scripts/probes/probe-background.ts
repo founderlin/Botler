@@ -315,7 +315,7 @@ try {
     loginItemsEnabled: true,
     home: join(directory, "fake-home"),
     dataDir: directory,
-    executable: "/synthetic/Pi Bot.app/Contents/MacOS/Pi Bot",
+    executable: "/synthetic/Botler.app/Contents/MacOS/Botler",
     command: async (_file, args) => ({
       code:
         args[0] === "bootstrap"
@@ -359,7 +359,7 @@ try {
     loginItemsEnabled: true,
     home: join(directory, "adapter-home"),
     dataDir: directory,
-    executable: "/synthetic/Pi Bot.app/Contents/MacOS/Pi Bot",
+    executable: "/synthetic/Botler.app/Contents/MacOS/Botler",
     command: async (file, args) => {
       assert.equal(file, "/bin/launchctl");
       if (args[0] === "print") {

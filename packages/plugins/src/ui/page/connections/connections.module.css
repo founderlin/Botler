@@ -69,11 +69,7 @@
   gap: 12px;
   padding: 10px 12px 10px 14px;
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-pink) 12%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
   box-shadow: var(--shadow-soft);
   margin-bottom: 14px;
   font-size: 13px;
@@ -951,18 +947,10 @@
   box-shadow: var(--shadow-soft);
 }
 .softCard[data-tint="amber"] {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-amber) 11%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
 }
 .softCard[data-tint="violet"] {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-violet) 10%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
 }
 .tileRow {
   display: flex;

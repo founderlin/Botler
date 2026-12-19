@@ -54,9 +54,9 @@ export async function readStartupDisplay(
     active = false;
     clearTimeout(timer);
   }
-  // Labels never depend on the snapshot: a cache miss still gets a translated starting page.
+  // Keep appearance and labels independent. Missing translations must not reset the logo.
   return {
-    snapshot: completed && labels ? snapshot : null,
+    snapshot: completed ? snapshot : null,
     systemLocale,
     labels: completed ? labels : null,
   };

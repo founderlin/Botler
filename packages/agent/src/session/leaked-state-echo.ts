@@ -11,8 +11,10 @@
  * stays. While streaming, a trailing "[…" that could still become a header is held back until it
  * can be told apart (at most HOLD characters), then released or dropped.
  */
-const HEADER = /\[\s*Pi\s*Bot\s*(?:runtime\s+state|(?:生成的)?运行状态)\s*#\s*\d/i;
-const FORMS = ["[pi bot runtime state #", "[pi bot 运行状态 #", "[pi bot 生成的运行状态 #"];
+const HEADER = /\[\s*(?:Pi\s*Bot|Botler)\s*(?:runtime\s+state|(?:生成的)?运行状态)\s*#\s*\d/i;
+const FORMS = ["pi bot", "botler"].flatMap((name) =>
+  ["runtime state", "运行状态", "生成的运行状态"].map((label) => "[" + name + " " + label + " #"),
+);
 const HOLD = 32;
 
 const squash = (text: string) => text.toLowerCase().replace(/\s+/g, "");

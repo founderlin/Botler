@@ -126,11 +126,17 @@ export class ModelSettings {
       }
       signal.throwIfAborted();
       return transaction(db, () => {
+        const previous = settings.get().defaultModel;
         const value = settings.set(patch);
         const selected = value.defaultModel;
         let main: Bot | undefined;
-        if (initializeMainBot) {
-          const pi = bots.getMain();
+        // Botler can finish first launch before a model is chosen. Bind the first
+        // default atomically. Keep a separately configured main Bot independent.
+        const pi = initializeMainBot || patch.defaultModel ? bots.getMain() : undefined;
+        const followsDefault =
+          pi &&
+          (!pi.modelId || (previous?.provider === pi.modelProvider && previous?.id === pi.modelId));
+        if (initializeMainBot || (patch.defaultModel && followsDefault)) {
           if (!pi || !selected) throw new RpcError(-32602, "Main Bot or model unavailable");
           main = bots.update(pi.id, {
             modelProvider: selected.provider,

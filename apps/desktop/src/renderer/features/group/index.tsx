@@ -13,7 +13,6 @@ import {
 import { Button, GroupAvatar, Icon, IconButton, Switch } from "@pibot/ui";
 import { ChangesLinkContext, ChangesPane, useChatChanges } from "@pibot/workspaces/ui";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { useDisplayConversation } from "../../app/startup-display.tsx";
 import { AutoCheckFolderMenu } from "../autocheck/AutoCheckFolderMenu.tsx";
 import { ChatHeader } from "../chat/ChatHeader.tsx";
 import chatStyles from "../chat/chat.module.css";
@@ -50,8 +49,6 @@ import { useTaskSummary } from "./tasks/use-task-summary.ts";
 import { GroupTopics } from "./topics/GroupTopics.tsx";
 import { useGroupTopicDraft } from "./topics/use-group-topic-draft.ts";
 
-const EMPTY_DISPLAY_MESSAGES = [] as const;
-
 function dismissedUsage() {
   try {
     return localStorage.getItem("pibot.group.usage.dismissed") === "true";
@@ -81,14 +78,6 @@ export function GroupChat({
     controller.getSnapshot,
   );
   useEffect(() => controller.start(), [controller]);
-  useDisplayConversation({
-    groupId,
-    name: "Pi Bot",
-    messages: EMPTY_DISPLAY_MESSAGES,
-    ready: false,
-    failed: !data.loading && !data.group,
-    visible: view.groupId === groupId,
-  });
   const [panel, setPanel] = useState<GroupTab>();
   const taskSummary = useTaskSummary(peer, groupId, "all", data.group?.conversationId);
   const groupExecution = useGroupExecutionTasks(peer, data.group, taskSummary.revision);

@@ -4,8 +4,10 @@ import {
   ChannelAliasSchema,
   type ChannelNotifySettings,
   ChannelNotifySettingsSchema,
+  ChannelPreferredName,
   type ChannelTarget,
   DEFAULT_NOTIFY_EVENTS,
+  FeishuJoinedAt,
 } from "@pibot/channels-contract";
 import { RpcError, RpcErrorCodes } from "@pibot/protocol-base";
 import { transaction } from "@pibot/storage";
@@ -40,6 +42,31 @@ export class ChannelSettingsRepo {
     return this.notify();
   }
 
+  // Use local row ids, never a display name or a cross-account chat id.
+  private preference(key: string) {
+    return this.db.prepare("SELECT value FROM settings WHERE key=?").get(key)?.value;
+  }
+  private storePreference(key: string, value: string | null) {
+    if (!value) this.db.prepare("DELETE FROM settings WHERE key=?").run(key);
+    else
+      this.db
+        .prepare(
+          "INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        )
+        .run(key, value);
+  }
+  preferredName(personId: string) {
+    return ChannelPreferredName.safeParse(this.preference(`channel:name:${personId}`)).data;
+  }
+  setPreferredName(personId: string, value: string) {
+    this.storePreference(`channel:name:${personId}`, ChannelPreferredName.parse(value));
+  }
+  joinedAt(id: string) {
+    return FeishuJoinedAt.safeParse(this.preference(`channel:joined:${id}`)).data;
+  }
+  setJoinedAt(id: string, value: string | null) {
+    this.storePreference(`channel:joined:${id}`, FeishuJoinedAt.nullable().parse(value));
+  }
   aliases(): ChannelAlias[] {
     return this.db
       .prepare("SELECT alias, target FROM channel_aliases ORDER BY alias")

@@ -159,7 +159,7 @@ export function createWindowsAppListHost(options: {
     };
     const proc = utilityProcess.fork(entryPath, [], {
       env,
-      serviceName: "Pi Bot App List",
+      serviceName: "Botler App List",
       stdio: "ignore",
     });
     let resolveExit = () => {};

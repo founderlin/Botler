@@ -23,7 +23,7 @@ function place(item: PiHealthItem, language: Language) {
 
 export function repairCard(ctx: CapabilityContext): ToolCardDescriber {
   return (context, input, language) => {
-    const pi = new BotsRepo(ctx.db).getMain()?.name ?? "Pi";
+    const pi = new BotsRepo(ctx.db).getMain()?.name ?? "Botler";
     const fallbackTitle = say(
       language,
       `${pi} 想修复一项卡住的状态`,

@@ -69,7 +69,7 @@ entries.push({
 });
 entries.push({
   name: "README-BUILD.md",
-  data: Buffer.from(`# Pi Bot Browser ${version}: build from source
+  data: Buffer.from(`# Botler Browser ${version}: build from source
 
 Requirements: Node.js 22 or later, npm (macOS, Windows or Linux).
 
@@ -77,12 +77,12 @@ Requirements: Node.js 22 or later, npm (macOS, Windows or Linux).
     npm run build
 
 The add-on is written to \`apps/browser-extension/dist/firefox/\`; its files are those of the
-submitted pibot-browser-firefox-${version}.xpi. esbuild ${ESBUILD} bundles \`src/background.ts\`,
+submitted botler-browser-firefox-${version}.xpi. esbuild ${ESBUILD} bundles \`src/background.ts\`,
 \`src/content.ts\` and \`src/popup.ts\` (TypeScript, not minified) with the workspace packages
 \`@pibot/browser-contract\` and \`@pibot/protocol-base\` and zod; \`scripts-build.mjs\` writes the
 manifest and copies the popup, icons and theme tokens. No other code is generated or downloaded.
 `),
 });
-const file = `pibot-browser-firefox-${version}-source.zip`;
+const file = `botler-browser-firefox-${version}-source.zip`;
 await writeFile(join("dist", file), zip(entries.sort((a, b) => a.name.localeCompare(b.name))));
 console.log(`dist/${file} (${entries.length} files)`);

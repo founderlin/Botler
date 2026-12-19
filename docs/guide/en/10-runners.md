@@ -35,20 +35,16 @@ systemctl --user enable --now pibot-runner
 
 Pairing exchanges a one-time code through the relay; after that both ends talk end-to-end encrypted, and connect directly when they're on the same local network.
 
-**On your computer (Pi Bot):**
+**On your computer (Botler):**
 
 1. Open Settings › Remote access.
 2. Turn on **Allow paired devices to connect**. The text below the switch explains what the relay can see (IP addresses, connection times, frame sizes and presence; it forwards end-to-end encrypted data without storing chats).
 3. Click **Add device** › **Another computer / server**.
 
-![Add device](../images/en/devices-add-menu.png)
-
 **On the runner machine:**
 
 4. Copy the code shown on your computer. Paste it in Pair… in the runner tray, or run `pibot runner pair "<code>"`. The code lasts 10 minutes and can be used once. New code or closing the card invalidates it. Optionally add `--name "Build box"`.
 5. A custom relay is included after `@` and saved automatically. For an older runner, run `pibot runner pair` without a code and use Enter a code on the computer.
-
-![Add runner](../images/en/devices-add-runner.png)
 
 Once paired, the runner appears under Runners in Settings › Remote access with its online status and connection path (Direct · LAN / Direct · NAT traversal / Via relay). Both ends must use the same relay (the official relay by default).
 
@@ -65,8 +61,8 @@ A runner won't hand its own data folder, system folders or a disk root to a Bot;
 
 Commands and file access on a runner go through the same permission checks and approvals on your computer as local work; approval cards name the runner.
 
-- **Linux / macOS runners**: commands run in the runner's isolated environment (Linux needs `bubblewrap` and `socat`; Pi Bot shows the install command when they're missing).
-- **Windows runners** run commands without a sandbox. Supported read-only commands run when permissions allow. Ordinary commands ask unless auto-approve mode and consent to unisolated execution are enabled. Dangerous commands and commands Pi can’t parse still ask.
+- **Linux / macOS runners**: commands run in the runner's isolated environment (Linux needs `bubblewrap` and `socat`; Botler shows the install command when they're missing).
+- **Windows runners** run commands without a sandbox. Supported read-only commands run when permissions allow. Ordinary commands ask unless auto-approve mode and consent to unisolated execution are enabled. Dangerous commands and commands Botler can’t parse still ask.
 
 When a runner is offline, steps waiting for it fail with the reason; wait for it to reconnect, or switch to a local folder.
 
@@ -113,10 +109,10 @@ Copy the code from your computer and paste it on the runner. The code includes t
 ## Status, logs and common problems
 
 - `pibot runner status` shows whether it runs, whether it is paired and how it is connected; add `--json` for scripts.
-- Data and logs: macOS `~/Library/Application Support/Pi Bot Runner`; Windows `%LOCALAPPDATA%\Pi Bot Runner`; Linux `~/.local/share/pibot-runner` (or `$XDG_DATA_HOME/pibot-runner`). Logs are in `logs/<date>.log` there; the tray's **Open logs** opens that folder.
+- Data and logs: macOS `~/Library/Application Support/Botler Runner`; Windows `%LOCALAPPDATA%\Botler Runner`; Linux `~/.local/share/pibot-runner` (or `$XDG_DATA_HOME/pibot-runner`). Logs are in `logs/<date>.log` there; the tray's **Open logs** opens that folder.
 - The desktop shows the runner offline: first check both ends use the same relay, then look for `connection_failed` in the runner log.
 - `passphrase_required`: see the passphrase notes above.
-- To pair with another computer: remove the runner in the old Pi Bot first, then run `pibot runner pair` on the runner.
+- To pair with another computer: remove the runner in the old Botler first, then run `pibot runner pair` on the runner.
 
 ## Running from source
 

@@ -1,5 +1,6 @@
 // Subpaths: this bundle is evaluated before the first frame of every window.
 import {
+  BROWSER_EXTENSION_FOLDER,
   BROWSER_FRAME_CHANNEL,
   DESKTOP_RESTART_CHANNEL,
   DESKTOP_UPDATES_CHANNEL,
@@ -8,6 +9,7 @@ import {
   DesktopRestartResultSchema,
   DesktopUpdateActionSchema,
   DesktopUpdateStateSchema,
+  ExtensionBundleSchema,
   IdSchema,
   IndependentBackgroundMethods,
   PROVIDER_IMPORT_RESOLVE,
@@ -32,6 +34,11 @@ import { assertStartupCacheCleared } from "../shared/startup-receipt.ts";
 import { STARTUP_SNAPSHOT_CHANNEL, StartupSnapshotSchema } from "../shared/startup-snapshot.ts";
 import { SYSTEM_PROXY_CHANNEL, SYSTEM_PROXY_URL } from "../shared/system-proxy.ts";
 import { TITLE_OVERLAY_ARG } from "../shared/title-overlay.ts";
+
+contextBridge.exposeInMainWorld("openBotlerExtension", async (bundle: unknown) => {
+  const id = ExtensionBundleSchema.parse(bundle);
+  return (await ipcRenderer.invoke(BROWSER_EXTENSION_FOLDER, id)) === true;
+});
 
 contextBridge.exposeInMainWorld("pibotSkillDrop", async (files: File[]) => {
   if (!Array.isArray(files) || files.length < 1 || files.length > SKILL_DROP_MAX_FILES) return null;
@@ -143,8 +150,11 @@ contextBridge.executeInMainWorld({
           state: () => background("background.state"),
           restart: () => background("background.restart"),
           serviceState: () => background("background.serviceState"),
-          preferences: (patch: { exitBehavior?: "stop" | "continue"; startAtLogin?: boolean }) =>
-            background("background.preferences", patch),
+          preferences: (patch: {
+            exitBehavior?: "stop" | "continue";
+            startAtLogin?: boolean;
+            keychainEnabled?: boolean;
+          }) => background("background.preferences", patch),
           stopService: () => background("background.stopService"),
         }),
         onPort(callback: (port: MessagePort, options?: { scheduled: boolean }) => void) {

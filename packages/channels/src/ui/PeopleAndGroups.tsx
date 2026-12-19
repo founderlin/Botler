@@ -16,6 +16,7 @@ import {
 import { Button } from "@pibot/ui";
 import { useState } from "react";
 import styles from "./channels.module.css";
+import { HistoryCheck, PreferredName } from "./FeishuPreferences.tsx";
 import { channelPersonName, channelPersonNameHint, channelPlatformApp } from "./names.ts";
 
 function formatCode(code: string) {
@@ -68,8 +69,8 @@ export function PeopleAndGroups({
   const accountMap = new Map(accounts.map((a) => [a.id, a]));
   const botMap = new Map(bots.map((b) => [b.id, b]));
   const groupMap = new Map(groups.map((g) => [g.id, g]));
-  const piBot = bots.find((b) => b.isMain);
-  const nonPiBots = bots.filter((b) => !b.isMain);
+  const mainBot = bots.find((b) => b.isMain);
+  const otherBots = bots.filter((b) => !b.isMain);
   const platformName = (accountId: string) => {
     const account = accountMap.get(accountId);
     return account ? t(`channels.platform.${account.platform}`) : "";
@@ -86,7 +87,7 @@ export function PeopleAndGroups({
   const scopeLabel = (person: ChannelPerson) => {
     if (person.allowed === null) return t("channels.people.allowedAll");
     if (!person.allowed.length) return t("channels.people.allowedPi");
-    const names = [piBot?.name ?? "Pi", ...person.allowed.map(targetName)];
+    const names = [mainBot?.name ?? "Botler", ...person.allowed.map(targetName)];
     const sep = language === "zh" ? "、" : ", ";
     return t("channels.people.allowed", { list: names.join(sep) });
   };
@@ -235,6 +236,9 @@ export function PeopleAndGroups({
                   )
                 }
               >
+                {person.role === "owner" && account?.platform === "feishu" && (
+                  <PreferredName person={person} />
+                )}
                 {person.role === "authorized" && (
                   <Button
                     variant="secondary"
@@ -314,7 +318,7 @@ export function PeopleAndGroups({
           <div className={styles.wizardBody}>
             <p className={styles.stepText}>{t("channels.people.editHint")}</p>
             <div className={styles.checkList}>
-              {nonPiBots.map((bot) => {
+              {otherBots.map((bot) => {
                 const key = `bot:${bot.id}`;
                 return (
                   <label key={key} className={styles.checkItem}>
@@ -401,6 +405,12 @@ export function PeopleAndGroups({
                 <option value="blocked">{t("channels.groups.blocked")}</option>
               </select>
             </label>
+            {editingGroup.status === "active" &&
+              groupStatus === "active" &&
+              editingGroup.target &&
+              accountMap.get(editingGroup.accountId)?.platform === "feishu" && (
+                <HistoryCheck key={editingGroup.id} group={editingGroup} />
+              )}
           </div>
         </Overlay>
       )}

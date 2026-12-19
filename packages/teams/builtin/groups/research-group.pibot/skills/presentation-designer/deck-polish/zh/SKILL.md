@@ -3,12 +3,12 @@ name: deck-polish
 description: "在保留原文件未涉及内容的前提下，解析已有 PPT、列改进清单并逐处修改和复查时使用。"
 metadata:
   pibot-name: "完善已有 PPT"
-  pibot-version: "3"
+  pibot-version: "4"
 ---
 
 # 完善已有 PPT
 
-1. 用 office_inspect / office_read 读取最新内容与 revision，定位母版、页号、形状 id、图表、备注和每页的点击顺序；不要依赖 Pi Bot 私有模型或过时预览。
+1. 用 office_inspect / office_read 读取最新内容与 revision，定位母版、页号、形状 id、图表、备注和每页的点击顺序；不要依赖 Botler 私有模型或过时预览。
 2. 按 deck-design-review 给出有依据的逐页改进清单，明确本轮要改的对象与保留范围；非阻塞的排版选择直接推进。
 3. 写入前建立检查点，默认按支持的原地编辑流程修改；用户要求另存时用指定新路径。工具不支持原样修改或检查点不可用时报告阻塞，不用重建整份文稿冒充保真。
 4. 逐处改标题/文字、图表、对象位置与尺寸，保留无关页、母版、动画和资源；不把 SmartArt 读取与可编辑形状组合称为生成原生 SmartArt。

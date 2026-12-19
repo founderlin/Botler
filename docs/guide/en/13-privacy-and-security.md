@@ -1,6 +1,6 @@
 # 13 · Privacy and security
 
-Pi Bot's brain runs on your own computer: chat history, settings, memory and audit records stay on this machine. This page explains what stays local, what leaves and where it goes, and how Pi Bot limits what Bots can do.
+Botler's brain runs on your own computer: chat history, settings, memory and audit records stay on this machine. This page explains what stays local, what leaves and where it goes, and how Botler limits what Bots can do.
 
 On this page:
 
@@ -44,11 +44,9 @@ The complete list, including skills, plugins, external agents and phone notifica
 
 ## No telemetry
 
-Pi Bot collects no usage data and doesn't report crashes automatically. There are two ways to report a problem, both done by you: open a prefilled GitHub issue in your browser (you decide whether to post it), or export redacted logs and send them yourself. Neither contains chats, file contents or keys.
+Botler collects no usage data and doesn't report crashes automatically. There are two ways to report a problem, both done by you: open a prefilled GitHub issue in your browser (you decide whether to post it), or export redacted logs and send them yourself. Neither contains chats, file contents or keys.
 
 ## Keys
-
-![An empty API key field; the system protects it after saving](../images/en/provider-openai.png)
 
 - API keys, sign-in tokens and saved account passwords are encrypted with the system secret store on this computer.
 - After saving, the interface shows only the last 4 characters of a key.
@@ -66,8 +64,6 @@ Pi Bot collects no usage data and doesn't report crashes automatically. There ar
 - **Untrusted content**: web pages, files and model output are treated as untrusted and never executed as instructions.
 
 ## Traceability
-
-![Check actions, approvals, and deliverables in a work receipt](../images/en/work-receipt.png)
 
 - **Work receipts**: each run lists what it read, what it changed, which commands ran, which approvals it went through, what it cost and what wasn't verified.
 - **Activity records**: every approval, run and outgoing action, stored only on this computer.

@@ -110,7 +110,7 @@ export function MemoryTransfer({
             signal.throwIfAborted();
             const a = document.createElement("a");
             a.href = url;
-            a.download = `pibot-memory-${owner.scope}.md`;
+            a.download = `botler-memory-${owner.scope}.md`;
             a.click();
           } catch (error) {
             URL.revokeObjectURL(url);

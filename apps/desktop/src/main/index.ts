@@ -35,12 +35,12 @@ app.on("web-contents-created", (_event, contents) => {
 });
 const entryAtMs = Math.round(performance.now());
 const { PIBOT_DATA_DIR_DISPLAY_PATH: inheritedDataDirDisplayPath, ...entryEnv } = process.env;
-if (process.platform === "win32" && app.isPackaged) {
+if (app.isPackaged) {
   try {
     const metadata = JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8")) as {
-      pibotBuildMode?: unknown;
+      botlerBuildMode?: unknown;
     };
-    if (metadata.pibotBuildMode === "test") entryEnv.PIBOT_TEST_PACKAGE = "1";
+    if (metadata.botlerBuildMode === "test") entryEnv.PIBOT_TEST_PACKAGE = "1";
   } catch {
     // An ordinary development bundle may not contain packaging metadata.
   }
@@ -123,10 +123,10 @@ if (process.argv.includes("--sandbox-doctor")) {
         }
       }
     }
-    app.setName(dev ? "Pi Bot Dev" : "Pi Bot");
-    if (process.platform === "win32" && !dev) app.setAppUserModelId("app.pibot.desktop");
-    // Align Wayland app_id and X11 WM_CLASS with /usr/share/applications/pi-bot.desktop before ready.
-    if (process.platform === "linux" && !dev) app.setDesktopName("pi-bot.desktop");
+    app.setName(dev ? "Botler Dev" : "Botler");
+    if (process.platform === "win32" && !dev) app.setAppUserModelId("app.botler.desktop");
+    // Align Wayland app_id and X11 WM_CLASS with /usr/share/applications/botler.desktop before ready.
+    if (process.platform === "linux" && !dev) app.setDesktopName("botler.desktop");
     // Capture before prelaunchBackground creates pibot.db so fresh macOS installs are distinguished
     // from <= 0.2.1 data directories that had no signing record yet.
     const priorPreNotarizedData =

@@ -203,7 +203,7 @@ async function decryptRefresh(
   const decode = (value: string) => Buffer.from(value, "base64url");
   const keyBytes = await crypto.subtle.digest(
     "SHA-256",
-    new TextEncoder().encode(`Pi Bot Gmail ticket v1\0${verifier}`),
+    new TextEncoder().encode(`Botler Gmail ticket v1\0${verifier}`),
   );
   const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
   const plain = await crypto.subtle.decrypt(

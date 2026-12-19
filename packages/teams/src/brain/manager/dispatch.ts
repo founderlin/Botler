@@ -249,8 +249,8 @@ export async function dispatchWork(
     return refusal(
       say(
         language,
-        "只有默认 Pi 在私聊里能派活",
-        "Only the default Pi can assign work, in its own chat",
+        "只有默认 Botler 在私聊里能派活",
+        "Only the default Botler can assign work, in its own chat",
       ),
     );
   const repo = new PiDispatchesRepo(ctx.db);
@@ -263,7 +263,7 @@ export async function dispatchWork(
       ),
     );
   const pi = new BotsRepo(ctx.db).get(context.botId);
-  if (!pi) return refusal("Pi unavailable");
+  if (!pi) return refusal("Botler unavailable");
   const bot = kind === "bot" ? findBot(ctx.db, args.target) : undefined;
   const group = kind === "group" ? findGroup(ctx.db, args.target) : undefined;
   const target = bot ?? group;
@@ -337,7 +337,7 @@ export async function dispatchWork(
   const id = randomUUID();
   const folderName = folder ? oneLine(ctx.redactor.redact(folder.name), 255) || "—" : undefined;
   const title = shortDispatchTitle(ctx.redactor.redact(args.title));
-  const topicTitle = say(language, `${title} · 来自 Pi`, `${title} · From Pi`);
+  const topicTitle = say(language, `${title} · 来自 Botler`, `${title} · From Botler`);
   const targetName = oneLine(ctx.redactor.redact(target.name), 200) || "—";
   const dispatchTopic = {
     title: topicTitle,
@@ -474,7 +474,7 @@ export async function dispatchWork(
       botId: context.botId,
       runId: context.runId,
       kind: "pi.dispatched",
-      summary: "Pi assigned work / Pi 派了活",
+      summary: "Botler assigned work / Botler 派了活",
       detail: {
         actor: "automatic",
         reasonCode: kind === "bot" ? "dispatch_bot" : "dispatch_group",

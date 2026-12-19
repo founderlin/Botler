@@ -686,11 +686,7 @@ button.stepRow.stepRow:hover {
   height: 40px;
   border: 0;
   border-radius: 9px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--chat-c, var(--avatar-pink)) 22%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
   box-shadow: var(--shadow-soft);
 }
 

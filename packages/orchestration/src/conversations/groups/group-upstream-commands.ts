@@ -22,7 +22,7 @@ const TAIL_LINES = 15;
 const TAIL_CHARS = 1200;
 /** Pages of the run log read when looking for a command's segment (256 KiB each). */
 const LOG_PAGES = 4;
-const MARKER = "\n[PiBot command start] ";
+const MARKER = /\n\[(?:Botler|PiBot) command start\] /u;
 
 export interface UpstreamCommand {
   stepId: string;
@@ -46,7 +46,7 @@ function tail(text: string) {
   return lines.length > TAIL_CHARS ? `…${lines.slice(-(TAIL_CHARS - 1))}` : lines;
 }
 
-const END_MARKER = "\n[PiBot command end] ";
+const END_MARKER = /\n\[(?:Botler|PiBot) command end\] /u;
 
 /** Each command's output in a log, in the order written, with the tool call its marker names. */
 function segments(log: string): { toolCallId: string; output: string }[] {
@@ -63,7 +63,7 @@ function segments(log: string): { toolCallId: string; output: string }[] {
       // A marker cut off by the page limit names no call; its output still keeps its position.
     }
     const body = newline < 0 ? "" : part.slice(newline + 1);
-    const end = body.indexOf(END_MARKER);
+    const end = body.search(END_MARKER);
     return { toolCallId, output: end < 0 ? body : body.slice(0, end) };
   });
 }

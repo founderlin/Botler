@@ -18,7 +18,16 @@ export interface MessageFocus {
 }
 export type View = {
   /** "teach": the "teach it once" page for `botId`. */
-  name: "chat" | "inbox" | "audit" | "routines" | "teach" | "connectors";
+  name:
+    | "botler-home"
+    | "botler-work"
+    | "botler-records"
+    | "chat"
+    | "inbox"
+    | "audit"
+    | "routines"
+    | "teach"
+    | "connectors";
   connection?: {
     id: string;
     connectorId?: string;

@@ -5,7 +5,7 @@
 ## 启动
 
 ```sh
-pnpm pibot mcp --data <独占数据目录>
+pnpm botler mcp --data <独占数据目录>
 ```
 
 只在显式运行命令时提供本机 stdio MCP 服务，不监听网络端口。MCP 客户端应直接启动 `node apps/cli/bin/pibot.mjs mcp --data <目录>`，不要用会在 stdout 输出自身提示的包装脚本。stdout 只承载 JSON-RPC；诊断写 stderr。
@@ -31,7 +31,7 @@ pnpm pibot mcp --data <独占数据目录>
 
 ## ACP 接入正在运行的桌面应用
 
-编辑器可运行 `node apps/cli/bin/pibot.mjs acp`，或打包后的 `"/Applications/Pi Bot.app/Contents/MacOS/Pi Bot" --acp`（Linux 同理）。stdout 只传 ACP JSON 帧，接入不会启动 GUI、大脑或另一个数据库写者；执行和审批仍由桌面 Bot 的本机权限负责。initialize 的 clientInfo 可省略或为 null，此时使用 ACP editor / unknown 作为显示信息；显式提供时 name/version 仍严格校验，额外 title 会保留在原始协议帧中。显示信息不代替构建身份校验。
+编辑器可运行 `node apps/cli/bin/pibot.mjs acp`，或打包后的 `"/Applications/Botler.app/Contents/MacOS/Botler" --acp`（Linux 同理）。stdout 只传 ACP JSON 帧，接入不会启动 GUI、大脑或另一个数据库写者；执行和审批仍由桌面 Bot 的本机权限负责。initialize 的 clientInfo 可省略或为 null，此时使用 ACP editor / unknown 作为显示信息；显式提供时 name/version 仍严格校验，额外 title 会保留在原始协议帧中。显示信息不代替构建身份校验。
 
 源码 CLI 要先构建同一 checkout 的 desktop，使用它的 version 与 startup-bundle.sha256 校验 owner；没有产物或版本不符返回 `version_mismatch`，不能从 owner 自填身份。未运行返回 `app_not_running`，第二个编辑器返回 `acp_busy`，描述文件权限/属主不符返回 `descriptor_insecure`；应用退出返回 `app_quit`。接入目录按平台默认正式桌面数据路径解析，可用 PIBOT_DATA_DIR 显式覆盖。stdin EOF、SIGINT、SIGTERM 会请求 owner 清理并等待排空回执；不宣称超时就是已清理。macOS 支持，Linux 未实机验证，Windows 明确 `attach_unsupported_platform`。
 
@@ -39,7 +39,7 @@ pnpm pibot mcp --data <独占数据目录>
 
 ## Resident brain / 常驻大脑
 
-`pibot brain serve --data <dir> [--name <host>]` runs the ordinary brain without a desktop
+`botler brain serve --data <dir> [--name <host>]` runs the ordinary brain without a desktop
 interface. Unlike the development entries above, it encrypts credentials and pairing identity
 with a passphrase. Keep its data directory private (owned by the service user, mode 0700), separate
 from both desktop and development CLI data. The owner must retain the passphrase and back up the
@@ -53,8 +53,8 @@ startup is refused. Otherwise a terminal prompts without echo.
 After startup, scan the terminal QR in the phone's pairing screen or enter the displayed code.
 The code is a one-time credential: do not share logs containing it.
 
-`pibot brain pair`, `pibot brain devices`, `pibot brain revoke <id-or-unique-name>` and
-`pibot brain status --json` use the existing process's private local socket. Specify the same
+`botler brain pair`, `botler brain devices`, `botler brain revoke <id-or-unique-name>` and
+`botler brain status --json` use the existing process's private local socket. Specify the same
 `--data` on each command, or set `PIBOT_BRAIN_DATA_DIR` consistently. JSON status exits 1
 until the brain can pair and a usable default model is configured. Isolation availability is
 reported separately; no new permission is granted if unavailable.
@@ -63,7 +63,7 @@ Linux has an opt-in user service template at `systemd/pibot-brain.service`. Adap
 and data/secret paths for the installation and create the private directory before enabling it.
 The resident control socket currently supports Linux and macOS; Windows reports unsupported.
 
-`pibot brain setup [--lang zh|en]` connects to the running brain through the same private local
+`botler brain setup [--lang zh|en]` connects to the running brain through the same private local
 control socket. It offers API-key provider setup, connection testing, model selection and adding
 installed external agents as Bots, followed by pairing. Without an interactive terminal, set up
 from the phone instead. See [Resident hosts](../../docs/guide/en/18-resident-host.md) for Linux
@@ -77,5 +77,5 @@ packages, Docker and NAS setup.
 配对码仅一次有效，请勿分享含配对码的日志。以上控制命令需指定相同的 `--data` 或设置
 `PIBOT_BRAIN_DATA_DIR`，不会启动第二个实例。Linux 用户级服务模板不会自动启用。
 
-在运行中的大脑上执行 `pibot brain setup --lang zh` 可使用终端向导，非交互终端请在手机设置。
+在运行中的大脑上执行 `botler brain setup --lang zh` 可使用终端向导，非交互终端请在手机设置。
 Linux 压缩包、Docker 与 NAS 安装见[常驻主机](../../docs/guide/zh/18-resident-host.md)。

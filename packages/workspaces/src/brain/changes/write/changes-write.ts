@@ -24,7 +24,7 @@ export function coAuthorTrailer(botName: string) {
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 100)
-      .trim() || "Pi Bot";
+      .trim() || "Botler";
   return `Co-authored-by: ${name} <${CO_AUTHOR_EMAIL}>`;
 }
 

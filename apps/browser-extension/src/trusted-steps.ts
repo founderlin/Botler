@@ -183,7 +183,7 @@ async function keys(tools: StepTools, tabId: number, params: Record<string, unkn
 }
 
 /**
- * Upload contents Pi Bot sent ahead (`uploadChunk`), by upload id: pieces per file in order.
+ * Upload contents Botler sent ahead (`uploadChunk`), by upload id: pieces per file in order.
  * Forgotten when used, after two minutes, or when they would grow past the upload limit.
  */
 const staged = new Map<string, { at: number; files: string[][]; chars: number }>();
@@ -241,7 +241,7 @@ async function upload(tools: StepTools, tabId: number, params: Record<string, un
   await tools.callContent(tabId, "markFile", { ref: params.ref, nonce });
   try {
     // Without access to file URLs Chrome refuses local paths through the debugger ("Not
-    // allowed"), so the page gets the contents Pi Bot sent instead.
+    // allowed"), so the page gets the contents Botler sent instead.
     if (contents && !(await fileAccess())) {
       await tools.callContent(tabId, "setFiles", { nonce, files: contents });
       return tools.pageOf(tabId);
@@ -305,7 +305,7 @@ async function waitRequest(tools: StepTools, tabId: number, params: Record<strin
   return { page: await tools.pageOf(tabId), ...seen };
 }
 
-/** The 0.0.4.0 steps; Pi Bot sends them only to an extension whose hello names that version. */
+/** The 0.0.4.0 steps; Botler sends them only to an extension whose hello names that version. */
 export function trustedStep(
   tools: StepTools,
   name: string,

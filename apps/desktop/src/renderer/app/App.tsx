@@ -1,8 +1,8 @@
 import { en, zh } from "@pibot/i18n";
-import { useNavigation, useRpc, useSettings, useT, useWorkspace } from "@pibot/renderer-kit";
+import { useNavigation, useRpc, useSettings, useWorkspace } from "@pibot/renderer-kit";
 import { RoutineOverlay, routineTarget } from "@pibot/routines/ui";
 import { TeamOverlays } from "@pibot/teams/ui";
-import { Card, Logo, ThemeProvider } from "@pibot/ui";
+import { LogoSource, ThemeProvider } from "@pibot/ui";
 import { RestoreRequestProvider } from "@pibot/workspaces/ui";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { pickStartupLabels } from "../../shared/startup-labels.ts";
@@ -13,15 +13,14 @@ import { AboutPanel } from "../features/app-menu/AppPanels.tsx";
 import { ProviderImportDialog } from "../features/app-menu/ProviderImportDialog.tsx";
 import { UpdateNotice, UpdatesPanel } from "../features/app-menu/UpdatesPanel.tsx";
 import { UpdatesProvider } from "../features/app-menu/updates.tsx";
+import { logos } from "../features/botler/brand.tsx";
 import { ComposerDraftProvider } from "../features/chat/composer/composer-drafts.tsx";
 import { ChatScreen } from "../features/chat/index.tsx";
 import { TaskInputProvider } from "../features/execution/task-inputs.tsx";
-import { WelcomeFlow } from "../features/welcome/index.tsx";
 import { WorkspaceProvider } from "../features/workspace/data.tsx";
 import { ProjectMemoryDialog } from "../features/workspace/memory/project/ProjectMemory.tsx";
 import { NewChatDialogs } from "../features/workspace/new-chat/NewChatDialogs.tsx";
 import { newChatDialog } from "../features/workspace/new-chat/new-chat-dialog.ts";
-import styles from "../page.module.css";
 import { BrowserPorts } from "./browser-ports.tsx";
 import { ConnectorsPorts } from "./connectors-ports.tsx";
 import { NavigationProvider } from "./navigation.tsx";
@@ -30,35 +29,19 @@ import { RpcProvider } from "./rpc.tsx";
 import { SettingsProvider } from "./settings.tsx";
 import { SkillsPorts } from "./skills-ports.tsx";
 import { StartupCapture } from "./startup-capture.tsx";
-import { useStartupCover } from "./startup-cover.ts";
 import { StartupDisplayProvider, useStartupDisplay } from "./startup-display.tsx";
-import { CachedStartupScreen } from "./startup-screen.tsx";
+import { StartupScreen } from "./startup-screen.tsx";
 import { TeamsPorts } from "./teams-ports.tsx";
 import { WorkspacesPorts } from "./workspaces-ports.tsx";
 
-// The live tree already loaded the full tables; the cached cover reads the same strings.
+// Reuse the same startup strings while waiting for live settings.
 const startupLabels = { zh: pickStartupLabels(zh), en: pickStartupLabels(en) };
 
 // These surfaces are opened after the first screen. Keeping them out of the initial module graph
-// lets the cached/live chat paint while their chunks remain available on first use.
+// lets the workspace paint while their chunks remain available on first use.
 const SettingsScreen = lazy(() =>
   import("../features/settings/index.tsx").then((m) => ({ default: m.SettingsScreen })),
 );
-
-/** Shown until the brain is ready and settings are loaded, and when the brain fails. */
-function BrainStatusScreen() {
-  const { state } = useRpc();
-  const t = useT();
-  return (
-    <main className={styles.page}>
-      <Card className={styles.card}>
-        <Logo size={72} />
-        <h1>{t("app.name")}</h1>
-        <p role="status">{t(`brain.${state}`)}</p>
-      </Card>
-    </main>
-  );
-}
 
 function Routes() {
   const { state, peer, navigation, consumeNavigation } = useRpc();
@@ -66,7 +49,6 @@ function Routes() {
   const {
     settingsOverlay,
     dialog,
-    view,
     closeSettings,
     openSettings,
     openBotPanel,
@@ -78,21 +60,11 @@ function Routes() {
   const [navigationFailed, setNavigationFailed] = useState(false);
   const workspace = useWorkspace();
   const display = useStartupDisplay();
-  // Only a successful first screen counts toward the startup timing; a failed read still ends
-  // the cached cover (useStartupCover) but must not be logged as a fast success.
   const screenReady =
     state === "ready" &&
     !!settings &&
     !workspace.error &&
-    (!settings.onboardingCompleted || !workspace.loading) &&
-    (view.name !== "chat" || !display?.snapshot?.conversation || display.historySettled);
-  const covering = useStartupCover({
-    connected: state === "ready" || !!peer,
-    settled:
-      !!settings || !workspace.loading || !!display?.historySettled || !!display?.readSettled,
-    failed: workspace.error || workspace.detailsError || state === "failed",
-    leftChat: view.name !== "chat" || !!settingsOverlay || !!dialog || !!appPanel || !!navigation,
-  });
+    (!settings.onboardingCompleted || !workspace.loading);
   useEffect(() => {
     if (!screenReady) return;
     // Effects follow the committed tree; timers also run while the window is hidden.
@@ -187,36 +159,25 @@ function Routes() {
     openWorkspace,
     showDialog,
   ]);
-  const showCache = !!display?.snapshot && covering;
-  if (!settings)
-    return showCache && display?.snapshot ? (
-      <CachedStartupScreen
-        snapshot={display.snapshot}
+  useEffect(() => {
+    if (settings && !settings.onboardingCompleted && state === "ready" && peer)
+      void update({ onboardingCompleted: true });
+  }, [settings, state, peer, update]);
+  if (!settings || (state !== "ready" && !settings.onboardingCompleted)) {
+    return (
+      <StartupScreen
         labels={startupLabels}
-        connected={!!peer}
-        systemLocale={display.systemLocale}
+        snapshot={display?.snapshot}
+        systemLocale={display?.systemLocale ?? navigator.language}
+        state={state === "ready" && display?.settingsFailed ? "settingsFailed" : state}
       />
-    ) : (
-      <BrainStatusScreen />
     );
-  if (state !== "ready" && !settings.onboardingCompleted) return <BrainStatusScreen />;
+  }
   return (
-    <>
+    <LogoSource.Provider value={logos[settings.botlerLogo ?? "hat"]}>
       <StartupCapture />
-      {showCache && display?.snapshot && (
-        <CachedStartupScreen
-          snapshot={display.snapshot}
-          labels={startupLabels}
-          connected={!!peer}
-          systemLocale={display.systemLocale}
-        />
-      )}
-      <div inert={state !== "ready" || !peer || showCache}>
-        {settings.onboardingCompleted ? (
-          <ChatScreen />
-        ) : (
-          <WelcomeFlow onDone={() => void update({ onboardingCompleted: true })} />
-        )}
+      <div inert={state !== "ready" || !peer}>
+        <ChatScreen />
         {settings.onboardingCompleted && <TeamOverlays />}
         {appPanel && (
           <AppDialog title={t(`appMenu.${appPanel}`)} close={() => setAppPanel(undefined)}>
@@ -240,7 +201,7 @@ function Routes() {
         <ProviderImportDialog />
         {settings.onboardingCompleted && <UpdateNotice />}
       </div>
-    </>
+    </LogoSource.Provider>
   );
 }
 

@@ -34,7 +34,7 @@ function placeLabel(row: BackgroundCommandRecord, t: T) {
   });
 }
 
-/** Who ended it and why: you, the Bot (by name) or Pi Bot itself. */
+/** Who ended it and why: you, the Bot (by name) or Botler itself. */
 function ending(row: BackgroundCommandRecord, botName: string, t: T) {
   if (row.status === "exited")
     return {

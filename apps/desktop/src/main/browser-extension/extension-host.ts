@@ -49,7 +49,7 @@ export class ExtensionHost {
   ) {}
 
   /**
-   * The browser as Pi Bot names it. ego lite runs the Chrome Web Store build, which says hello as
+   * The browser as Botler names it. ego lite runs the Chrome Web Store build, which says hello as
    * "chrome"; only the launching app tells them apart.
    */
   get id() {

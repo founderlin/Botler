@@ -200,7 +200,7 @@ export async function runNotifyScenario(desktop: NotifyDesktop) {
       (row) =>
         row.body === null ||
         (Object.values(phrases).includes(row.body) &&
-          ["Ada", "Lin", "Launch team", "Pi Bot"].includes(row.title ?? "")),
+          ["Ada", "Lin", "Launch team", "Botler"].includes(row.title ?? "")),
     ),
     "notice_text_fixed",
   );

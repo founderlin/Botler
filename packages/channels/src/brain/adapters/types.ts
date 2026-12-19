@@ -155,6 +155,15 @@ export interface OutboundFile {
 }
 
 export interface ChannelHandlers {
+  /** Only fixed diagnostic codes cross this boundary, never event bodies or IDs. */
+  inboundFailure?(
+    code:
+      | "invalid_json"
+      | "invalid_envelope"
+      | "invalid_message"
+      | "missing_sender"
+      | "message_dispatch",
+  ): void;
   /** Resolves once the service has accepted the update, so a polled adapter can checkpoint it. */
   message(message: InboundMessage): void | Promise<void>;
   action(press: ActionPress): void | Promise<void>;
@@ -182,6 +191,12 @@ export interface ChannelAdapterOptions {
 }
 
 export interface ChannelConnection {
+  /** Used only after the channel has matched an enabled group to its paired owner. */
+  groupHistory?(
+    chatId: string,
+    window: import("../feishu-history.ts").HistoryWindow,
+    signal: AbortSignal,
+  ): Promise<import("../feishu-history.ts").HistoryResult>;
   readonly platform: ChannelPlatform;
   /** The platform's own name for Pi's bot, e.g. "@pibot_lin_bot". */
   readonly label: string | null;

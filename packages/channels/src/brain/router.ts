@@ -126,9 +126,13 @@ function commandInText(text: string, directory: Directory): CommandInput | undef
   const slash = SLASH.exec(trimmed);
   if (slash) {
     const name = (slash[1] as string).toLowerCase();
-    return { name: name === "帮助" ? "help" : name, args: (slash[2] ?? "").trim() };
+    return {
+      name: name === "帮助" ? "help" : name === "botler" ? "pi" : name,
+      args: (slash[2] ?? "").trim(),
+    };
   }
-  if (/^(?:回到\s*Pi|back\s+to\s+Pi)$/i.test(trimmed)) return { name: "pi", args: "" };
+  if (/^(?:回到\s*(?:Botler|Pi)|back\s+to\s+(?:Botler|Pi))$/i.test(trimmed))
+    return { name: "pi", args: "" };
   if (/^(?:命令|帮助|commands|help)$/i.test(trimmed)) return { name: "help", args: "" };
   if (/^(?:切换|switch)$/i.test(trimmed)) return { name: "switch", args: "" };
   const switching = /^(?:切换|switch)\s+([^\r\n]+)$/i.exec(trimmed);
@@ -153,7 +157,10 @@ export function prepareMessage(
     else if (fromText?.[1]?.toLowerCase() !== command.name.toLowerCase())
       text = `/${command.name}${command.args ? ` ${command.args}` : ""}`;
     const name = command.name.toLowerCase();
-    command = { name: name === "帮助" ? "help" : name, args: command.args };
+    command = {
+      name: name === "帮助" ? "help" : name === "botler" ? "pi" : name,
+      args: command.args,
+    };
   } else {
     command = commandInText(text, directory);
   }

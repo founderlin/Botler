@@ -55,6 +55,7 @@ export class BrainSleep {
   private idleAt: string | null = null;
   private idleMono?: number;
   private wake: WakeSource = NO_WAKE;
+  private readonly checks = new Set<() => string | null>();
   constructor(
     private readonly deps: {
       repo: BrainWakeRepo;
@@ -73,11 +74,20 @@ export class BrainSleep {
     if (this.wake !== NO_WAKE) throw new Error("Wake source already provided");
     this.wake = source;
   }
-  /** Pending approvals expire on their own schedule: that wake belongs to the kernel. */
+  /** Local checks share the wake plan the owner already uses for routines and approvals. */
+  addCheckDeadline(deadline: () => string | null) {
+    this.checks.add(deadline);
+  }
   private async planned(input: { epoch: string; revision: number; signal: AbortSignal }) {
     const plan = await this.wake.plan(input);
+    let checksAt = plan.checksAt;
     const approval = this.deps.repo.firstApproval();
-    return approval ? { ...plan, checksAt: earlier(plan.checksAt, approval) } : plan;
+    if (approval) checksAt = earlier(checksAt, approval);
+    for (const check of this.checks) {
+      const at = check();
+      if (at) checksAt = earlier(checksAt, at);
+    }
+    return { ...plan, checksAt };
   }
   private stamp() {
     const current = this.deps.repo.revision();

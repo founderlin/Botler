@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import type { Logger } from "@pibot/observability";
-import { SKILL_DROP_CHANNEL, SkillDropPathsSchema } from "@pibot/protocol-base/desktop-bridge";
+import {
+  BROWSER_EXTENSION_FOLDER,
+  ExtensionBundleSchema,
+  SKILL_DROP_CHANNEL,
+  SkillDropPathsSchema,
+} from "@pibot/protocol-base/desktop-bridge";
 import { app, BrowserWindow, ipcMain, nativeTheme, shell } from "electron";
 import {
   RENDERER_RECOVERY_CHANNEL,
@@ -37,7 +42,7 @@ export function createWindow(options: {
   const overlay = process.platform !== "darwin";
   const base: Electron.BrowserWindowConstructorOptions = {
     ...options.bounds,
-    minWidth: 960,
+    minWidth: 640,
     minHeight: 640,
     show: false,
     // The product name, as in every translation table; @pibot/i18n is not loaded yet.
@@ -83,6 +88,20 @@ export function createWindow(options: {
     hasOverlay = false;
     window = new BrowserWindow(base);
   }
+  ipcMain.handle(BROWSER_EXTENSION_FOLDER, async (event, value: unknown) => {
+    if (
+      event.sender !== window.webContents ||
+      event.senderFrame !== window.webContents.mainFrame ||
+      options.isQuitting()
+    )
+      return false;
+    const bundle = ExtensionBundleSchema.safeParse(value);
+    if (!bundle.success) return false;
+    const root = app.isPackaged
+      ? join(process.resourcesPath, "browser-extensions")
+      : join(app.getAppPath(), "..", "browser-extension", "dist");
+    return (await shell.openPath(join(root, bundle.data))) === "";
+  });
   // Keep the native paths in the host. A renderer can redeem only a fresh, one-use drop ID.
   const skillDrops = new Map<string, { paths: string[]; expires: number }>();
   ipcMain.handle(SKILL_DROP_CHANNEL, (event, value: unknown) => {
@@ -371,6 +390,7 @@ export function createWindow(options: {
   window.once("closed", () => {
     ipcMain.removeHandler(STARTUP_SNAPSHOT_CHANNEL);
     ipcMain.removeHandler(SYSTEM_PROXY_CHANNEL);
+    ipcMain.removeHandler(BROWSER_EXTENSION_FOLDER);
     ipcMain.removeHandler(SKILL_DROP_CHANNEL);
     ipcMain.off(RENDERER_RECOVERY_CHANNEL, onRecovery);
     skillDrops.clear();

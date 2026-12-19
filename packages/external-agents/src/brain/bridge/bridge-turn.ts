@@ -24,7 +24,7 @@ const refused = (text: string): BridgeCallResult => ({
 });
 
 export const OUTSIDE_TURN =
-  "Pi Bot 的工具只在 Pi Bot 正在运行这一轮时可用 / Pi Bot tools work only while Pi Bot is running this turn";
+  "Botler 的工具只在 Botler 正在运行这一轮时可用 / Botler tools work only while Botler is running this turn";
 
 /** Under the 60 s every agent gives an MCP call. */
 const WAIT_MS = 45_000;
@@ -35,7 +35,7 @@ export const STILL_WAITING: BridgeCallResult = {
   content: [
     {
       type: "text",
-      text: "Pi Bot 正在等用户在审批卡上决定（卡片还开着，最多 10 分钟）。用完全相同的参数再调用一次这个工具来继续等，不要换别的做法。 / Pi Bot is waiting for the user to answer the approval card (it stays open for up to 10 minutes). Call this tool again with exactly the same arguments to keep waiting; do not try another way.",
+      text: "Botler 正在等用户在审批卡上决定（卡片还开着，最多 10 分钟）。用完全相同的参数再调用一次这个工具来继续等，不要换别的做法。 / Botler is waiting for the user to answer the approval card (it stays open for up to 10 minutes). Call this tool again with exactly the same arguments to keep waiting; do not try another way.",
     },
   ],
 };

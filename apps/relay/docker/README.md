@@ -1,4 +1,4 @@
-# Pi Bot 自建中继 Docker 镜像
+# Botler 自建中继 Docker 镜像
 
 此镜像把同一份 `apps/relay` Worker、Cloudflare `workerd`、Caddy TLS 入口和可选 coturn STUN 放在一个非 root 容器里。容器内中继只监听 `127.0.0.1`；外部只暴露 Caddy 的 HTTPS 和 STUN UDP 端口。任一进程退出，tini/入口脚本都会结束容器。
 

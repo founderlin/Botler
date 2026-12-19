@@ -10,5 +10,5 @@ export function officeAuthor(botName: string) {
     .slice(0, 64)
     .join("")
     .trim();
-  return `Pi Bot · ${name || "Bot"}`;
+  return `Botler · ${name || "Bot"}`;
 }

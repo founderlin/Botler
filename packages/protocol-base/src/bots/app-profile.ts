@@ -53,7 +53,7 @@ export const AppReleaseSchema = z.strictObject({
 export function updateUserAgent(version: string, platform: string, arch: string) {
   const parsed = ReleaseVersionSchema.safeParse(version.split(":")[0]);
   const safe = (value: string) => (/^[a-z0-9_]{1,16}$/u.test(value) ? value : "unknown");
-  return `PiBot/${parsed.success ? parsed.data : "unknown"} (${safe(platform)}; ${safe(arch)})`;
+  return `Botler/${parsed.success ? parsed.data : "unknown"} (${safe(platform)}; ${safe(arch)})`;
 }
 /** electron-updater sends a persistent random ID on every check for staged rollouts; we send this. */
 export const ANONYMOUS_STAGING_ID = "00000000-0000-0000-0000-000000000000";
@@ -79,8 +79,6 @@ export const AppUpdateResultSchema = z.discriminatedUnion("status", [
  * single (non-list) enum field the phone reads. Adding optional fields needs no bump.
  */
 export const PHONE_COMPAT_LEVEL = 1;
-/** The official site, where both the desktop installers and the phone app are offered. */
-export const PIBOT_WEBSITE_URL = "https://pibot.space";
 export const AppAboutSchema = z.strictObject({
   version: z.string().min(1).max(60),
   phoneCompat: z.number().int().min(0).max(1_000_000),

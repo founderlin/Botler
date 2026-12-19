@@ -16,7 +16,7 @@ export const CODEX_PROFILE_MODE = `permission-profile:${CODEX_PROFILE}`;
 
 /** Parsed by Codex as TOML, falling back to the raw string; none needs shell quoting inside ''. */
 const OVERRIDES = [
-  `permissions.${CODEX_PROFILE}.description=Pi Bot outer sandbox: Pi Bot isolates the whole Codex process`,
+  `permissions.${CODEX_PROFILE}.description=Botler outer sandbox: Botler isolates the whole Codex process`,
   `permissions.${CODEX_PROFILE}.filesystem={":root"="write"}`,
   `permissions.${CODEX_PROFILE}.network={enabled=true}`,
   `default_permissions=${CODEX_PROFILE}`,

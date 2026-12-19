@@ -205,32 +205,10 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: var(--text2);
-  color: var(--on-tone);
+  background: var(--paper-rail);
+  color: var(--paper-ink);
   font-size: 11px;
   font-weight: 700;
-}
-/* A coloured letter tile per provider family (settings-gaps.html#g-models). */
-.monogram[data-group="common"] {
-  background: var(--avatar-blue);
-}
-.monogram[data-group="cn"] {
-  background: var(--avatar-teal);
-}
-.monogram[data-group="gateway"] {
-  background: var(--avatar-violet);
-}
-.monogram[data-group="cloud"] {
-  background: var(--avatar-orange);
-}
-.monogram[data-group="subscription"] {
-  background: var(--avatar-amber);
-}
-.monogram[data-group="fast"] {
-  background: var(--avatar-pink);
-}
-.monogram[data-group="local"] {
-  background: var(--avatar-green);
 }
 .configuredTile .monogram {
   width: 32px;

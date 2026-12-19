@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="hat-title">
+<title id="hat-title">Botler · 管家帽</title>
+<g transform="translate(128 128) scale(0.98) translate(-128 -128)">
+<g id="top-hat" transform="rotate(-19 128 141)">
+ <path fill="#232334" d="M61 109C64 93 62 68 58.5 49C55 31 64 25 82 22C111 17 155 17 182 22C196 24 201 32 198 47C194 70 192 93 195 109Z"/>
+ <path fill="#151523" d="M194 47Q190 82 194 105H72C135 95 173 71 195 35Z"/>
+ <path fill="#2558DF" d="M61 81C89 74 165 74 194 81L194 103L61 104Z"/>
+ <circle cx="87" cy="85.5" r="5.5" fill="#FFD05D"/>
+ <path fill="#171720" d="M26 118C26 93 66 92 128 92S230 93 230 118C230 144 197 159 128 159S26 144 26 118Z"/>
+</g>
+<g id="face">
+ <path fill="#4287FF" d="M49 155C53 137 71 122 109 108C144 95 177 88 192 99C213 116 222 146 219 170C215 202 185 220 138 221C96 223 62 213 51 189C46 179 45 167 49 155Z"/>
+ <path fill="#276AF1" d="M52 189C68 205 100 210 140 209C182 208 212 191 219 162C220 202 185 220 138 221C98 223 64 213 52 189Z"/>
+ <g transform="rotate(-17 145 145)">
+ <g transform="translate(115 139) rotate(-2)"><rect x="-7.5" y="-15.5" width="15" height="31" rx="7.5" fill="#191921"/><circle cx="-1.65" cy="-8.370000000000001" r="1.95" fill="#fff"/></g>
+ <g transform="translate(174 139) rotate(-2)"><rect x="-7.5" y="-15.5" width="15" height="31" rx="7.5" fill="#191921"/><circle cx="-1.65" cy="-8.370000000000001" r="1.95" fill="#fff"/></g>
+ <path fill="none" stroke="#181924" stroke-width="5" stroke-linecap="round" d="M136 159Q145 168 154 159"/>
+ </g>
+</g>
+<g id="bow" transform="rotate(-4 135 217)">
+ <path fill="#1B1B28" d="M132 211C114 198 105 198 104 212C102 236 110 238 133 224C155 238 164 236 162 212C161 198 152 198 136 211Z"/>
+ <rect x="126" y="210" width="14" height="15" rx="5" fill="#34344D"/>
+</g>
+</g>
+</svg>

@@ -321,19 +321,22 @@
   overflow-wrap: anywhere;
 }
 .dialog {
+  --bg: var(--paper);
+  --card: var(--paper-card);
+  --text: var(--paper-ink);
+  --text2: var(--paper-muted);
+  --tert: var(--paper-rail);
+  --page-c: var(--paper-ink);
+  --b1: var(--paper-edge);
+  --b2: var(--paper-edge);
   width: min(760px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px - var(--titlebar-height, 0px));
   padding: 0;
   border: 0;
   border-radius: 20px;
   background: var(--bg);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--avatar-orange) 10%, transparent),
-    transparent 200px
-  );
   color: var(--text);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--paper-floating);
   /* 长表单会覆盖聊天标题栏，必须排除 Electron 原生拖拽命中区域。 */
   -webkit-app-region: no-drag;
 }
@@ -341,6 +344,7 @@
   background: var(--overlay);
 }
 .header {
+  border-bottom: 1px solid var(--paper-edge);
   position: sticky;
   top: 0;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -439,11 +443,7 @@
   padding: 14px 16px;
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-soft);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-green) 12%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
 }
 .serviceCard strong {
   font-size: 13.5px;
@@ -503,24 +503,18 @@
 
 /* The editor groups its fields into cards: 做什么 / 触发器 / 预授权 / 运行方式 (+ 运行记录). */
 .formCard {
-  --mark: var(--avatar-orange);
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
   padding: 16px;
-  border-radius: var(--radius-card);
+  border: 1px solid var(--paper-edge);
+  border-radius: 14px;
   background: var(--card);
-  box-shadow: var(--shadow-soft);
 }
-.formCard[data-mark="pink"] {
-  --mark: var(--avatar-pink);
-}
-.formCard[data-mark="amber"] {
-  --mark: var(--avatar-amber);
-}
-.formCard[data-mark="teal"] {
-  --mark: var(--avatar-teal);
+.dialog :is(.toneButton, .chip[aria-pressed="true"]),
+.deskPage .toneButton {
+  color: var(--paper);
 }
 .stack .formCard > h2 {
   display: flex;
@@ -621,7 +615,7 @@
   font-size: 12.5px;
 }
 .pageTitle > .note {
-  padding-left: 42px;
+  padding-left: 0;
 }
 .formCard .card,
 .formCard .runCard {
@@ -1296,4 +1290,104 @@
   color: var(--warn);
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+.deskPage {
+  width: min(calc(100% - 40px), 820px);
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 48px) 0 36px;
+  --card: var(--paper-card);
+  --text: var(--paper-ink);
+  --text2: var(--paper-muted);
+  --b1: var(--paper-edge);
+  --b2: var(--paper-edge);
+  --page-c: var(--paper-ink);
+}
+.deskPage .pageHeader {
+  padding: 0 0 18px;
+  align-items: flex-start;
+}
+.deskPage .pageTitle h2 {
+  font-size: 25px;
+  letter-spacing: -0.025em;
+  margin: 0 0 3px;
+  outline: none;
+}
+.deskPage .pageContent {
+  padding: 0;
+  gap: 15px;
+}
+.deskPage :is(.serviceCard, .card, .item, .empty, .banner) {
+  background: var(--paper-card);
+  border: 1px solid var(--paper-edge);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: none;
+}
+.deskPage .serviceCard {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.deskPage .serviceCard strong {
+  font-size: 15px;
+  display: block;
+  margin-bottom: 5px;
+}
+.routineLinks {
+  flex-basis: 100%;
+  border-top: 1px solid var(--paper-edge);
+  padding-top: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.routineLinks [aria-pressed="true"] {
+  background: var(--paper-soft);
+  border-color: var(--paper-focus);
+}
+.deskPage .list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.deskPage .item:hover {
+  transform: none;
+  border-color: var(--paper-focus);
+}
+.deskPage .item .itemSummary {
+  font-size: 13px;
+  background: var(--paper-rail);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.deskPage .item .open {
+  text-align: start;
+}
+.deskPage .item .open:disabled {
+  opacity: 1;
+}
+.deskPage .empty {
+  min-height: 0;
+  align-items: start;
+  text-align: left;
+  gap: 5px;
+  padding: 22px;
+}
+.deskPage :is(.emptyTitle, .section, .card h2) {
+  font-size: 15px;
+  margin: 0;
+  color: var(--paper-ink);
+}
+.detailLink {
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--paper-edge);
+  text-underline-offset: 3px;
+}
+@container (max-width: 490px) {
+  .deskPage {
+    width: calc(100% - 28px);
+  }
+  .deskPage :is(.serviceCard, .card, .item) {
+    padding: 12px;
+  }
 }

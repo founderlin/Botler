@@ -10,7 +10,7 @@ export function feedbackIssueUrl(input: {
   url.searchParams.set("title", input.title);
   url.searchParams.set(
     "body",
-    `Pi Bot v${input.version.split(":")[0]}\nOS: ${input.platform}\n\n${input.description}`,
+    `Botler v${input.version.split(":")[0]}\nOS: ${input.platform}\n\n${input.description}`,
   );
   return url.href;
 }

@@ -279,7 +279,7 @@ export function createComputerHost(options: {
     if (platform !== "darwin")
       throw new RpcError(RpcErrorCodes.unsupported, "no_system_permissions");
     // macOS lists an app under Accessibility / Screen Recording only after it has asked once,
-    // so the user would otherwise have to find and add Pi Bot.app by hand. Asking happens only
+    // so the user would otherwise have to find and add Botler.app by hand. Asking happens only
     // on this explicit click; the background poll never prompts.
     // Automation is granted in the consent dialog; the pane only helps after a denial.
     if (kind === "automation" && automation && (await automation.request()) === "granted") return;

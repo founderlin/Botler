@@ -399,8 +399,8 @@ export async function agentStepBrief(
   lines.push(
     context.groupMemberWorktreeId
       ? context.language === "zh"
-        ? "工作位置：你在这一步自己的工作区里改文件；Pi Bot 检查通过后合并。"
-        : "Workspace: make changes in this step's own folder; Pi Bot will merge them after checks."
+        ? "工作位置：你在这一步自己的工作区里改文件；Botler 检查通过后合并。"
+        : "Workspace: make changes in this step's own folder; Botler will merge them after checks."
       : context.language === "zh"
         ? "工作位置：你直接在群的工作文件夹里工作，改动立即生效。"
         : "Workspace: you work directly in the group's folder; changes take effect immediately.",

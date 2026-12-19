@@ -230,7 +230,7 @@ export async function createUserBrowser(options: {
   const home = homedir();
   const log = (event: string, browser: NativeBrowser, reason: string) =>
     options.logger.info(JSON.stringify({ module: "browser-extension", event, browser, reason }));
-  // The manifest names one launcher; which Pi Bot it belongs to is that launcher's data folder.
+  // The manifest names one launcher; which Botler it belongs to is that launcher's data folder.
   const launcherFor = (browser: NativeBrowser) =>
     nativeManifestLauncher({ platform: process.platform, home, browser });
   const exists = (path: string) =>
@@ -279,7 +279,7 @@ export async function createUserBrowser(options: {
       )
         continue;
       const current = await launcherFor(browser);
-      // Another Pi Bot whose launcher still exists keeps its manifest unless the user confirms.
+      // Another Botler whose launcher still exists keeps its manifest unless the user confirms.
       if (current && current !== ownLauncher && (await exists(current)) && !request.takeOver) {
         other = true;
         log("register_kept_other", browser, "other_instance");

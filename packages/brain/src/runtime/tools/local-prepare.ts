@@ -1614,7 +1614,7 @@ function withMainDirect(
       ...(request.operation === "repair" ? { mustAsk: mustAsk(local, context, tool, input) } : {}),
     };
   if (request.category !== "bot_management" && request.category !== "work_dispatch")
-    throw new Error("Main-only tool without a Pi manager category");
+    throw new Error("Main-only tool without a Botler manager category");
   if (request.category === "bot_management")
     return {
       ...request,

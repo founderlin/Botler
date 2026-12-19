@@ -14,7 +14,7 @@ import { assertSupportedCredential } from "./claude-subscription.ts";
 // Official Sign in with ChatGPT (developers.openai.com/siwc). `dynamic_agent_client` is only the
 // registration entry: it is never stored and never exchanged for tokens.
 const DYNAMIC_CLIENT_ID = "dynamic_agent_client";
-export const CHATGPT_AGENT_NAME = "Pi Bot";
+export const CHATGPT_AGENT_NAME = "Botler";
 const AUTHORIZE_URL = "https://auth.openai.com/api/accounts/authorize";
 const TOKEN_URL = "https://auth.openai.com/api/accounts/oauth/token";
 const RESOURCE = "https://api.openai.com/v1";

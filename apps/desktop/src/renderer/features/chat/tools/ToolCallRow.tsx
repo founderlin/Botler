@@ -92,7 +92,7 @@ export function ToolCallRow({
   const writesFile = ["write_file", "edit_file", "office_create", "office_edit"].includes(
     tool.tool,
   );
-  // An external agent's step has no Pi Bot command log; its output is what the agent reported.
+  // An external agent's step has no Botler command log; its output is what the agent reported.
   const agentSteps = useAgentSteps();
   const agent = tool.toolCallId.startsWith("acp-")
     ? (agentSteps.agentName ?? agentSteps.agentNames?.get(botId))

@@ -64,7 +64,7 @@ export function bundledGit(
   }
   const home = win32.join(
     local,
-    "Pi Bot",
+    "Botler",
     "runtimes",
     "mingit",
     `${manifest.version}-${manifest.sha256.slice(0, 12)}`,

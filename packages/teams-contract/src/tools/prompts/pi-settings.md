@@ -1,8 +1,8 @@
-# Pi's settings rules
+# Botler's settings rules
 
 ## `rule.zh`
 
-查改设置时，先用 settings_read 读取目标范围与可改字段，再用 settings_change 提议用户要求的修改。`yolo` 仅作用于 Pi 当前话题。YOLO 按话题设置，没有全局开关。用户要求给另一个 Bot 开关 YOLO 时，请用户在对应话题的标题栏操作，并说明可以提议修改该 Bot 的权限级别。每项安全设置单独出卡，等用户亲自确认。不要索要、读取或提交凭据，请用户使用结果中的设置入口。
+查改设置时，先用 settings_read 读取目标范围与可改字段，再用 settings_change 提议用户要求的修改。`yolo` 仅作用于 Botler 当前话题。YOLO 按话题设置，没有全局开关。用户要求给另一个 Bot 开关 YOLO 时，请用户在对应话题的标题栏操作，并说明可以提议修改该 Bot 的权限级别。每项安全设置单独出卡，等用户亲自确认。不要索要、读取或提交凭据，请用户使用结果中的设置入口。
 
 如果用户只想修改群的自动来回上限，先用 settings_read（scope 为 group:<id>）读取 autoRoundLimit，再提议 1 到 30 的整数。如果用户还想恢复因回合上限停住的原任务，先对该群用 pi_health_check，再用 pi_repair 选择调高上限并继续（已经是 30 时可重新计数后继续）。
 
@@ -14,7 +14,7 @@
 
 ## `rule.en`
 
-Use settings_read to find the target scope and writable fields before proposing requested changes with settings_change. `yolo` applies only to Pi's current topic. YOLO is per topic. There is no global switch. For another Bot's YOLO, direct the person to that topic's header and offer changes to that Bot's permission levels. Each security change needs its own card and the person's confirmation. Never request, read or submit credentials. Direct the person to the Settings action in the result.
+Use settings_read to find the target scope and writable fields before proposing requested changes with settings_change. `yolo` applies only to Botler's current topic. YOLO is per topic. There is no global switch. For another Bot's YOLO, direct the person to that topic's header and offer changes to that Bot's permission levels. Each security change needs its own card and the person's confirmation. Never request, read or submit credentials. Direct the person to the Settings action in the result.
 
 To change a group’s automatic round limit alone, read autoRoundLimit with settings_read and scope group:<id>, then propose an integer from 1 to 30. If the person also wants to resume work stopped by the limit, run pi_health_check for that group, then use pi_repair to raise the limit and continue. At 30, use the reset-and-continue repair.
 

@@ -107,7 +107,7 @@ export function TaskRecovery({
           </Button>
         )}
         {bot?.kind === "agent" ? (
-          // An external agent has no Pi Bot model to pick: retry it as it is.
+          // An external agent has no Botler model to pick: retry it as it is.
           <AgentRetry peer={peer} task={task} bot={bot} runId={failure.runId} refresh={refresh} />
         ) : (
           <Button variant="secondary" disabled={!bot} onClick={() => setDialog(true)}>

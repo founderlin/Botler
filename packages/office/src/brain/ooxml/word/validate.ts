@@ -7,7 +7,7 @@ export function validateWord(
   pkg: OfficePackage,
   add: (code: OfficeValidation["issues"][number]["code"], severity: "notice") => void,
 ) {
-  const d = new WordDocument(pkg, "Pi Bot", ""),
+  const d = new WordDocument(pkg, "Botler", ""),
     xml = pkg.xml(d.main),
     resolveLevel = headingResolver(pkg, d.main);
   let previous = 0;

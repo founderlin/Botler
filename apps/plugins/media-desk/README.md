@@ -1,14 +1,14 @@
 # 自媒体工作台 / Media Desk
 
-Pi Bot 自媒体创作工作流技能插件，改编自 [woniuniuniu/dsh-media-desk](https://github.com/woniuniuniu/dsh-media-desk)（MIT 许可证，原作者：[蜗牛的科技笔记 / woniuniuniu](https://github.com/woniuniuniu)）。
+Botler 自媒体创作工作流技能插件，改编自 [woniuniuniu/dsh-media-desk](https://github.com/woniuniuniu/dsh-media-desk)（MIT 许可证，原作者：[蜗牛的科技笔记 / woniuniuniu](https://github.com/woniuniuniu)）。
 
-A content-creator workflow skills plugin for Pi Bot, adapted from [woniuniuniu/dsh-media-desk](https://github.com/woniuniuniu/dsh-media-desk) (MIT License, original author: [woniuniuniu / 蜗牛的科技笔记](https://github.com/woniuniuniu)).
+A content-creator workflow skills plugin for Botler, adapted from [woniuniuniu/dsh-media-desk](https://github.com/woniuniuniu/dsh-media-desk) (MIT License, original author: [woniuniuniu / 蜗牛的科技笔记](https://github.com/woniuniuniu)).
 
 ## 包含技能 / Included Skills
 
 1. **`media-desk-produce`**（一键成稿 / Idea to Production Pack）
    - 输入一句话灵感，先定策划案（标题、封面大字、3–6 条锁定事实、3–5 个小标题、人物与场景一致性设定、封面与配图画面描述、分镜表），再写口播脚本（一句一行按气口断句）或自然段文章。
-   - 视觉与视频产出完全复用 Pi Bot 自带能力：风格化画面先查询 `image-inspiration` 灵感库，再使用 Pi Bot 的生图能力（群内逐张交给生图 Bot，已交付图片用 `image_result` 复用）和 `list_video_models` / `generate_video` 生成短视频片段；**从不索取或保存外部生图 API Key**。
+   - 视觉与视频产出完全复用 Botler 自带能力：风格化画面先查询 `image-inspiration` 灵感库，再使用 Botler 的生图能力（群内逐张交给生图 Bot，已交付图片用 `image_result` 复用）和 `list_video_models` / `generate_video` 生成短视频片段；**从不索取或保存外部生图 API Key**。
    - 支持对话式局部改稿（改标题、改某几句、换某一镜画面，保持原体裁不变）。
 2. **`media-desk-style`**（风格提炼与预设 / Style Extraction & Presets）
    - 从用户手动粘贴的 1–5 篇过往样稿中提炼结构化风格卡（语气、断句、开头、结构、逻辑、讲述方式、衔接、常用词、禁用表达、4–6 句原样摘录），并附带 8 大类 15 套中英双语博主风格预设（见 `style-presets.md`）。
@@ -22,7 +22,7 @@ A content-creator workflow skills plugin for Pi Bot, adapted from [woniuniuniu/d
 pnpm --filter @pibot/plugin-media-desk build
 ```
 
-「自媒体工作台」群模板已带撰稿技能。给其他 Bot 使用时，可在 Pi Bot「连接 → 添加」导入 `dist/media-desk-plugin/` 文件夹，再分配给相应的 Bot。
+「自媒体工作台」群模板已带撰稿技能。给其他 Bot 使用时，可在 Botler「连接 → 添加」导入 `dist/media-desk-plugin/` 文件夹，再分配给相应的 Bot。
 
 The Content desk group comes with the writing skills. To give them to other Bots, import the folder at `dist/media-desk-plugin/` from Connections and assign the skills to those Bots.
 

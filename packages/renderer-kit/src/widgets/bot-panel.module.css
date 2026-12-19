@@ -923,18 +923,12 @@ div + div > .cardGroupTitle {
   border-radius: 0;
 }
 
-/* Lively panel: the Bot's colour washes the top; tabs are one equal-width segmented control
-   whose selection block slides by index (--tab-count / --tab-index set by the frame). */
+/* The selection follows --tab-index set by the profile frame. */
 .panel {
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--panel-c, transparent) 16%, transparent),
-      transparent 220px
-    )
-    no-repeat local,
-    var(--card);
-  animation: panelIn 320ms var(--ease-out);
+  --panel-c: var(--paper-ink);
+  --radius-pill: 8px;
+  background: var(--paper-card);
+  animation: panelIn 180ms var(--ease-out);
 }
 @keyframes panelIn {
   from {
@@ -1072,7 +1066,7 @@ div + div > .cardGroupTitle {
   border: 0;
   background: var(--card);
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--panel-c, var(--avatar-violet)) 60%, transparent),
+    0 0 0 1.5px color-mix(in srgb, var(--panel-c, var(--paper-ink)) 60%, transparent),
     var(--shadow-soft);
 }
 .badge {

@@ -3,6 +3,7 @@ import { createLogger } from "@pibot/observability";
 import { BotsRepo, SecretStore, SettingsRepo } from "@pibot/storage";
 import { resolvePersonaLanguage } from "../../core/personas/language.ts";
 import { piPersonas } from "../../core/personas/pi.ts";
+import { historicalPiPersonas } from "../../core/personas/pi-history.ts";
 import { createBrainRedactor } from "../../core/privacy.ts";
 import type { startBrain } from "../../index.ts";
 
@@ -18,7 +19,13 @@ export function createKernelStorage(ctx: StartupContext) {
     settings.get().language,
     Intl.DateTimeFormat().resolvedOptions().locale,
   );
-  bots.ensureMainBot(piPersonas[language]);
+  const main = bots.ensureMainBot(piPersonas[language]);
+  if (historicalPiPersonas.some((persona) => main.systemPrompt === persona)) {
+    bots.update(main.id, {
+      ...(main.name === "Pi" ? { name: "Botler" } : {}),
+      systemPrompt: piPersonas[language],
+    });
+  }
   const redactor = createBrainRedactor();
   const logger = createLogger({
     dir: join(ctx.dataDir, "logs"),

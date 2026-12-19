@@ -26,7 +26,7 @@ export async function prepareCommandHome(botHome: string) {
     await lstat(gitConfig);
   } catch (error) {
     if (!missing(error)) throw error;
-    await writeFile(gitConfig, "[user]\n\tname = Pi Bot\n\temail = pibot@users.noreply.local\n", {
+    await writeFile(gitConfig, "[user]\n\tname = Botler\n\temail = pibot@users.noreply.local\n", {
       flag: "wx",
       mode: 0o600,
     }).catch((error: unknown) => {

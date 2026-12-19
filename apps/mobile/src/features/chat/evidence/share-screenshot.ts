@@ -63,11 +63,11 @@ export async function shareRedactedScreenshot(
   if ((await sha256(bytes)) !== source.digest) throw new ScreenshotError("image_changed");
   signal?.throwIfAborted();
   const data = encodeRedactedScreenshot(bytes, masks);
-  const folder = new Directory(Paths.cache, `pibot-evidence-${randomUUID()}`);
+  const folder = new Directory(Paths.cache, `botler-evidence-${randomUUID()}`);
   let sheet: ReturnType<typeof watchShareSheet> | undefined;
   try {
     folder.create();
-    const copy = new File(folder, "pibot-evidence-redacted.png");
+    const copy = new File(folder, "botler-evidence-redacted.png");
     copy.create();
     await copy.write(data);
     signal?.throwIfAborted();

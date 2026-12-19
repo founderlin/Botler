@@ -1,6 +1,6 @@
 # App Store materials (iPhone and iPad)
 
-The App Store Connect listing for the Pi Bot phone app, kept next to the code so wording and
+The App Store Connect listing for the Botler phone app, kept next to the code so wording and
 privacy answers change together with the app. Nothing here is uploaded automatically.
 
 ## Layout
@@ -52,8 +52,8 @@ Suggested answers to the age rating questionnaire:
 
 ## App Privacy
 
-Answers for the "App Privacy" section, taken from the code of the iOS build. Pi Bot has no
-analytics, advertising, crash-reporting or tracking SDK, and no Pi Bot account.
+Answers for the "App Privacy" section, taken from the code of the iOS build. Botler has no
+analytics, advertising, crash-reporting or tracking SDK, and no Botler account.
 
 **Tracking: No.** No IDFA, no App Tracking Transparency prompt, no data shared with data brokers,
 and every privacy manifest in the build declares `NSPrivacyTracking = false`
@@ -120,7 +120,7 @@ locales.
 | `NSPhotoLibraryUsageDescription` | Pick photos to send to your Bots, and let Bots on your paired computer view photos you allow when you turn this on | 选照片发给 Bot；在你打开开关后，让已配对电脑上的 Bot 查看你允许的照片 | Photo sharing for Bots (the picker itself needs no access) |
 | `NSPhotoLibraryAddUsageDescription` | Save images from your conversations to Photos | 把对话里的图片存到相册 | Saving an image from a chat |
 
-Not declared on purpose: microphone (`plugins/with-data-only-webrtc.ts` removes it; Pi Bot uses
+Not declared on purpose: microphone (`plugins/with-data-only-webrtc.ts` removes it; Botler uses
 WebRTC for data only and never records audio), location, contacts, calendars, tracking.
 
 ## iOS configuration

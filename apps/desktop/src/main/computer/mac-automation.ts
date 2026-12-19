@@ -12,8 +12,8 @@ const TARGETS = ["com.apple.systemevents", "com.apple.finder"] as const;
 /*
  * AEDeterminePermissionToAutomateTarget answers without a prompt when askUserIfNeeded is false
  * (0 granted, -1743 denied, -1744 not asked yet, -600 target not running) and shows the system's
- * consent dialog when it is true. osascript runs as Pi Bot's child, so TCC attributes it to
- * Pi Bot. JXA is the system scripting route allowed by the constraints; no native module.
+ * consent dialog when it is true. osascript runs as Botler's child, so TCC attributes it to
+ * Botler. JXA is the system scripting route allowed by the constraints; no native module.
  */
 const SCRIPT = `ObjC.import('CoreServices');
 ObjC.bindFunction('AEDeterminePermissionToAutomateTarget', ['int', ['void *', 'unsigned int', 'unsigned int', 'bool']]);

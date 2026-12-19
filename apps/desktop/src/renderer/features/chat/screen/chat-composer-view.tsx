@@ -140,7 +140,7 @@ export function renderChatComposer(screen: ChatScreenModel) {
             }}
           />
         )}
-      {/* An external agent has its own model; Pi Bot's model settings do not apply. */}
+      {/* An external agent has its own model; Botler's model settings do not apply. */}
       {!state.loading &&
         !state.metadataLoading &&
         !model &&

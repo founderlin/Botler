@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { AgentOverlayWindow, OverlayRect, OverlayRenderState } from "@pibot/computer-use/host";
 import type { Logger } from "@pibot/observability";
+import type { BotlerLogo } from "@pibot/protocol";
 import overlayCss from "@pibot/ui/agent-overlay.css?raw";
 import tokens from "@pibot/ui/tokens.css?raw";
 import { BrowserWindow, type IpcMainEvent, ipcMain, nativeTheme, screen, session } from "electron";
@@ -11,6 +12,8 @@ import {
   AgentOverlayActionSchema,
   AgentOverlayHoverSchema,
 } from "../../shared/agent-overlay.ts";
+
+import { createStatusAvatar } from "../window/botler-brand.ts";
 
 const PARTITION = "pibot-agent-overlay";
 
@@ -35,14 +38,16 @@ export function agentOverlaySupported(platform: NodeJS.Platform = process.platfo
 /**
  * One overlay window over the window a Bot operates: the glow, the Bot's cursor and the corner
  * pill. It never takes focus, takes clicks only over the pill, is excluded from screen capture
- * where the OS allows it, and steps out for Pi Bot's own screenshots (`conceal`).
+ * where the OS allows it, and steps out for Botler's own screenshots (`conceal`).
  */
 export function createAgentOverlayWindow(options: {
   outputDir: string;
+  logo: () => BotlerLogo | undefined;
   logger: Logger;
   onAction(raw: unknown): void;
 }): AgentOverlayWindow | undefined {
   if (!agentOverlaySupported()) return undefined;
+  const statusAvatar = createStatusAvatar();
   let window: BrowserWindow | undefined;
   let ready = false;
   let latest: OverlayRenderState | undefined;
@@ -67,6 +72,7 @@ export function createAgentOverlayWindow(options: {
     if (!window || window.isDestroyed() || !ready || !latest) return;
     window.webContents.send(AGENT_OVERLAY_STATE, {
       ...latest,
+      avatar: statusAvatar(latest.avatar, options.logo()),
       theme: nativeTheme.shouldUseDarkColors ? "dark" : "light",
     });
   };

@@ -80,7 +80,9 @@ function DispatchReceipt({ item }: { item: PiDispatch }) {
         <span aria-hidden="true">
           <Icon name={ICONS[item.status]} />
         </span>
-        <strong>{t(`dispatch.title.${item.status}`, { target: item.targetName, pi: "Pi" })}</strong>
+        <strong>
+          {t(`dispatch.title.${item.status}`, { target: item.targetName, pi: "Botler" })}
+        </strong>
       </header>
       <dl className={styles.facts}>
         <div>

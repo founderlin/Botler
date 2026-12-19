@@ -66,7 +66,7 @@ export const permissionsZh = {
   "policy.reason.host_ssh_config_strict_host_key":
     "这个主机把 StrictHostKeyChecking 写成了 yes 以外的值（如 accept-new）；改回 yes 后再试",
   "policy.reason.host_ssh_config_option":
-    "这个主机的 SSH 配置里有 Pi Bot 不支持的选项；具体哪一行看 设置 → 权限 → 高级 → SSH 主机",
+    "这个主机的 SSH 配置里有 Botler 不支持的选项；具体哪一行看 设置 → 权限 → 高级 → SSH 主机",
   "policy.reason.host_ssh_config_user":
     "这个主机没写可用的 User（允许一个 @，如 用户@机器）；补上后再试",
   "policy.reason.host_ssh_config_identity_outside_ssh":
@@ -261,7 +261,7 @@ export const permissionsZh = {
   "approval.yoloSkip.windows_delete_piped": "删除目标来自管道，无法提前确定要删哪些文件",
   "approval.yoloSkip.windows_delete_outside": "删除目标在这次命令的工作文件夹之外",
   "approval.yoloSkip.windows_delete_protected":
-    "删除目标在受保护目录里（如 Pi Bot 数据目录、命令主目录、只读文件夹或系统目录）",
+    "删除目标在受保护目录里（如 Botler 数据目录、命令主目录、只读文件夹或系统目录）",
   "approval.yoloSkip.windows_delete_workplace_root": "整目录删除的目标是工作文件夹本身或它的上级",
   "approval.yoloSkip.windows_delete_dynamic":
     "删除藏在动态写法或子命令里（如 cmd /c、脚本块、Invoke-Expression 或别名）",
@@ -270,7 +270,7 @@ export const permissionsZh = {
   "approval.yoloSkip.publish": "这一步会把内容公开发到网站上",
   "approval.yoloSkip.paid": "这一步会花钱",
   "approval.yoloSkip.stop": "这一步会停掉正在进行的任务",
-  "approval.yoloSkip.unknownAgentAction": "这是外部 agent 的操作，Pi Bot 认不出它要做什么",
+  "approval.yoloSkip.unknownAgentAction": "这是外部 agent 的操作，Botler 认不出它要做什么",
   "approval.yoloSkip.windows": "Windows 上这一步没有安全隔离",
   "approval.yoloSkip.windowsConsent":
     "自动批准开着，但这台电脑还没有同意直接运行普通命令。请在对话的自动批准说明中查看并确认这项同意。",
@@ -320,18 +320,18 @@ export const permissionsZh = {
   "facts.value.browserUpload": "要上传到这个网站的文件：{names}",
   "facts.value.browserPublish": "按下「{name}」会把下面的内容公开发到这个网站",
   "facts.value.browserPublishUnknown":
-    "Pi Bot 认不出这一步按的是什么，而页面上有还没发出去的内容，可能会被发出去",
+    "Botler 认不出这一步按的是什么，而页面上有还没发出去的内容，可能会被发出去",
   "facts.value.browserRequest": "要直接向这个网站发送 {method} 请求",
   "facts.value.windows_opaque_variables":
-    "命令用了变量，Pi Bot 无法确定它会操作哪里或做什么，需要本次确认",
-  "facts.value.windows_delete_variable": "删除目标用了变量，Pi Bot 无法确定要删哪里，需要本次确认",
+    "命令用了变量，Botler 无法确定它会操作哪里或做什么，需要本次确认",
+  "facts.value.windows_delete_variable": "删除目标用了变量，Botler 无法确定要删哪里，需要本次确认",
   "facts.value.windows_delete_wildcard":
     "删除目标包含通配符（* 或 ?），无法确定具体会删哪些文件，需要本次确认",
   "facts.value.windows_delete_piped":
     "删除目标来自管道传进来的对象，无法提前确定会删哪些文件，需要本次确认",
   "facts.value.windows_delete_outside": "删除目标在这次命令的工作文件夹之外，需要本次确认",
   "facts.value.windows_delete_protected":
-    "删除目标在受保护目录里（Pi Bot 数据目录、命令主目录、只读文件夹或系统目录），需要本次确认",
+    "删除目标在受保护目录里（Botler 数据目录、命令主目录、只读文件夹或系统目录），需要本次确认",
   "facts.value.windows_delete_workplace_root":
     "整目录删除的目标是工作文件夹本身或它的上级，需要本次确认",
   "facts.value.windows_delete_dynamic":
@@ -348,11 +348,11 @@ export const permissionsZh = {
   "approval.directRunRemember": "直接运行并记住",
   "approval.manageDirectRun": "管理已保存的直接运行授权",
   "approval.directRunLegacy":
-    "这台电脑上的旧版 Pi Bot 可能自动记住本次直接运行的权限。更新电脑上的 Pi Bot 后，你可以单独选择是否记住。",
+    "这台电脑上的旧版 Botler 可能自动记住本次直接运行的权限。更新电脑上的 Botler 后，你可以单独选择是否记住。",
   "approval.directRunRememberHint":
     "这次运行结束后，任何 Bot 在私聊中从「{folder}」文件夹运行以「{program}」开头的匹配命令，都可按普通权限跳过安全隔离。后续命令可以使用不同参数，也能访问该文件夹以外的文件和网络。可在「设置 › 权限 › 高级」删除。",
   "facts.value.acp_editor_terminal_unisolated":
-    "命令将由编辑器终端直接执行；Pi Bot 无法证明编辑器提供了系统隔离",
+    "命令将由编辑器终端直接执行；Botler 无法证明编辑器提供了系统隔离",
   "facts.value.editor_session_rememberable":
     "「本次会话都允许」只在这次编辑器连接期间有效，断开即失效。每次仍检查是否在会话的工作文件夹内。只读命令可用同一程序和选项读取不同文件或搜索不同内容，也可更改选项的值。切换目录可选会话内的其他文件夹。修改文件的命令必须使用完全相同的参数。",
   "facts.value.outside_delete": "将删除工作文件夹以外的文件",
@@ -381,7 +381,7 @@ export const permissionsZh = {
   "commandProtection.ready": "系统保护已就绪。可以让 Bot 重试。",
   "commandProtection.checkFailed": "无法确认系统保护是否就绪。请再检查一次。",
   "commandProtection.installNote":
-    "Pi Bot 会用系统的软件安装工具装到这台电脑上。系统可能要求管理员确认。",
+    "Botler 会用系统的软件安装工具装到这台电脑上。系统可能要求管理员确认。",
   "commandProtection.manualNote": "无法从这里安装，请让管理员安装所需组件，然后再检查。",
   "commandProtection.outcome.installed": "安装完成。等几秒后再检查系统保护。",
   "commandProtection.outcome.denied": "系统没有批准安装。请重试，或复制命令请管理员安装。",
@@ -404,23 +404,23 @@ export const permissionsZh = {
   "isolation.reason.windows_unisolated_consented":
     "Windows 上没有命令沙箱。经权限检查的只读命令可以直接运行。你已同意无隔离运行，开启 YOLO 的对话里普通命令可以直接运行。危险或无法解析的命令仍会询问。",
   "isolation.reason.acp_editor_terminal_unisolated":
-    "命令由编辑器终端直接执行；Pi Bot 无法证明编辑器提供了系统隔离。",
+    "命令由编辑器终端直接执行；Botler 无法证明编辑器提供了系统隔离。",
   "isolation.reason.platform_unsupported": "这个系统不支持命令隔离。",
   "isolation.reason.sandbox_dependencies_or_runtime_unavailable": "隔离组件缺失或无法启动。",
   "isolation.reason.linux_bubblewrap_missing":
-    "缺少 bubblewrap。Pi Bot 需要它来限制命令可以访问的文件。",
+    "缺少 bubblewrap。Botler 需要它来限制命令可以访问的文件。",
   "isolation.reason.linux_socat_missing":
-    "缺少 socat。Pi Bot 需要它来按你的联网设置处理命令的网络访问。",
+    "缺少 socat。Botler 需要它来按你的联网设置处理命令的网络访问。",
   "isolation.reason.linux_userns_disabled":
-    "这台电脑关闭了命令所需的系统功能。请在支持该功能的电脑上运行 Pi Bot。",
+    "这台电脑关闭了命令所需的系统功能。请在支持该功能的电脑上运行 Botler。",
   "isolation.reason.linux_ripgrep_unavailable":
-    "Pi Bot 找不到运行命令所需的随附组件。请重新安装并打开 Pi Bot。",
+    "Botler 找不到运行命令所需的随附组件。请重新安装并打开 Botler。",
   "isolation.reason.linux_sandbox_host_unavailable":
-    "命令保护组件没能启动。请重新安装并打开 Pi Bot。",
+    "命令保护组件没能启动。请重新安装并打开 Botler。",
   "isolation.reason.linux_userns_limit_zero":
-    "这台电脑关闭了命令所需的系统功能。请在支持该功能的电脑上运行 Pi Bot。",
+    "这台电脑关闭了命令所需的系统功能。请在支持该功能的电脑上运行 Botler。",
   "isolation.reason.linux_seccomp_helper_unavailable":
-    "Pi Bot 无法启动限制命令权限的组件。请重新安装并打开 Pi Bot。",
+    "Botler 无法启动限制命令权限的组件。请重新安装并打开 Botler。",
   "isolation.reason.linux_userns_restricted":
     "系统未能建立运行命令所需的保护。请让管理员检查这台电脑的 AppArmor 设置。",
   "isolation.reason.isolation_check_unfinished":
@@ -598,10 +598,10 @@ export const permissionsZh = {
   "tool.sandboxRule.explicit_deny": "受保护的位置不可修改",
   "tool.sandboxRule.file_write": "不允许写入该位置",
   "tool.sandboxRule.system_temp": "系统临时文件夹（/tmp、$TMPDIR 以外的临时目录）不能直接访问",
-  "tool.sandboxRule.shared_temp": "Pi Bot 留给其他任务的临时文件夹不能访问",
-  "tool.sandboxRerun.done": "已由 Pi Bot 代为完成",
-  "tool.sandboxRerun.failed": "已由 Pi Bot 代为运行，命令返回了非 0 结果，详情看下面的回复",
-  "tool.sandboxRerun.refused": "没有获准由 Pi Bot 代为运行",
+  "tool.sandboxRule.shared_temp": "Botler 留给其他任务的临时文件夹不能访问",
+  "tool.sandboxRerun.done": "已由 Botler 代为完成",
+  "tool.sandboxRerun.failed": "已由 Botler 代为运行，命令返回了非 0 结果，详情看下面的回复",
+  "tool.sandboxRerun.refused": "没有获准由 Botler 代为运行",
   "tool.sandboxRule.git_metadata": "受保护的 Git 配置不可修改",
   "tool.sandboxRule.git_hooks": "受保护的 Git 钩子不可修改",
   "tool.sandboxRule.git_config": "受保护的 Git 配置不可修改",
@@ -636,9 +636,9 @@ export const permissionsZh = {
     "此网站会一直保留在这个群的允许列表中，直到你在群权限设置中移除。",
   "tool.website.retrySkip": "保持阻止",
   "tool.website.retryConfirm": "允许此网站并重试",
-  "tool.website.retryHelp": "Pi Bot 会重新检查权限，再用同一条命令继续。",
+  "tool.website.retryHelp": "Botler 会重新检查权限，再用同一条命令继续。",
   "tool.website.retryRan":
-    "刚才的命令可能已经执行了一部分。确认后，Pi Bot 会重新检查权限，再从头执行这条命令。",
+    "刚才的命令可能已经执行了一部分。确认后，Botler 会重新检查权限，再从头执行这条命令。",
   "tool.website.retryStarted": "已允许 {domain}，正在重试",
   "tool.website.retryExpired": "这次重试已过期。你仍可加入网站，然后在聊天中重新发起。",
 
@@ -756,11 +756,11 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
     "Host SSH currently works only in ordinary macOS chats on this computer",
   "policy.reason.host_ssh_configuration_unavailable": "This alias is not in ~/.ssh/config",
   "policy.reason.host_ssh_unsupported_configuration":
-    "This host's SSH configuration uses an unsupported feature; Pi Bot will not drop it to connect",
+    "This host's SSH configuration uses an unsupported feature; Botler will not drop it to connect",
   "policy.reason.host_ssh_config_strict_host_key":
     "This host sets StrictHostKeyChecking to something other than yes (such as accept-new); change it to yes and retry",
   "policy.reason.host_ssh_config_option":
-    "This host's SSH configuration uses an option Pi Bot does not support; see Settings → Permissions → Advanced → SSH hosts for the exact line",
+    "This host's SSH configuration uses an option Botler does not support; see Settings → Permissions → Advanced → SSH hosts for the exact line",
   "policy.reason.host_ssh_config_user":
     "This host has no usable User (one @ is allowed, e.g. user@machine); add it and retry",
   "policy.reason.host_ssh_config_identity_outside_ssh":
@@ -911,7 +911,7 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "approval.windowsConsentBody":
     "Windows has no command sandbox. If you agree, ordinary commands a Bot runs in its work folder (such as builds, tests, git and installing dependencies) can run without asking each time. They run under your Windows account, so they can read and change files you can access and use the network.",
   "approval.windowsConsentStillAsks":
-    "Pi Bot still asks first before deleting files outside the work folder or files it can’t confirm, using administrator rights, writing outside the work folder, touching keys or credential folders, or changing system settings.",
+    "Botler still asks first before deleting files outside the work folder or files it can’t confirm, using administrator rights, writing outside the work folder, touching keys or credential folders, or changing system settings.",
   "approval.windowsConsentScope":
     "This applies only in conversations where Auto-approve is on or you chose “Allow for this round”; agreeing also lets this round’s ordinary commands run directly. Every command that runs directly is logged, and you can withdraw this anytime in Settings › Permissions.",
   "approval.windowsCommandsAsk":
@@ -963,15 +963,15 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "approval.yoloSkip": "Auto-approve is on, but {reason}, so it always needs your OK.",
   "approval.yoloSkip.danger": "this step is risky",
   "approval.yoloSkip.windows_delete_variable":
-    "the delete target uses a variable, so Pi Bot cannot tell what will be removed",
+    "the delete target uses a variable, so Botler cannot tell what will be removed",
   "approval.yoloSkip.windows_delete_wildcard":
     "the delete target uses wildcards (* or ?) and could remove multiple files",
   "approval.yoloSkip.windows_delete_piped":
-    "the delete target comes from a pipeline, so Pi Bot cannot tell in advance what will be removed",
+    "the delete target comes from a pipeline, so Botler cannot tell in advance what will be removed",
   "approval.yoloSkip.windows_delete_outside":
     "the delete target is outside this command’s working folder",
   "approval.yoloSkip.windows_delete_protected":
-    "the delete target is inside a protected folder (such as Pi Bot data, command home, a read-only root, or a system folder)",
+    "the delete target is inside a protected folder (such as Botler data, command home, a read-only root, or a system folder)",
   "approval.yoloSkip.windows_delete_workplace_root":
     "the recursive delete targets the working folder itself or one of its parents",
   "approval.yoloSkip.windows_delete_dynamic":
@@ -982,7 +982,7 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "approval.yoloSkip.paid": "this step costs money",
   "approval.yoloSkip.stop": "this step stops work in progress",
   "approval.yoloSkip.unknownAgentAction":
-    "this is an external agent's action Pi Bot cannot identify",
+    "this is an external agent's action Botler cannot identify",
   "approval.yoloSkip.windows": "this step runs without Windows command isolation",
   "approval.yoloSkip.windowsConsent":
     "Auto-approve is on, but this computer has not agreed to run ordinary commands directly. Review this consent in the conversation’s Auto-approve confirmation.",
@@ -1035,20 +1035,20 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "facts.value.browserUpload": "Files to upload to this site: {names}",
   "facts.value.browserPublish": "Pressing “{name}” publishes the text below on this site",
   "facts.value.browserPublishUnknown":
-    "Pi Bot cannot tell what this step presses, and the page holds text that has not gone out yet; it may be sent",
+    "Botler cannot tell what this step presses, and the page holds text that has not gone out yet; it may be sent",
   "facts.value.browserRequest": "Sends a {method} request straight to this site",
   "facts.value.windows_opaque_variables":
-    "The command uses variables, so Pi Bot cannot determine its target or effects; approve this call individually",
+    "The command uses variables, so Botler cannot determine its target or effects; approve this call individually",
   "facts.value.windows_delete_variable":
-    "The delete target uses a variable, so Pi Bot cannot tell what will be removed; approve this call individually",
+    "The delete target uses a variable, so Botler cannot tell what will be removed; approve this call individually",
   "facts.value.windows_delete_wildcard":
-    "The delete target uses wildcards (* or ?), so Pi Bot cannot tell exactly which files will be removed; approve this call individually",
+    "The delete target uses wildcards (* or ?), so Botler cannot tell exactly which files will be removed; approve this call individually",
   "facts.value.windows_delete_piped":
-    "The delete target comes from pipeline input, so Pi Bot cannot tell in advance what will be removed; approve this call individually",
+    "The delete target comes from pipeline input, so Botler cannot tell in advance what will be removed; approve this call individually",
   "facts.value.windows_delete_outside":
     "The delete target is outside this command’s working folder; approve this call individually",
   "facts.value.windows_delete_protected":
-    "The delete target is inside a protected folder (Pi Bot data, command home, a read-only root, or a system folder); approve this call individually",
+    "The delete target is inside a protected folder (Botler data, command home, a read-only root, or a system folder); approve this call individually",
   "facts.value.windows_delete_workplace_root":
     "The recursive delete targets the working folder itself or one of its parents; approve this call individually",
   "facts.value.windows_delete_dynamic":
@@ -1066,11 +1066,11 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "approval.directRunRemember": "Run and remember",
   "approval.manageDirectRun": "Manage saved direct-run permissions",
   "approval.directRunLegacy":
-    "The older Pi Bot on this computer may automatically remember this direct-run permission. Update Pi Bot on the computer to choose whether to remember it.",
+    "The older Botler on this computer may automatically remember this direct-run permission. Update Botler on the computer to choose whether to remember it.",
   "approval.directRunRememberHint":
     "After this run finishes, any Bot in a direct chat can run matching commands starting with “{program}” from “{folder}” under ordinary permissions, without a separate prompt to skip isolation. Future commands can use different arguments and can access files outside the folder and the network. Remove this permission in Settings › Permissions › Advanced.",
   "facts.value.acp_editor_terminal_unisolated":
-    "The command runs directly in the editor terminal; Pi Bot cannot verify system isolation there",
+    "The command runs directly in the editor terminal; Botler cannot verify system isolation there",
   "facts.value.editor_session_rememberable":
     "“Allow for this session” ends when the editor disconnects. Each command is still checked against the session’s working folders. Read-only commands with the same program and options may use different files, search terms or option values. Folder changes can select a different folder within the session. Commands that change files must use the exact same arguments.",
   "facts.value.outside_delete": "Deletes files outside the working folders",
@@ -1101,9 +1101,9 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
     "Bot commands that require system protection are blocked on this computer until it’s restored.",
   "commandProtection.ready": "System protection is ready. You can ask your Bot to try again.",
   "commandProtection.checkFailed":
-    "Pi Bot couldn’t check whether system protection is ready. Check again.",
+    "Botler couldn’t check whether system protection is ready. Check again.",
   "commandProtection.installNote":
-    "Pi Bot will install this on the computer using the system’s software installer. Your system may ask an administrator to confirm.",
+    "Botler will install this on the computer using the system’s software installer. Your system may ask an administrator to confirm.",
   "commandProtection.manualNote":
     "Ask your administrator to install the required software, then check again.",
   "commandProtection.outcome.installed":
@@ -1131,26 +1131,26 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "isolation.warning.device.blocked":
     "Command isolation is currently unavailable on this device. Ordinary commands that require it are blocked.",
   "isolation.reason.windows_unisolated_consented":
-    "Windows has no command sandbox. Supported read-only commands run when permissions allow. You’ve consented to unisolated execution, so ordinary commands run in chats with YOLO on. Dangerous commands and commands Pi can’t parse still ask.",
+    "Windows has no command sandbox. Supported read-only commands run when permissions allow. You’ve consented to unisolated execution, so ordinary commands run in chats with YOLO on. Dangerous commands and commands Botler can’t parse still ask.",
   "isolation.reason.acp_editor_terminal_unisolated":
-    "The command runs directly in the editor terminal; Pi Bot cannot verify system isolation there.",
+    "The command runs directly in the editor terminal; Botler cannot verify system isolation there.",
   "isolation.reason.platform_unsupported": "This system doesn't support command isolation.",
   "isolation.reason.sandbox_dependencies_or_runtime_unavailable":
     "The isolation components are missing or failed to start.",
   "isolation.reason.linux_bubblewrap_missing":
-    "Pi Bot needs bubblewrap to limit which files commands can access.",
+    "Botler needs bubblewrap to limit which files commands can access.",
   "isolation.reason.linux_socat_missing":
-    "Pi Bot needs socat to route command traffic according to your network settings.",
+    "Botler needs socat to route command traffic according to your network settings.",
   "isolation.reason.linux_userns_disabled":
-    "This computer has disabled a system feature required for command protection. Run Pi Bot on a computer that supports it.",
+    "This computer has disabled a system feature required for command protection. Run Botler on a computer that supports it.",
   "isolation.reason.linux_ripgrep_unavailable":
-    "Pi Bot couldn’t find a bundled component needed to run commands. Reinstall and reopen Pi Bot.",
+    "Botler couldn’t find a bundled component needed to run commands. Reinstall and reopen Botler.",
   "isolation.reason.linux_sandbox_host_unavailable":
-    "A command protection component couldn’t start. Reinstall and reopen Pi Bot.",
+    "A command protection component couldn’t start. Reinstall and reopen Botler.",
   "isolation.reason.linux_userns_limit_zero":
-    "This computer has disabled a system feature required for command protection. Run Pi Bot on a computer that supports it.",
+    "This computer has disabled a system feature required for command protection. Run Botler on a computer that supports it.",
   "isolation.reason.linux_seccomp_helper_unavailable":
-    "Pi Bot couldn’t start a component that limits what commands can do. Reinstall and reopen Pi Bot.",
+    "Botler couldn’t start a component that limits what commands can do. Reinstall and reopen Botler.",
   "isolation.reason.linux_userns_restricted":
     "The system couldn’t set up the protection needed to run commands. Ask an administrator to check AppArmor on the affected computer.",
   "isolation.reason.isolation_check_unfinished":
@@ -1245,7 +1245,7 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "permissions.removeDomain": "Remove website {domain}",
   "permissions.paths": "Command search paths",
   "permissions.pathsNote":
-    "Pi Bot reads your computer's PATH at every start (your terminal shell on macOS and Linux, the system environment variables on Windows), so there is nothing to set up. Add folders here only for programs installed somewhere else, one absolute path per line.",
+    "Botler reads your computer's PATH at every start (your terminal shell on macOS and Linux, the system environment variables on Windows), so there is nothing to set up. Add folders here only for programs installed somewhere else, one absolute path per line.",
   "permissions.pathsInvalid":
     "Enter absolute paths without control characters; at most 200 entries.",
   "permissions.viewAudit": "View activity records →",
@@ -1335,11 +1335,11 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
   "tool.sandboxRule.file_write": "writing to this location is not allowed",
   "tool.sandboxRule.system_temp":
     "the system temp folder (/tmp or temp folders outside $TMPDIR) cannot be accessed directly",
-  "tool.sandboxRule.shared_temp": "Pi Bot's temp folders for other tasks cannot be accessed",
-  "tool.sandboxRerun.done": "Done by Pi Bot on its behalf",
+  "tool.sandboxRule.shared_temp": "Botler's temp folders for other tasks cannot be accessed",
+  "tool.sandboxRerun.done": "Done by Botler on its behalf",
   "tool.sandboxRerun.failed":
-    "Run by Pi Bot on its behalf; the command exited non-zero, see the reply below",
-  "tool.sandboxRerun.refused": "Pi Bot was not allowed to run it on its behalf",
+    "Run by Botler on its behalf; the command exited non-zero, see the reply below",
+  "tool.sandboxRerun.refused": "Botler was not allowed to run it on its behalf",
   "tool.sandboxRule.git_metadata": "protected Git metadata cannot be changed",
   "tool.sandboxRule.git_hooks": "protected Git hooks cannot be changed",
   "tool.sandboxRule.git_config": "protected Git config cannot be changed",
@@ -1378,9 +1378,9 @@ export const permissionsEn: { [K in keyof typeof permissionsZh]: string } = {
     "This website stays on this group’s allowed list until you remove it in the group’s permission settings.",
   "tool.website.retrySkip": "Keep blocked",
   "tool.website.retryConfirm": "Allow this website and retry",
-  "tool.website.retryHelp": "Pi Bot checks permissions again before running the same command.",
+  "tool.website.retryHelp": "Botler checks permissions again before running the same command.",
   "tool.website.retryRan":
-    "The command may have already completed some steps. Pi Bot checks permissions again before running it from the beginning.",
+    "The command may have already completed some steps. Botler checks permissions again before running it from the beginning.",
   "tool.website.retryStarted": "{domain} allowed. Retrying",
   "tool.website.retryExpired":
     "This retry expired. You can still add the website and ask the Bot to try again.",

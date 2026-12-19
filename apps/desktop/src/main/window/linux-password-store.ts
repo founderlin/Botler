@@ -1,6 +1,6 @@
 // Chromium chooses the Linux credential store from the desktop name. On sessions it does not
 // recognise (sway, i3, Hyprland, or an empty XDG_CURRENT_DESKTOP) it silently falls back to
-// basic_text, so a running Secret Service (GNOME Keyring, KeePassXC) is never used and Pi Bot
+// basic_text, so a running Secret Service (GNOME Keyring, KeePassXC) is never used and Botler
 // refuses to save any key (host-rpc treats basic_text as unavailable). Asking for libsecret
 // explicitly fixes those sessions; it is what Chromium already picks on GNOME-family desktops.
 // KDE keeps Chromium's own KWallet choice. Without a Secret Service the result stays

@@ -203,7 +203,7 @@ export class ApprovalCards {
     const t = this.t();
     const factText = createTranslator(this.language());
     const bot =
-      (await this.directory.name({ kind: "bot", botId: approval.botId }, this.signal)) ?? "Pi";
+      (await this.directory.name({ kind: "bot", botId: approval.botId }, this.signal)) ?? "Botler";
     const text = approval.localized?.[this.language()] ?? {
       title: approval.title,
       facts: approval.facts,
@@ -541,7 +541,7 @@ export class ApprovalCards {
       .filter((c) => c.conversation.kind === "dm");
     if (!cards.length) return;
     const bot =
-      (await this.directory.name({ kind: "bot", botId: approval.botId }, this.signal)) ?? "Pi";
+      (await this.directory.name({ kind: "bot", botId: approval.botId }, this.signal)) ?? "Botler";
     const text = this.t()["channels.im.approval.reminder"].replace("{bot}", bot);
     for (const card of cards) {
       const connection = this.connection(card.conversation.accountId);

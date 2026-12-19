@@ -5,7 +5,7 @@ import { useRoutineNavigation } from "@pibot/routines/ui";
 import { Button, type IconName, IconTile, type Tone } from "@pibot/ui";
 import { type CSSProperties, useEffect, useState } from "react";
 import type { z } from "zod";
-import { browserExtensionStores } from "../../../app/browser-extension-store.ts";
+import { browserExtensionBundles } from "../../../app/browser-extension-bundles.ts";
 import { BrowserExtensionInstallCard } from "../status/BrowserExtensionInstallCard.tsx";
 import type { ChatScreenModel } from "./chat-screen-model.ts";
 import { StepCard } from "./StepCard.tsx";
@@ -39,7 +39,7 @@ function useExtensionStatus() {
 }
 
 /**
- * The empty chat of an ordinary Bot with a model: four things only Pi Bot can do, each ending in a
+ * The empty chat of an ordinary Bot with a model: four things only Botler can do, each ending in a
  * real result (a tidy plan, a page read in the person's browser, a team, a routine). A first-time
  * need (a folder grant, the browser extension, a team's members) opens a plain-words step under the
  * cards instead of a dead end.
@@ -226,8 +226,13 @@ function BrowserStep({
         </p>
       </StepCard>
     );
-  const store = status !== "failed" && status.defaultBrowser?.id;
-  if (status !== "failed" && status.preference !== "bot" && store && browserExtensionStores[store])
+  const bundle = status !== "failed" && status.defaultBrowser?.id;
+  if (
+    status !== "failed" &&
+    status.preference !== "bot" &&
+    bundle &&
+    browserExtensionBundles[bundle]
+  )
     return (
       <div className={styles.flush}>
         <BrowserExtensionInstallCard requested={{ onClose: close }} />

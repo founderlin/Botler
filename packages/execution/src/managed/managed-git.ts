@@ -373,7 +373,7 @@ export function createManagedGit(options: ExecOptions) {
         throw new ExecError("file_conflict");
       args = [
         ...(operation.allowMerge
-          ? ["-c", "user.name=Pi Bot", "-c", "user.email=pibot@localhost"]
+          ? ["-c", "user.name=Botler", "-c", "user.email=pibot@localhost"]
           : []),
         "merge",
         ...(operation.allowMerge ? ["--ff"] : ["--ff-only"]),

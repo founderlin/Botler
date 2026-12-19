@@ -89,7 +89,7 @@ export const douyinTools: readonly ConnectorRemoteTool[] = [
     name: "douyin_disconnect",
     title: "断开抖音 / Disconnect Douyin",
     description:
-      "Only when the person asks: sign out of Douyin and delete the program Pi Bot downloaded. They can sign in again later; the program is downloaded and verified again on next use.",
+      "Only when the person asks: sign out of Douyin and delete the program Botler downloaded. They can sign in again later; the program is downloaded and verified again on next use.",
     readOnlyHint: false,
     idempotentHint: true,
     destructiveHint: true,

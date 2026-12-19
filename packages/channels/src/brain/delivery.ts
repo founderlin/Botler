@@ -115,7 +115,7 @@ export class ReplyDelivery {
     }
     if (event.method === "chat.error" && payload.code !== "aborted") {
       const t = this.language() === "zh" ? channelsZh : channelsEn;
-      const name = delivery.route.botName ?? "Pi";
+      const name = delivery.route.botName ?? "Botler";
       bubble.text += `${bubble.text ? "\n\n" : ""}${t["channels.im.notice.run_failed"].replace("{bot}", name)}`;
     }
     clearTimeout(bubble.timer);

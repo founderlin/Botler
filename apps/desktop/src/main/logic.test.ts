@@ -51,7 +51,7 @@ describe("external link allowlist", () => {
     "javascript:alert(1)",
     "data:text/html,x",
     "mailto:test@example.com",
-    "pibot://x",
+    "botler://x",
     "invalid",
     "https://user:secret@example.com/",
   ])("rejects %s", (url) => {
@@ -61,9 +61,9 @@ describe("external link allowlist", () => {
 
 describe("login items", () => {
   it("generates a desktop entry with quoted paths and literal field-code characters", () => {
-    const file = autostartFile("/opt/Pi Bot/pi%bot", ["/project/Pi Bot"]);
-    expect(file).toContain('Exec="/opt/Pi Bot/pi%%bot" "/project/Pi Bot"\n');
-    expect(file).toContain("Type=Application\nName=Pi Bot\n");
+    const file = autostartFile("/opt/Botler/pi%bot", ["/project/Botler"]);
+    expect(file).toContain('Exec="/opt/Botler/pi%%bot" "/project/Botler"\n');
+    expect(file).toContain("Type=Application\nName=Botler\n");
     expect(file).toContain("Terminal=false\n");
     expect(() => autostartFile("bad\nExec=evil")).toThrow();
   });
@@ -75,12 +75,12 @@ describe("login items", () => {
         openAtLogin: true,
         homedir: "unused",
         env: { XDG_CONFIG_HOME: directory },
-        executable: "/opt/Pi Bot/pi-bot",
+        executable: "/opt/Botler/pi-bot",
         args: [],
         setNative: vi.fn(),
       };
       await setLoginItem(options);
-      const file = join(directory, "autostart", "pi-bot.desktop");
+      const file = join(directory, "autostart", "botler.desktop");
       expect(await readFile(file, "utf8")).toBe(autostartFile(options.executable));
       await setLoginItem({ ...options, openAtLogin: false });
       await expect(readFile(file)).rejects.toMatchObject({ code: "ENOENT" });

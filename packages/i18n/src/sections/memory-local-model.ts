@@ -5,12 +5,12 @@ export const memoryLocalZh = {
   "memoryLocal.configure": "找到可以整理记忆的本机模型",
   "memoryLocal.configureNote": "使用 {model} 整理记忆。你的聊天模型设置不变。",
   "memoryLocal.stopped": "Ollama 已安装，还没运行",
-  "memoryLocal.stoppedNote": "打开 Ollama 后，Pi Bot 会继续检查本机模型。",
+  "memoryLocal.stoppedNote": "打开 Ollama 后，Botler 会继续检查本机模型。",
   "memoryLocal.no_model": "Ollama 正在运行，可以下载模型",
   "memoryLocal.no_modelNote": "推荐 {model}，约 {size}。同意后由 Ollama 下载，记忆留在这台电脑上。",
   "memoryLocal.missing": "还没有安装 Ollama",
   "memoryLocal.missingNote":
-    "Ollama 可以在电脑上运行模型。安装后推荐下载约 {size} 的模型，记忆留在电脑上。打开 Ollama 后，Pi Bot 会自动继续。",
+    "Ollama 可以在电脑上运行模型。安装后推荐下载约 {size} 的模型，记忆留在电脑上。打开 Ollama 后，Botler 会自动继续。",
   "memoryLocal.downloading": "正在下载本机模型",
   "memoryLocal.downloadingNote": "{model} · {progress}% · 约 {size}",
   "memoryLocal.failed": "本机模型下载没有完成",
@@ -34,13 +34,13 @@ export const memoryLocalEn = {
   "memoryLocal.configureNote":
     "Use {model} for memory organization. Your chat model settings stay the same.",
   "memoryLocal.stopped": "Ollama is installed and closed",
-  "memoryLocal.stoppedNote": "Pi Bot will check for a local model when Ollama opens.",
+  "memoryLocal.stoppedNote": "Botler will check for a local model when Ollama opens.",
   "memoryLocal.no_model": "Ollama is ready to download a model",
   "memoryLocal.no_modelNote":
     "{model} is recommended, about {size}. Ollama downloads it when you agree. Your memories stay on this computer.",
   "memoryLocal.missing": "Ollama isn't installed",
   "memoryLocal.missingNote":
-    "Ollama runs models on this computer. The recommended model needs about {size}. Your memories stay here. Pi Bot will continue when Ollama opens.",
+    "Ollama runs models on this computer. The recommended model needs about {size}. Your memories stay here. Botler will continue when Ollama opens.",
   "memoryLocal.downloading": "Downloading a local model",
   "memoryLocal.downloadingNote": "{model} · {progress}% · about {size}",
   "memoryLocal.failed": "The local model download stopped",

@@ -87,11 +87,11 @@ export const hostZh = {
   hostSkipForNow: "稍后再说",
   // Agents screen
   hostAgentsLead:
-    "这里列出这台主机上探测到的外部 Agent。它们各自使用自己的账号；Pi Bot 不读取、不保存它们的登录凭据。",
+    "这里列出这台主机上探测到的外部 Agent。它们各自使用自己的账号；Botler 不读取、不保存它们的登录凭据。",
   hostAgentsOffline: "主机离线，连上后才能查看或管理外部 Agent。",
   hostAgentsUnsupportedTitle: "这台主机暂不支持从手机管理外部 Agent",
   hostAgentsUnsupportedNote:
-    "升级主机上的 Pi Bot 后即可在这里查看并添加外部 Agent。现在也可以在主机终端运行以下命令完成设置：",
+    "升级主机上的 Botler 后即可在这里查看并添加外部 Agent。现在也可以在主机终端运行以下命令完成设置：",
   hostAgentsEmpty: "这台主机上还没有探测到外部 Agent。",
   hostAgentsEmptyHint: "在主机或容器镜像中按厂商说明安装后，点右上角「刷新」重新探测。",
   hostAgentInstalled: "已安装",
@@ -128,7 +128,7 @@ export const hostZh = {
   hostBrowserReadyNoSandbox:
     "已就绪，但管理员关闭了浏览器自身的隔离（容器模式）。只让 Bot 打开你信任的网站。",
   hostBrowserSourceSystem: "使用主机上已安装的 Chromium / Chrome {version}",
-  hostBrowserSourceDownloaded: "使用 Pi Bot 下载的无界面浏览器 {version}",
+  hostBrowserSourceDownloaded: "使用 Botler 下载的无界面浏览器 {version}",
   hostBrowserSourceOperator: "使用管理员指定的浏览器 {version}",
   hostBrowserNeedsDownload: "主机上没有找到 Chromium / Chrome，下载后即可使用",
   hostBrowserDownloadFailed: "上次下载没有成功（网络中断或校验不符），可以再试一次",
@@ -136,14 +136,14 @@ export const hostZh = {
   hostBrowserDownloadAction: "下载",
   hostBrowserSheetTitle: "为这台主机下载 Bot 浏览器？",
   hostBrowserSheetBody:
-    "主机会从 Google 官方的 Chrome for Testing 下载固定版本的无界面浏览器 chrome-headless-shell {version}（约 {size}），核对 SHA-256 后放进 Pi Bot 自己的数据目录。只下载这一个浏览器，不上传任何内容；删除该目录即可移除。",
+    "主机会从 Google 官方的 Chrome for Testing 下载固定版本的无界面浏览器 chrome-headless-shell {version}（约 {size}），核对 SHA-256 后放进 Botler 自己的数据目录。只下载这一个浏览器，不上传任何内容；删除该目录即可移除。",
   hostBrowserSheetConfirm: "下载并启用",
   hostBrowserDownloadError: "下载没有完成，请稍后重试。",
   hostBrowserUnavailableTitle: "Bot 浏览器暂不可用",
   hostBrowserReasonPlatform:
     "这台主机的系统或 CPU 没有可下载的浏览器版本，请在主机上安装 Chromium。",
   hostBrowserReasonSnap:
-    "只找到 Snap 版 Chromium，它不能使用 Pi Bot 的数据目录。请安装非 Snap 版 Chromium，或卸载后让 Pi Bot 下载。",
+    "只找到 Snap 版 Chromium，它不能使用 Botler 的数据目录。请安装非 Snap 版 Chromium，或卸载后让 Botler 下载。",
   hostBrowserReasonOperatorPath: "PIBOT_CHROMIUM_PATH 指向的不是可运行的浏览器，请检查这个路径。",
   hostBrowserReasonSandbox:
     "浏览器自身的隔离在这台主机上启动不了（系统没开放用户命名空间）。请开启后重启主机服务；在容器里可由管理员设置 PIBOT_CHROMIUM_NO_SANDBOX=1。",
@@ -157,7 +157,7 @@ export const hostZh = {
     "可查看聊天、处理任务和审批，调整 Bot 和群设置，并在「这台主机」里管理模型与外部 Agent。",
   faceSettingHintResident:
     "允许危险审批、开启自动批准模式、撤回改动、放宽 Bot 权限、删除记忆和移出群成员前都要先通过指纹、面容或锁屏密码解锁，始终开启",
-  versionFooterResident: "Pi Bot 手机端 {phone} · 主机 {desktop}",
+  versionFooterResident: "Botler 手机端 {phone} · 主机 {desktop}",
   endpointHost: "这台主机",
   modelNoteResident: "这里列出这台主机上已配置好的模型；可在「设备 › 这台主机」添加或更换服务商。",
   modelManageHostButton: "管理这台主机的模型服务",
@@ -258,11 +258,11 @@ export const hostEn: Record<keyof typeof hostZh, string> = {
   hostDefaultModelSavedToast: "Default model saved",
   hostSkipForNow: "Skip for now",
   hostAgentsLead:
-    "External agents detected on this host. Each agent uses its own account; Pi Bot never reads or stores its credentials.",
+    "External agents detected on this host. Each agent uses its own account; Botler never reads or stores its credentials.",
   hostAgentsOffline: "This host is offline. Connect to view or manage external agents.",
   hostAgentsUnsupportedTitle: "Phone management of external agents needs a host update",
   hostAgentsUnsupportedNote:
-    "Update Pi Bot on this host to view and add external agents from your phone. For now, you can run this command in the host's terminal:",
+    "Update Botler on this host to view and add external agents from your phone. For now, you can run this command in the host's terminal:",
   hostAgentsEmpty: "No external agents detected on this host yet.",
   hostAgentsEmptyHint:
     "Install an agent on the host or in your container image, then tap Refresh to detect again.",
@@ -300,7 +300,7 @@ export const hostEn: Record<keyof typeof hostZh, string> = {
   hostBrowserReadyNoSandbox:
     "Ready, but the administrator turned off the browser's own sandbox (container mode). Only let Bots open sites you trust.",
   hostBrowserSourceSystem: "Uses the Chromium / Chrome installed on the host {version}",
-  hostBrowserSourceDownloaded: "Uses the headless browser Pi Bot downloaded {version}",
+  hostBrowserSourceDownloaded: "Uses the headless browser Botler downloaded {version}",
   hostBrowserSourceOperator: "Uses the browser the administrator chose {version}",
   hostBrowserNeedsDownload: "No Chromium or Chrome found on the host. Download one to use it",
   hostBrowserDownloadFailed:
@@ -309,14 +309,14 @@ export const hostEn: Record<keyof typeof hostZh, string> = {
   hostBrowserDownloadAction: "Download",
   hostBrowserSheetTitle: "Download the Bot browser for this host?",
   hostBrowserSheetBody:
-    "The host downloads the pinned headless browser chrome-headless-shell {version} (about {size}) from Google's official Chrome for Testing, checks its SHA-256 and keeps it in Pi Bot's own data folder. Nothing else is downloaded and nothing is uploaded; deleting that folder removes it.",
+    "The host downloads the pinned headless browser chrome-headless-shell {version} (about {size}) from Google's official Chrome for Testing, checks its SHA-256 and keeps it in Botler's own data folder. Nothing else is downloaded and nothing is uploaded; deleting that folder removes it.",
   hostBrowserSheetConfirm: "Download and turn on",
   hostBrowserDownloadError: "The download didn't finish. Try again later.",
   hostBrowserUnavailableTitle: "The Bot browser isn't available",
   hostBrowserReasonPlatform:
     "There's no browser build to download for this host's system or CPU. Install Chromium on the host.",
   hostBrowserReasonSnap:
-    "Only the Snap Chromium was found, and it can't use Pi Bot's data folder. Install a non-Snap Chromium, or remove it and let Pi Bot download one.",
+    "Only the Snap Chromium was found, and it can't use Botler's data folder. Install a non-Snap Chromium, or remove it and let Botler download one.",
   hostBrowserReasonOperatorPath:
     "PIBOT_CHROMIUM_PATH doesn't point to a browser that can run. Check that path.",
   hostBrowserReasonSandbox:
@@ -332,7 +332,7 @@ export const hostEn: Record<keyof typeof hostZh, string> = {
     "View chats, handle tasks and approvals, adjust Bot and group settings, and manage models and external agents under This host.",
   faceSettingHintResident:
     "Unlock with your fingerprint, face or screen lock before allowing dangerous approvals, turning on Auto-approve, restoring changes, loosening Bot permissions, deleting memories or removing group members. Always on",
-  versionFooterResident: "Pi Bot mobile {phone} · Host {desktop}",
+  versionFooterResident: "Botler mobile {phone} · Host {desktop}",
   endpointHost: "This host",
   modelNoteResident:
     "Models configured on this host. Add or update providers in Devices › This host.",

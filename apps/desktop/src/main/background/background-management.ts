@@ -7,8 +7,8 @@ import { createLinuxBackgroundAutostart } from "./linux-background-autostart.ts"
 import { createWindowsBackgroundTask } from "./windows-background-task.ts";
 
 // electron-builder.yml appId. Without it macOS lists the login item under the signing
-// certificate's name instead of Pi Bot (maintainers 2026-10-31).
-const MAC_BUNDLE_ID = "app.pibot.desktop";
+// certificate's name instead of Botler (maintainers 2026-10-31).
+const MAC_BUNDLE_ID = "app.botler.desktop";
 
 type Management = IndependentBackgroundState["management"];
 type Command = (
@@ -62,7 +62,7 @@ export function createBackgroundManagement(options: {
 }) {
   const command = options.command ?? managementCommand;
   const suffix = createHash("sha256").update(options.dataDir).digest("hex").slice(0, 16);
-  const label = `org.pibot.background.${suffix}`;
+  const label = `app.botler.background.${suffix}`;
   if (options.platform === "win32")
     return createWindowsBackgroundTask({
       label,
@@ -207,7 +207,7 @@ export function createBackgroundManagement(options: {
     const contents =
       options.platform === "darwin"
         ? `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>Label</key><string>${label}</string><key>ProgramArguments</key><array>${args.map((arg) => `<string>${xml(arg)}</string>`).join("")}</array><key>AssociatedBundleIdentifiers</key><array><string>${MAC_BUNDLE_ID}</string></array><key>RunAtLoad</key><true/><key>KeepAlive</key><false/></dict></plist>`
-        : `[Unit]\nDescription=Pi Bot background\n[Service]\nExecStart="${options.executable.replaceAll('"', '\\"')}" --pibot-background\nRestart=no\n[Install]\nWantedBy=default.target\n`;
+        : `[Unit]\nDescription=Botler background\n[Service]\nExecStart="${options.executable.replaceAll('"', '\\"')}" --pibot-background\nRestart=no\n[Install]\nWantedBy=default.target\n`;
     await writeFile(path, contents, { mode: 0o600 });
     try {
       if (options.platform === "darwin") {

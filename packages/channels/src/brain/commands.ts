@@ -109,7 +109,7 @@ export async function listBotCommands(
       cursor = result.nextCursor;
     }
   }
-  const seen = new Set<string>(["switch", "pi", "help", "start", "帮助"]);
+  const seen = new Set<string>(["switch", "botler", "pi", "help", "start", "帮助"]);
   return commands.filter(({ name }) => {
     const key = name.toLowerCase();
     if (!name || /[\s/\p{Cc}\p{Cf}]/u.test(name) || seen.has(key)) return false;

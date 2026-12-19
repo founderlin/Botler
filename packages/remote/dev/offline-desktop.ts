@@ -113,7 +113,7 @@ export async function startOfflineDesktop(script: Reply[]) {
     modelProvider: provider.id,
     modelId: OFFLINE_MODEL,
     thinkingLevel: "off",
-    systemPrompt: `You are Pi, a careful helper on the user's devices. ${PERSONA_MARKER}. You explain results plainly.`,
+    systemPrompt: `You are Botler, a careful helper on the user's devices. ${PERSONA_MARKER}. You explain results plainly.`,
   });
   await desktop.call("memory.manage", {
     scope: "user",

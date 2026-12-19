@@ -51,7 +51,7 @@ const fixed: Record<AcpFailureCode, { code: number; message: string }> = {
   folder_unavailable: { code: -32602, message: "Working folder is unavailable" },
   folder_capacity: { code: -32602, message: "Too many working folders" },
   workspace_conflict: { code: -32602, message: "Working folders conflict" },
-  interactive_client_unavailable: { code: -32603, message: "Pi Bot has no interactive client" },
+  interactive_client_unavailable: { code: -32603, message: "Botler has no interactive client" },
 };
 
 const of = (name: AcpFailureCode) =>

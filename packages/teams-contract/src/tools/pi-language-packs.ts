@@ -44,7 +44,7 @@ export const piLanguagePackTools = {
       use: z.boolean().optional(),
     }),
     description:
-      "Translate Pi Bot's English interface strings in batches using Pi's model, save pibot-locale-<locale>.json in Pi's folder, and import it only after a second confirmation. Partial progress is saved so stopping and asking again continues. Set use: true to switch after import.",
+      "Translate Botler's English interface strings in batches using Botler's model, save botler-locale-<locale>.json in Botler's folder, and import it only after a second confirmation. Partial progress is saved so stopping and asking again continues. Set use: true to switch after import.",
     policy: { category: "settings_change", operation: "language_pack" },
     attributes: { readOnly: false },
   },

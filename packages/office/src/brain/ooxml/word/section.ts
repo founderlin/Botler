@@ -73,7 +73,7 @@ export function headerFooter(
   let n = 1,
     part: string;
   do {
-    part = d.main.replace(/[^/]+$/u, `${suffix}PiBot${n++}.xml`);
+    part = d.main.replace(/[^/]+$/u, `${suffix}Botler${n++}.xml`);
   } while (d.pkg.has(part));
   const field = op.pageNumber ? d.tag("fldSimple", { instr: " PAGE " }, d.run("1")) : "";
   d.pkg.addPart(

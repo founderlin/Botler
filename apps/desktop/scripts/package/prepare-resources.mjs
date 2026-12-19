@@ -1,6 +1,7 @@
 import { chmod, copyFile, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { buildBrowserExtensions } from "../../../browser-extension/scripts-build.mjs";
 import { prepareCuaDaemon } from "./prepare-cua-daemon.mjs";
 import { prepareMinGit } from "./prepare-mingit.mjs";
 import { prepareNodeHelper } from "./prepare-node-helper.mjs";
@@ -8,6 +9,7 @@ import { prepareNodeHelper } from "./prepare-node-helper.mjs";
 /** @param {import("app-builder-lib").BeforePackContext} context */
 export default async function prepareM1Resources(context) {
   const desktop = context.packager.projectDir;
+  await buildBrowserExtensions(join(desktop, "out/browser-extensions"));
   const execRequire = createRequire(join(desktop, "../../packages/execution/package.json"));
   const policyRequire = createRequire(join(desktop, "../../packages/policy/package.json"));
   const arch = ["ia32", "x64", "armv7l", "arm64", "universal"][context.arch];

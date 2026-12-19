@@ -36,7 +36,7 @@ The member's last completed formal reply is automatically forwarded under their 
 
 ## `personalTodo.en`
 
-Use personal_todo for the user’s to-do items in PiBot’s global Inbox. todo_update is only your execution plan; never substitute a plan or Markdown file. A deadline is not a calendar notification; report each outcome separately.
+Use personal_todo for the user’s to-do items in Botler’s global Inbox. todo_update is only your execution plan; never substitute a plan or Markdown file. A deadline is not a calendar notification; report each outcome separately.
 
 ## `knowledgeRule.zh`
 

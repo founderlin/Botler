@@ -5,8 +5,8 @@ export const devicesZh = {
   directFallback: "目前无法直连，两台设备已连接，可以照常使用。",
   pasteWarning: "配对码只能用一次，请勿分享。",
   cameraOpenSettings: "去系统设置",
-  cameraSettingsFailed: "打不开设置，请在系统设置中打开 Pi Bot 的相机权限。",
-  pairInvalid: "这不是完整的 Pi Bot 配对码。请重新扫码，或复制电脑上显示的完整配对码。",
+  cameraSettingsFailed: "打不开设置，请在系统设置中打开 Botler 的相机权限。",
+  pairInvalid: "这不是完整的 Botler 配对码。请重新扫码，或复制电脑上显示的完整配对码。",
   pairExpired: "这组配对码已过期。请在电脑上换一个，再试一次。",
   pairNetwork: "手机连不上设备所用的转发服务。请检查手机能否上网，再试一次。",
   pairWaiting: "没等到电脑回复。请保持电脑上的配对页面开启，再试一次。",
@@ -32,9 +32,9 @@ export const devicesZh = {
   relayReasonDetailLanOnly:
     "电脑上的直连方式设为「仅同一网络直连」，跨网络时不会尝试直连。可在电脑端「设置 › 远程访问 › 高级」中允许跨网络直连。",
   relayReasonDetailLocalTunProxy:
-    "检测到电脑开启了本地代理或 VPN（虚拟网卡），可能拦截了设备直连。可在电脑的代理或 VPN 中将 Pi Bot 设为直连或绕过。",
+    "检测到电脑开启了本地代理或 VPN（虚拟网卡），可能拦截了设备直连。可在电脑的代理或 VPN 中将 Botler 设为直连或绕过。",
   relayReasonDetailPeerVpnActive:
-    "检测到这台手机开启了 VPN 或代理，可能拦截了设备直连。可在手机的 VPN 中绕过 Pi Bot 或局域网。",
+    "检测到这台手机开启了 VPN 或代理，可能拦截了设备直连。可在手机的 VPN 中绕过 Botler 或局域网。",
   relayReasonDetailStunFailed:
     "未能获取公网地址，当前网络可能拦截了地址发现。目前通过加密中继正常使用，直连会自动继续重试。",
   relayReasonDetailDifferentSubnet:
@@ -43,23 +43,23 @@ export const devicesZh = {
     "设备仅暴露了隐藏的本地地址，无法建立局域网直连。目前通过加密中继正常使用。",
   relayReasonDetailPathMtu:
     "直连通道传输较大数据时发生丢包（常见于 VPN 或代理隧道限制），已保持经中继传输以确保稳定。",
-  room_empty: "电脑还没连上。请检查电脑上的 Pi Bot 是否打开。",
-  session_timeout: "连接等待超时，请检查电脑上的 Pi Bot。",
+  room_empty: "电脑还没连上。请检查电脑上的 Botler 是否打开。",
+  session_timeout: "连接等待超时，请检查电脑上的 Botler。",
   relay_unavailable: "连不上设备所用的转发服务。请检查手机能否上网。",
   handshake_failed: "无法确认电脑的身份。请重新连接或重新配对。",
-  connection_failed: "连接失败，请检查电脑上的 Pi Bot。",
+  connection_failed: "连接失败，请检查电脑上的 Botler。",
   deviceOffline: "离线",
   batteryRestrictedTitle: "电池设置为「受限」",
   batteryRestrictedHint:
-    "手机息屏或切到后台后，系统会冻结 Pi Bot，和电脑的连接随即断开。在应用信息里点「电池」，选「不受限制」。",
+    "手机息屏或切到后台后，系统会冻结 Botler，和电脑的连接随即断开。在应用信息里点「电池」，选「不受限制」。",
   batteryOptimizedTitle: "电池优化已开启",
   batteryOptimizedHint:
-    "系统省电时可能断开 Pi Bot 和电脑的后台连接。在应用信息里点「电池」，选「不受限制」可保持连接。",
+    "系统省电时可能断开 Botler 和电脑的后台连接。在应用信息里点「电池」，选「不受限制」可保持连接。",
   batteryOpen: "打开设置",
-  linkServiceOnline: "Pi Bot 远程控制已连接",
-  linkServiceReconnecting: "Pi Bot 正在重新连接…",
+  linkServiceOnline: "Botler 远程控制已连接",
+  linkServiceReconnecting: "Botler 正在重新连接…",
   linkServiceChannel: "远程控制连接",
-  linkServiceWake: "Pi Bot 正在处理电脑的请求",
+  linkServiceWake: "Botler 正在处理电脑的请求",
   keepConnected: "保持连接",
   keepConnectedHint:
     "切到后台或息屏后也和电脑保持连接，通知栏会常驻一条「远程控制已连接」。更耗电。",
@@ -102,11 +102,11 @@ export const devicesZh = {
   unpairHint:
     "手机上的密钥、缓存和待发消息会被删除。电脑上的设备记录请在电脑端撤销。要再连接，需要重新扫码。",
   devicesFoot: "要换一台电脑：先解除配对，再在新电脑上扫码。",
-  appVersion: "Pi Bot 手机端 {version}",
+  appVersion: "Botler 手机端 {version}",
   desktopVersion: "电脑端 {version}",
-  versionFooter: "Pi Bot 手机端 {phone} · 电脑端 {desktop}",
-  compatUpdatePhone: "电脑上的 Pi Bot 已更新到 {version}，请更新手机应用",
-  compatUpdateDesktop: "请更新电脑上的 Pi Bot（当前 {version}）",
+  versionFooter: "Botler 手机端 {phone} · 电脑端 {desktop}",
+  compatUpdatePhone: "电脑上的 Botler 已更新到 {version}，请更新手机应用",
+  compatUpdateDesktop: "请更新电脑上的 Botler（当前 {version}）",
   compatDownload: "下载",
   updateAvailable: "有新版本 {version}",
   updateAvailableHint: "下载后由系统安装器安装；聊天和配对会保留",
@@ -123,7 +123,7 @@ export const devicesZh = {
   updateInstall: "下载并安装",
   updateOpenSettings: "去设置",
   updateUnknownSources: "需要允许安装",
-  updateUnknownSourcesHint: "请在系统设置中允许 Pi Bot 安装应用，然后回来继续",
+  updateUnknownSourcesHint: "请在系统设置中允许 Botler 安装应用，然后回来继续",
   updateNetworkError: "下载没完成，网络中断",
   updateNetworkErrorHint: "检查网络后重试",
   updateInstallerOpened: "已交给系统安装器",
@@ -132,9 +132,9 @@ export const devicesZh = {
   pairTitle: "连接你的电脑",
   pairScan: "扫码配对",
   pairHint:
-    "在电脑上打开 Pi Bot，进入「设置 › 远程访问」，点「添加设备 › 手机（扫码）」后扫描二维码。",
+    "在电脑上打开 Botler，进入「设置 › 远程访问」，点「添加设备 › 手机（扫码）」后扫描二维码。",
   pairPasteHint:
-    "在电脑上打开 Pi Bot，进入「设置 › 远程访问 › 添加设备 › 手机（扫码）」，复制配对码并粘贴到这里。",
+    "在电脑上打开 Botler，进入「设置 › 远程访问 › 添加设备 › 手机（扫码）」，复制配对码并粘贴到这里。",
   pairStep1: "二维码 10 分钟内有效，只能用一次",
   pairCodeStep1: "配对码 10 分钟内有效，只能用一次。",
   pairStep2: "配对后两边会显示同一组安全码，请核对。",
@@ -175,9 +175,9 @@ export const devicesEn: Record<keyof typeof devicesZh, string> = {
   pasteWarning: "Use this code once and keep it private.",
   cameraOpenSettings: "Open system settings",
   cameraSettingsFailed:
-    "Could not open settings. Allow camera access for Pi Bot in system settings.",
+    "Could not open settings. Allow camera access for Botler in system settings.",
   pairInvalid:
-    "This is not a complete Pi Bot pairing code. Scan again or copy the full code from the computer.",
+    "This is not a complete Botler pairing code. Scan again or copy the full code from the computer.",
   pairExpired: "This pairing code has expired. Get a new one on the computer and try again.",
   pairNetwork:
     "The phone cannot reach the service that links the devices. Check the phone’s internet connection, then try again.",
@@ -206,9 +206,9 @@ export const devicesEn: Record<keyof typeof devicesZh, string> = {
   relayReasonDetailLanOnly:
     "Direct connection on your computer is set to same network only. Enable cross-network direct in Settings › Remote access › Advanced on your computer.",
   relayReasonDetailLocalTunProxy:
-    "A local VPN or proxy tunnel was detected on your computer and may be blocking direct connections. Exempt Pi Bot in your computer's VPN or proxy settings.",
+    "A local VPN or proxy tunnel was detected on your computer and may be blocking direct connections. Exempt Botler in your computer's VPN or proxy settings.",
   relayReasonDetailPeerVpnActive:
-    "A VPN or proxy is active on this phone and may be blocking direct connections. Bypass Pi Bot or local networks in your VPN settings.",
+    "A VPN or proxy is active on this phone and may be blocking direct connections. Bypass Botler or local networks in your VPN settings.",
   relayReasonDetailStunFailed:
     "Unable to determine a public address. Your network may be blocking discovery. Encrypted relay works normally, and direct connection will keep retrying automatically.",
   relayReasonDetailDifferentSubnet:
@@ -216,25 +216,25 @@ export const devicesEn: Record<keyof typeof devicesZh, string> = {
   relayReasonDetailLocalMdnsOnly:
     "A device only exposed hidden local addresses, so a direct LAN connection couldn't be established. Encrypted traffic continues over the relay.",
   relayReasonDetailPathMtu:
-    "The direct path dropped larger packets (often due to VPN or proxy tunnel limits), so Pi Bot is staying on the encrypted relay for stability.",
-  room_empty: "The computer hasn’t connected. Check that Pi Bot is open on the computer.",
-  session_timeout: "The connection timed out. Check Pi Bot on the computer.",
+    "The direct path dropped larger packets (often due to VPN or proxy tunnel limits), so Botler is staying on the encrypted relay for stability.",
+  room_empty: "The computer hasn’t connected. Check that Botler is open on the computer.",
+  session_timeout: "The connection timed out. Check Botler on the computer.",
   relay_unavailable:
     "The service that links the devices is unreachable. Check the phone’s internet connection.",
   handshake_failed: "Could not confirm the computer’s identity. Reconnect or pair again.",
-  connection_failed: "Connection failed. Check Pi Bot on the computer.",
+  connection_failed: "Connection failed. Check Botler on the computer.",
   deviceOffline: "Offline",
   batteryRestrictedTitle: "Battery is set to Restricted",
   batteryRestrictedHint:
-    "When the screen turns off or you switch apps, Android freezes Pi Bot and the link to your computer drops. In App info, tap Battery and choose Unrestricted.",
+    "When the screen turns off or you switch apps, Android freezes Botler and the link to your computer drops. In App info, tap Battery and choose Unrestricted.",
   batteryOptimizedTitle: "Battery optimization is on",
   batteryOptimizedHint:
-    "Power saving may cut Pi Bot's background link to your computer. In App info, tap Battery and choose Unrestricted to stay connected.",
+    "Power saving may cut Botler's background link to your computer. In App info, tap Battery and choose Unrestricted to stay connected.",
   batteryOpen: "Open settings",
-  linkServiceOnline: "Pi Bot remote control connected",
-  linkServiceReconnecting: "Pi Bot is reconnecting…",
+  linkServiceOnline: "Botler remote control connected",
+  linkServiceReconnecting: "Botler is reconnecting…",
   linkServiceChannel: "Remote control link",
-  linkServiceWake: "Pi Bot is handling a request from your computer",
+  linkServiceWake: "Botler is handling a request from your computer",
   keepConnected: "Stay connected",
   keepConnectedHint:
     'Keep the link to your computer in the background and with the screen off. A "remote control connected" notification stays in the shade. Uses more battery.',
@@ -282,12 +282,12 @@ export const devicesEn: Record<keyof typeof devicesZh, string> = {
   unpairHint:
     "Keys, cache and pending messages on this phone are deleted. Revoke the device record on the computer separately. Reconnecting needs a new scan.",
   devicesFoot: "To switch computers: unpair first, then scan on the new computer.",
-  appVersion: "Pi Bot mobile {version}",
+  appVersion: "Botler mobile {version}",
   desktopVersion: "Desktop {version}",
-  versionFooter: "Pi Bot mobile {phone} · Desktop {desktop}",
+  versionFooter: "Botler mobile {phone} · Desktop {desktop}",
   compatUpdatePhone:
-    "Pi Bot on your computer was updated to {version}. Please update the phone app",
-  compatUpdateDesktop: "Please update Pi Bot on your computer (now {version})",
+    "Botler on your computer was updated to {version}. Please update the phone app",
+  compatUpdateDesktop: "Please update Botler on your computer (now {version})",
   compatDownload: "Download",
   updateAvailable: "New version {version}",
   updateAvailableHint:
@@ -307,7 +307,7 @@ export const devicesEn: Record<keyof typeof devicesZh, string> = {
   updateOpenSettings: "Open settings",
   updateUnknownSources: "Allow installation",
   updateUnknownSourcesHint:
-    "Allow Pi Bot to install apps in system settings, then return to continue",
+    "Allow Botler to install apps in system settings, then return to continue",
   updateNetworkError: "Download incomplete, network interrupted",
   updateNetworkErrorHint: "Check the network and try again",
   updateInstallerOpened: "Given to the system installer",
@@ -317,9 +317,9 @@ export const devicesEn: Record<keyof typeof devicesZh, string> = {
   pairTitle: "Connect your computer",
   pairScan: "Scan to pair",
   pairHint:
-    "Open Pi Bot on your computer, go to Settings › Remote access, choose Add device › Phone (scan) and scan the QR code.",
+    "Open Botler on your computer, go to Settings › Remote access, choose Add device › Phone (scan) and scan the QR code.",
   pairPasteHint:
-    "In Pi Bot on your computer, go to Settings › Remote access › Add device › Phone (scan), copy the pairing code and paste it here.",
+    "In Botler on your computer, go to Settings › Remote access › Add device › Phone (scan), copy the pairing code and paste it here.",
   pairStep1: "The QR code works once, within 10 minutes",
   pairCodeStep1: "The pairing code works once, within 10 minutes.",
   pairStep2: "Compare the safety code shown on both devices after pairing.",

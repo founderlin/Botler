@@ -116,7 +116,7 @@ export async function keySearch(
     url = new URL("https://api.keenable.ai/v1/search");
     headers["X-API-Key"] = key;
     headers["Content-Type"] = "application/json";
-    headers["X-Keenable-Title"] = "Pi Bot";
+    headers["X-Keenable-Title"] = "Botler";
     body = JSON.stringify({ query, max_results: RESULTS, snippet_max_length: 1000 });
   } else {
     url = new URL("https://ydc-index.io/v1/search");

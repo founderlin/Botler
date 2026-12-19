@@ -55,7 +55,7 @@ export async function exportDiagnosticsLog(
   const folder = new Directory(Paths.cache, `pibot-diag-${randomUUID()}`);
   try {
     folder.create();
-    const file = new File(folder, "pibot-mobile-diagnostics.json");
+    const file = new File(folder, "botler-mobile-diagnostics.json");
     file.create();
     await file.write(payload);
     await shareAsync(file.uri, {

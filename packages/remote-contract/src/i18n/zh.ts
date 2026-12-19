@@ -81,10 +81,10 @@ export const remoteZh = {
   "remote.waitingForConnection": "正在连接设备所用的转发服务，请稍候…",
   "remote.error.runnerPairStartFailed":
     "没能生成另一台电脑的配对码。请确认设备连接已开启，再试一次。",
-  "remote.runner.role": "Pi Bot 执行端让你的 Bot 在另一台电脑上工作。",
-  "remote.runner.download": "在另一台电脑下载、安装并打开 Pi Bot 执行端。",
-  "remote.runner.openTray": "在 Mac 菜单栏或 Windows 任务栏的 Pi Bot 执行端菜单中选择「配对…」。",
-  "remote.runner.pasteCode": "复制下面的配对码，再粘贴到 Pi Bot 执行端。",
+  "remote.runner.role": "Botler 执行端让你的 Bot 在另一台电脑上工作。",
+  "remote.runner.download": "在另一台电脑下载、安装并打开 Botler 执行端。",
+  "remote.runner.openTray": "在 Mac 菜单栏或 Windows 任务栏的 Botler 执行端菜单中选择「配对…」。",
+  "remote.runner.pasteCode": "复制下面的配对码，再粘贴到 Botler 执行端。",
   "remote.runner.commandLine":
     "在 Linux 或另一台电脑的终端里运行下面的命令，把引号里的文字换成完整配对码。",
   "remote.runner.creating": "正在生成配对码…",
@@ -103,10 +103,10 @@ export const remoteZh = {
   "remote.runner.drainFailed": "执行端连接尚未安全关闭，正在重试清理",
   "remote.error.pairUnavailable": "设备连接还在准备中。请稍候，再试一次。",
   "remote.error.pairFailed":
-    "配对未完成。请保持另一台电脑上的 Pi Bot 执行端开启，再用新的配对码试一次。",
+    "配对未完成。请保持另一台电脑上的 Botler 执行端开启，再用新的配对码试一次。",
   "remote.error.phonePairFailed": "没能生成手机配对码。请检查这台电脑能否上网，再试一次。",
   "remote.error.pairRelayMismatch":
-    "另一台电脑使用了不同的转发服务。请在这里生成配对码，再粘贴到 Pi Bot 执行端。",
+    "另一台电脑使用了不同的转发服务。请在这里生成配对码，再粘贴到 Botler 执行端。",
   "remote.error.pairInvalid": "配对码格式不正确。请重新复制执行端显示的完整配对码。",
   "remote.error.revocationPending": "本机已拒绝此设备连接，中继撤销尚未完成。请重试撤销。",
   "remote.error.revocationPending.runner":
@@ -129,7 +129,7 @@ export const remoteZh = {
   "remote.runner.useGenerated": "改用电脑给出的配对码",
   "remote.runner.closeCode": "收起",
   "remote.runner.pairNote":
-    "在另一台电脑运行 pibot runner pair，将一次性配对码粘贴到这里。两端须使用同一中继，配对码 10 分钟后过期。",
+    "在另一台电脑的 Botler 执行端生成配对码，将一次性配对码粘贴到这里。两端须使用同一中继，配对码 10 分钟后过期。",
   "remote.runner.kind": "执行端",
   "remote.phone.kind": "手机",
   "remote.runner.name": "执行端名称",
@@ -171,17 +171,17 @@ export const remoteZh = {
     "本机已拒绝此手机连接，中继凭证撤销尚未完成。可重试撤销，或选择「仍然移除」。",
   "remote.removeAnyway": "仍然移除",
   "remote.removeAnywayConfirm.runner":
-    "本机已拒绝另一台设备连接。移除后，本机会停止尝试通知它，并清除本机的配对信息。对方设备可能仍显示旧配对，可在 Pi Bot 执行端菜单中点「解除配对」。Linux 上可运行 pibot runner revoke。",
+    "本机已拒绝另一台设备连接。移除后，本机会停止尝试通知它，并清除本机的配对信息。对方设备可能仍显示旧配对，可在 Botler 执行端菜单中点「解除配对」。Linux 上可用执行端的 revoke 命令解除配对。",
   "remote.removeAnywayConfirm.phone":
     "中继凭证撤销尚未完成。移除后将停止重试撤销、停用本机房间并删除本机配对凭据，保留审计记录。手机可能仍保留此配对，请在手机上解除配对。本机信任已撤销，它无法再连接此电脑。仍然移除？",
   "audit.actor.phone": "手机",
-  "settings.remote": "远程访问",
+  "settings.remote": "设备与通讯",
   "remote.title": "设备",
   "remote.lead":
     "在配对的手机上对话、查看任务和处理审批；执行端是让 Bot 去干活的另一台电脑。电脑需要在线。",
   "remote.enabled": "允许已配对设备连接",
   "remote.disclosure":
-    "开启后，Pi Bot 可以通过互联网连接已配对的设备。设备发送的内容经过加密，转发服务读不到其中的内容。",
+    "开启后，Botler 可以通过互联网连接已配对的设备。设备发送的内容经过加密，转发服务读不到其中的内容。",
   "remote.consent": "我了解发送的数据和接收方",
   "remote.relay": "中继服务",
   "remote.officialAddress": "官方中继：{url}（运行在 Cloudflare；内容端到端加密，中继看不到）",
@@ -191,7 +191,7 @@ export const remoteZh = {
   "remote.direct.mode": "直连方式",
   "remote.direct.lan": "仅同一网络直连",
   "remote.direct.stun": "跨网络直连（自动）",
-  "remote.direct.scope": "Pi Bot 会自动尝试直连。你可以选择是否在设备使用不同网络时也尝试直连。",
+  "remote.direct.scope": "Botler 会自动尝试直连。你可以选择是否在设备使用不同网络时也尝试直连。",
   "remote.stun.address": "公网地址查询服务（STUN）",
   "remote.stun.disclosure":
     "打洞直连前，要向公开的 STUN 服务查询本机的公网地址。「自动」会同时问 Cloudflare 和哔哩哔哩，用当前网络下更快的那个；选了某一家或自定义地址就只问它。点「测速」才会测，每家各查询一次。查询服务只能看到你的公网地址，不经手聊天或文件。",
@@ -204,9 +204,9 @@ export const remoteZh = {
   "remote.stun.ms": "{ms} 毫秒",
   "remote.stun.noAnswer": "没有响应",
   "remote.stun.unansweredProxy":
-    "刚才两家查询服务都没有回应。这台电脑开着代理或 VPN（TUN 模式），它多半没有转发这类网络包，跨网络直连暂时用不了。手机和电脑仍经中继连接，功能都能用，只是可能慢一点。想直连的话，在代理里放行 UDP 或让 Pi Bot 直连，或者让两台设备连同一个网络。",
+    "刚才两家查询服务都没有回应。这台电脑开着代理或 VPN（TUN 模式），它多半没有转发这类网络包，跨网络直连暂时用不了。手机和电脑仍经中继连接，功能都能用，只是可能慢一点。想直连的话，在代理里放行 UDP 或让 Botler 直连，或者让两台设备连同一个网络。",
   "remote.stun.unansweredNetwork":
-    "刚才两家查询服务都没有回应，常见原因是电脑刚唤醒、网络还没就绪，或当前网络拦了这类网络包。Pi Bot 稍后会自动再试；在这之前手机和电脑经中继连接，功能都能用。",
+    "刚才两家查询服务都没有回应，常见原因是电脑刚唤醒、网络还没就绪，或当前网络拦了这类网络包。Botler 稍后会自动再试；在这之前手机和电脑经中继连接，功能都能用。",
   "remote.stun.invalid": "请输入 stun:主机[:端口]，不含用户名、密码、路径或查询参数。",
   "remote.stun.privacy": "隐私账本 · 外连清单",
   "remote.stun.inventory":
@@ -264,9 +264,9 @@ export const remoteZh = {
   "remote.relayReason.detail.lan_only":
     "当前直连方式设为「仅同一网络直连」，跨网络时不会尝试直连。允许打洞后会向公网地址查询服务（STUN）查询公网地址（不经手聊天或文件），并自动重试直连。",
   "remote.relayReason.detail.local_tun_proxy":
-    "检测到这台电脑开启了本地代理或 VPN（虚拟网卡），可能拦截了设备直连。可在代理或 VPN 中将 Pi Bot 设为直连或绕过，目前仍通过加密中继正常使用。",
+    "检测到这台电脑开启了本地代理或 VPN（虚拟网卡），可能拦截了设备直连。可在代理或 VPN 中将 Botler 设为直连或绕过，目前仍通过加密中继正常使用。",
   "remote.relayReason.detail.peer_vpn_active":
-    "手机端开启了 VPN 或代理，可能拦截了设备直连。可在手机的 VPN 中绕过 Pi Bot 或局域网，目前仍通过加密中继正常使用。",
+    "手机端开启了 VPN 或代理，可能拦截了设备直连。可在手机的 VPN 中绕过 Botler 或局域网，目前仍通过加密中继正常使用。",
   "remote.relayReason.detail.stun_failed":
     "未能获取公网地址，当前网络可能拦截了地址发现。设备仍可照常使用，直连会自动继续重试。",
   "remote.relayReason.detail.different_subnet":
@@ -290,7 +290,7 @@ export const remoteZh = {
   "remote.revokeConfirm": "撤销后这台设备将无法连接。确认撤销？",
   "remote.confirmRevoke": "确认撤销",
   "remote.cancel": "取消",
-  "remote.scan": "用手机 Pi Bot 扫描二维码",
+  "remote.scan": "用手机 Botler 扫描二维码",
   "remote.expires": "剩余 {seconds} 秒",
   "remote.securityCode": "安全码 {code}，请与手机上的数字核对。",
   "remote.pairEnded": "配对已结束，请重新添加。",

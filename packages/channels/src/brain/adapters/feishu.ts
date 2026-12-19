@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { channelsEn, channelsZh } from "@pibot/channels-contract/i18n";
 import { z } from "zod";
+import { loadHistory } from "../feishu-history.ts";
 import { filenameFromContentDisposition, readBoundedBytes } from "./download-bytes.ts";
 import { buildFeishuCard } from "./feishu-cards.ts";
 import {
@@ -127,9 +128,9 @@ const FileUploadResponseSchema = z.object({
 });
 
 const OpenIdSetSchema = z.object({
-  open_id: z.string().optional(),
-  union_id: z.string().optional(),
-  user_id: z.string().optional(),
+  open_id: z.string().nullish(),
+  union_id: z.string().nullish(),
+  user_id: z.string().nullish(),
 });
 
 const EventEnvelopeSchema = z.object({
@@ -147,13 +148,13 @@ const MessageReceiveEventSchema = z.object({
   sender: z.object({
     sender_id: OpenIdSetSchema.optional(),
     sender_type: z.string().optional(),
-    tenant_key: z.string().optional(),
+    tenant_key: z.string().nullish(),
   }),
   message: z.object({
     message_id: z.string(),
-    root_id: z.string().optional(),
-    parent_id: z.string().optional(),
-    thread_id: z.string().optional(),
+    root_id: z.string().nullish(),
+    parent_id: z.string().nullish(),
+    thread_id: z.string().nullish(),
     chat_id: z.string(),
     chat_type: z.string(),
     message_type: z.string(),
@@ -162,11 +163,11 @@ const MessageReceiveEventSchema = z.object({
       .array(
         z.object({
           key: z.string(),
-          id: OpenIdSetSchema.optional(),
+          id: OpenIdSetSchema.nullish(),
           name: z.string(),
         }),
       )
-      .optional(),
+      .nullish(),
   }),
 });
 
@@ -212,7 +213,7 @@ const CREDENTIAL_ERROR_CODES = new Set([
   10003, 10014, 99991663, 99991664, 99991668, 1000040343, 1000040345, 1000040350,
 ]);
 const PERMISSION_ERROR_CODES = new Set([
-  99991671, 99991672, 99991679, 230001, 230027, 234007, 1000040351,
+  99991671, 99991672, 99991679, 230001, 230002, 230027, 234007, 1000040351,
 ]);
 const ATTACHMENT_PERMISSION_CODES = new Set([...PERMISSION_ERROR_CODES, 99991668]);
 const UNPUBLISHED_ERROR_CODES = new Set([10004, 10015, 99991401, 1000040344, 1000040346]);
@@ -822,11 +823,11 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
 
       const handleMessageReceive = async (event: Record<string, unknown>) => {
         const parsed = MessageReceiveEventSchema.safeParse(event);
-        if (!parsed.success) return;
+        if (!parsed.success) return handlers.inboundFailure?.("invalid_message");
         const { sender, message } = parsed.data;
         const senderId =
           sender.sender_id?.open_id ?? sender.sender_id?.user_id ?? sender.sender_id?.union_id;
-        if (!senderId) return;
+        if (!senderId) return handlers.inboundFailure?.("missing_sender");
         const isBot =
           sender.sender_type === "app" || (botOpenId !== undefined && senderId === botOpenId);
         if (isBot) return;
@@ -925,10 +926,12 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
         // The menu event doesn't include its chat ID. Reuse the paired DM, including after restart,
         // rather than recording the switch under an open_id separate from the incoming chat_id.
         const chatId = handlers.privateChatId?.(operatorId) ?? operatorId;
+        // Keep menus that were published before the Botler rename working.
+        const key = parsed.data.event_key;
         const name =
-          parsed.data.event_key === "pibot_pi"
+          key === "botler_home" || key === "pibot_pi"
             ? "pi"
-            : parsed.data.event_key === "pibot_help"
+            : key === "botler_help" || key === "pibot_help"
               ? "help"
               : "switch";
         await handlers.message({
@@ -1043,11 +1046,13 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
         try {
           envelopeJson = JSON.parse(decoder.decode(combined));
         } catch {
+          handlers.inboundFailure?.("invalid_json");
           socket.sendBinary(buildAckFrame(frame, startedAt, { code: 200 }));
           return;
         }
         const parsed = EventEnvelopeSchema.safeParse(envelopeJson);
         if (!parsed.success || !parsed.data.header) {
+          handlers.inboundFailure?.("invalid_envelope");
           socket.sendBinary(buildAckFrame(frame, startedAt, { code: 200 }));
           return;
         }
@@ -1084,7 +1089,7 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
           try {
             await handleMessageReceive(eventBody);
           } catch {
-            // A malformed inbound event must not disrupt the WebSocket loop.
+            handlers.inboundFailure?.("message_dispatch");
           }
         } else if (eventType === "application.bot.menu_v6") {
           void handleBotMenu(eventBody, eventId).catch(() => {
@@ -1215,6 +1220,17 @@ export function feishuAdapter(config: FeishuAdapterConfig = {}): ChannelAdapter 
 
       const result: ChannelConnection = {
         platform: "feishu",
+        groupHistory(chatId, window, requestSignal) {
+          return loadHistory(
+            (path, deadline) =>
+              callApi("GET", path, undefined, deadline, false, REQUEST_TIMEOUT_MS, signal),
+            extractMessageText,
+            botOpenId,
+            chatId,
+            window,
+            AbortSignal.any([signal, requestSignal]),
+          );
+        },
         label: botLabel === appId ? null : botLabel,
         maxText: MAX_TEXT,
         capabilities: FEISHU_CAPABILITIES,

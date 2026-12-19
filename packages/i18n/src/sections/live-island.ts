@@ -1,10 +1,10 @@
 // Live island: the always-on-top pill with the busy Bots, and its Settings › General section.
 export const liveIslandZh = {
   "liveIsland.title": "灵动岛",
-  "liveIsland.windowTitle": "Pi Bot 灵动岛",
+  "liveIsland.windowTitle": "Botler 灵动岛",
   "liveIsland.show": "显示灵动岛",
   "liveIsland.showNote":
-    "Pi Bot 窗口不在前面时，Bot 干活会显示它的头像和正在做的事，可以拖到屏幕任意位置；几个 Bot 同时干活时可以上下翻，点一下打开那个对话。操作电脑时控制条也会显示在这里（关闭灵动岛时仍会显示）。",
+    "Botler 窗口不在前面时，Bot 干活会显示它的头像和正在做的事，可以拖到屏幕任意位置；几个 Bot 同时干活时可以上下翻，点一下打开那个对话。操作电脑时控制条也会显示在这里（关闭灵动岛时仍会显示）。",
   "liveIsland.content": "显示内容",
   "liveIsland.contentNote": "只显示头像时更小，鼠标移上去再展开。",
   "liveIsland.content.full": "头像和在做的事",
@@ -45,10 +45,10 @@ export const liveIslandZh = {
 
 export const liveIslandEn = {
   "liveIsland.title": "Live island",
-  "liveIsland.windowTitle": "Pi Bot live island",
+  "liveIsland.windowTitle": "Botler live island",
   "liveIsland.show": "Show the live island",
   "liveIsland.showNote":
-    "When Pi Bot is not in front, show each busy Bot's avatar and what it is doing, and drag it anywhere on screen; swipe up or down when several are busy, click to open that chat. During computer use, its control bar also appears here (even when the island is off).",
+    "When Botler is not in front, show each busy Bot's avatar and what it is doing, and drag it anywhere on screen; swipe up or down when several are busy, click to open that chat. During computer use, its control bar also appears here (even when the island is off).",
   "liveIsland.content": "Display",
   "liveIsland.contentNote": "Avatars only is smaller and expands when you point at it.",
   "liveIsland.content.full": "Avatar and task",

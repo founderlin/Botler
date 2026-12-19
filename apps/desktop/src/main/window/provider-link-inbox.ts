@@ -24,9 +24,9 @@ export function captureProviderLinks(argv: readonly string[], signal: AbortSigna
     );
   };
   const receive = (url: string) => {
-    if (!/^pibot:\/\/provider\/import(?=[?#]|$)/i.test(url)) return false;
+    if (!/^botler:\/\/provider\/import(?=[?#]|$)/i.test(url)) return false;
     // Keep only one bounded raw link before bootstrap completes.
-    const value = url.length <= 16_384 ? url : "pibot://provider/import";
+    const value = url.length <= 16_384 ? url : "botler://provider/import";
     if (listener) deliver(value);
     else {
       clear();

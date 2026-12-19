@@ -1,10 +1,10 @@
 # MinGit (Git for Windows), Windows builds only
 
-The Windows installer of Pi Bot bundles MinGit, the minimal distribution of Git for Windows, so
-that Git is available on computers that have none. Pi Bot runs it as a separate program and uses
+The Windows installer of Botler bundles MinGit, the minimal distribution of Git for Windows, so
+that Git is available on computers that have none. Botler runs it as a separate program and uses
 it only when no Git is installed on the computer. It ships as the official release zip; the first
-time Git is needed, Pi Bot checks the zip's SHA-256 and unpacks it, unchanged, into
-`%LOCALAPPDATA%\Pi Bot\runtimes\mingit\`.
+time Git is needed, Botler checks the zip's SHA-256 and unpacks it, unchanged, into
+`%LOCALAPPDATA%\Botler\runtimes\mingit\`.
 
 | Files | Version | License | Source |
 |---|---|---|---|
@@ -26,4 +26,4 @@ Corresponding source code:
   https://github.com/git-for-windows/MINGW-packages, https://github.com/git-for-windows/MSYS2-packages
   and https://github.com/git-for-windows/build-extra (`mingit/`).
 
-The GPL applies to MinGit only, not to the rest of Pi Bot, which runs it as a separate program.
+The GPL applies to MinGit only, not to the rest of Botler, which runs it as a separate program.

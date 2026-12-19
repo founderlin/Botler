@@ -7,7 +7,7 @@ export const chatZh = {
   "dependency.libreoffice_missing": "「{computer}」需要 LibreOffice 才能转换文件。",
   "dependency.libreoffice_platform_unsupported": "「{computer}」不支持安全地执行这项转换。",
   "dependency.libreoffice_isolation_unavailable": "「{computer}」无法启动转换所需的系统保护。",
-  "dependency.libreoffice_cleanup_unconfirmed": "「{computer}」上的 Pi Bot 正在等待转换程序退出。",
+  "dependency.libreoffice_cleanup_unconfirmed": "「{computer}」上的 Botler 正在等待转换程序退出。",
   "dependency.libreoffice_timeout": "「{computer}」上的转换用时过长，已停止。",
   "dependency.libreoffice_failed": "「{computer}」上的 LibreOffice 未能完成转换。",
   "dependency.linux_bubblewrap_missing": "命令未运行。「{computer}」缺少限制文件访问的系统组件。",
@@ -19,19 +19,19 @@ export const chatZh = {
   "dependency.steps.libreoffice_platform_unsupported":
     "在「{computer}」上用原来的办公软件打开文件，再选「另存为」或「导出」，选取需要的格式。",
   "dependency.steps.libreoffice_isolation_unavailable":
-    "在「{computer}」上打开 Pi Bot 的「设置 › 权限」，检查系统保护后再试。",
+    "在「{computer}」上打开 Botler 的「设置 › 权限」，检查系统保护后再试。",
   "dependency.steps.libreoffice_cleanup_unconfirmed":
-    "转换程序退出后，Pi Bot 会清理此次转换的私有临时文件。你可以先在「{computer}」上用原来的办公软件导出文件。",
+    "转换程序退出后，Botler 会清理此次转换的私有临时文件。你可以先在「{computer}」上用原来的办公软件导出文件。",
   "dependency.steps.libreoffice_timeout":
     "请让 Bot 再试一次。如果还是失败，在「{computer}」上用原来的办公软件另存或导出文件。",
   "dependency.steps.libreoffice_failed":
     "在「{computer}」上用原来的办公软件打开源文件，再选「另存为」或「导出」，选取需要的格式。",
   "dependency.steps.linux_bubblewrap_missing":
-    "在「{computer}」上打开 Pi Bot 的「设置 › 权限」，按提示安装 bubblewrap，重新检测后再试。",
+    "在「{computer}」上打开 Botler 的「设置 › 权限」，按提示安装 bubblewrap，重新检测后再试。",
   "dependency.steps.linux_socat_missing":
-    "在「{computer}」上打开 Pi Bot 的「设置 › 权限」，按提示安装 socat，重新检测后再试。",
+    "在「{computer}」上打开 Botler 的「设置 › 权限」，按提示安装 socat，重新检测后再试。",
   "dependency.steps.linux_userns_restricted":
-    "在「{computer}」上打开 Pi Bot 的「设置 › 权限」，请管理员按提示恢复系统保护。",
+    "在「{computer}」上打开 Botler 的「设置 › 权限」，请管理员按提示恢复系统保护。",
 
   search: "搜索 Bot 和群",
   listOffline: "电脑离线 · 显示上次同步的内容",
@@ -118,11 +118,11 @@ export const chatEn: Record<keyof typeof chatZh, string> = {
   "dependency.git": "Git couldn’t start on {computer}.",
   "dependency.libreoffice_missing": "File conversion on {computer} needs LibreOffice.",
   "dependency.libreoffice_platform_unsupported":
-    "Pi Bot can’t run this conversion safely on {computer}.",
+    "Botler can’t run this conversion safely on {computer}.",
   "dependency.libreoffice_isolation_unavailable":
     "The system protection needed for conversion couldn’t start on {computer}.",
   "dependency.libreoffice_cleanup_unconfirmed":
-    "Pi Bot on {computer} is waiting for the converter to exit.",
+    "Botler on {computer} is waiting for the converter to exit.",
   "dependency.libreoffice_timeout": "The conversion on {computer} took too long and was stopped.",
   "dependency.libreoffice_failed": "LibreOffice couldn’t finish the conversion on {computer}.",
   "dependency.linux_bubblewrap_missing":
@@ -138,19 +138,19 @@ export const chatEn: Record<keyof typeof chatZh, string> = {
   "dependency.steps.libreoffice_platform_unsupported":
     "On {computer}, open the file in its original office app and choose Save As or Export to select the format you need.",
   "dependency.steps.libreoffice_isolation_unavailable":
-    "On {computer}, open Pi Bot’s Settings → Permissions and check system protection, then retry.",
+    "On {computer}, open Botler’s Settings → Permissions and check system protection, then retry.",
   "dependency.steps.libreoffice_cleanup_unconfirmed":
-    "Pi Bot will delete its private temporary files once the converter exits. You can export the original file in its office app on {computer} in the meantime.",
+    "Botler will delete its private temporary files once the converter exits. You can export the original file in its office app on {computer} in the meantime.",
   "dependency.steps.libreoffice_timeout":
     "Ask the Bot to try the conversion again. If it still fails, save or export the original file in its office app on {computer}.",
   "dependency.steps.libreoffice_failed":
     "On {computer}, open the original file in its office app and choose Save As or Export to select the format you need.",
   "dependency.steps.linux_bubblewrap_missing":
-    "On {computer}, open Pi Bot’s Settings → Permissions and follow the steps to install bubblewrap. Check protection again before retrying.",
+    "On {computer}, open Botler’s Settings → Permissions and follow the steps to install bubblewrap. Check protection again before retrying.",
   "dependency.steps.linux_socat_missing":
-    "On {computer}, open Pi Bot’s Settings → Permissions and follow the steps to install socat. Check protection again before retrying.",
+    "On {computer}, open Botler’s Settings → Permissions and follow the steps to install socat. Check protection again before retrying.",
   "dependency.steps.linux_userns_restricted":
-    "On {computer}, open Pi Bot’s Settings → Permissions and ask your administrator to follow the repair instructions.",
+    "On {computer}, open Botler’s Settings → Permissions and ask your administrator to follow the repair instructions.",
 
   search: "Search Bots and groups",
   listOffline: "Computer offline · Showing the last synced content",

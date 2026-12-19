@@ -550,9 +550,10 @@ async function scenario(root: string, kind: Kind) {
   if (kind === "parallel-writers" && source.routes) {
     // data (researcher) and sources (writer) run at once; report (writer) needs both merged.
     source.routes.coordinator = [propose(), done(), propose(), done(), done()];
-    // Either writer may merge first; the other conflicts and is redone (both orders are checked).
-    source.routes.researcher = [stepWrite(), done(), stepWrite(), done()];
-    source.routes.writer = [stepWrite(), done(), stepWrite(), done(), stepWrite(), done()];
+    // Either writer may merge first. Leave replies for delivery corrections as well as the redo
+    // and the dependent report when the same writer handles both.
+    source.routes.researcher = Array.from({ length: 6 }, () => [stepWrite(), done()]).flat();
+    source.routes.writer = Array.from({ length: 6 }, () => [stepWrite(), done()]).flat();
   }
   if (kind === "execution-child" && source.routes)
     // Parent spawns a child and ends; the child writes; the parent's continuation summarizes.
@@ -577,7 +578,7 @@ async function scenario(root: string, kind: Kind) {
   let repo: string | undefined;
   let current: Fixture | undefined;
   let conflicted: string | undefined;
-  let ownWorkspacePrompts = 0;
+  const ownWorkspaceDeliverables = new Set<string>();
   let reportSawMerged = false;
   const f = await fixture(
     source,
@@ -630,7 +631,7 @@ async function scenario(root: string, kind: Kind) {
           const parsed = JSON.parse(contract) as { deliverables: { path: string }[] };
           const deliverable = parsed.deliverables[0]?.path ?? "";
           scripted.toolCalls = stepFiles(deliverable);
-          ownWorkspacePrompts += text.includes(OWN_WORKSPACE) ? 1 : 0;
+          if (text.includes(OWN_WORKSPACE)) ownWorkspaceDeliverables.add(deliverable);
           if (deliverable === "report.md" && repo && folder)
             // The dependent starts only after both inputs were merged into the real folder.
             // report overlaps nothing, so its brief names the real (absolute) output folder.
@@ -879,7 +880,11 @@ async function scenario(root: string, kind: Kind) {
       assert(repo);
       const facts = await parallelWriters(f, group.id, repo, () => conflicted);
       // report overlaps nothing: it runs in the real folder after both merges, without a workspace.
-      assert.equal(ownWorkspacePrompts, 3, "the parallel writers ran with their own-workspace brief");
+      assert.deepEqual(
+        ownWorkspaceDeliverables,
+        new Set(["data.md", "sources.md"]),
+        "both independent steps received their own-workspace brief",
+      );
       assert(conflicted, "the coordinator redid the conflicted step");
       assert(reportSawMerged, "the dependent step started after both merges");
       return { ...facts, conflicted, proposals };

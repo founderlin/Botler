@@ -1,0 +1,26 @@
+{
+  "scopes": {
+    "tenant": [
+      "im:message.group_at_msg:readonly",
+      "im:message.group_msg",
+      "im:message.p2p_msg:readonly",
+      "im:message:readonly",
+      "im:message:send_as_bot"
+    ],
+    "user": [
+      "calendar:calendar.event:create",
+      "calendar:calendar.event:read",
+      "calendar:calendar.event:update",
+      "calendar:calendar.free_busy:read",
+      "calendar:calendar:read",
+      "contact:user:search",
+      "im:chat.members:read",
+      "im:chat:read",
+      "im:message",
+      "im:message.group_msg:get_as_user",
+      "im:message.send_as_user",
+      "im:message:readonly",
+      "minutes:minutes.transcript:export"
+    ]
+  }
+}

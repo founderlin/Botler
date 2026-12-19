@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { createTranslator, type Language, toIntlLocale } from "@pibot/i18n";
+import type { BotlerLogo } from "@pibot/protocol";
 import type { TrayState } from "@pibot/routines/host";
 import { INDEFINITE_PAUSE_UNTIL, isIndefinitePause } from "@pibot/routines-contract";
 import { Menu, Notification, nativeImage, nativeTheme, Tray } from "electron";
@@ -8,6 +9,8 @@ import {
   backgroundPreferencesEditable,
   trayStatusKeys,
 } from "../../shared/background-presentation.ts";
+
+import { botlerImage, botlerMenuBarImage } from "./botler-brand.ts";
 
 /** "Until tomorrow morning" means the next local 08:00, which is today's when it is still night. */
 function nextMorning(now: Date) {
@@ -25,6 +28,7 @@ function nextMorning(now: Date) {
 export function createTray(options: {
   resourcesDir: string;
   language: Language;
+  logo?: BotlerLogo;
   open(): void;
   /** Opens the window on a page that belongs to no single Bot. */
   show(view: "inbox" | "new-chat"): void;
@@ -41,11 +45,10 @@ export function createTray(options: {
   const t = createTranslator(options.language);
   const locale = toIntlLocale(options.language);
   const image = () => {
-    if (process.platform === "darwin") {
-      const template = nativeImage.createFromPath(join(options.resourcesDir, "trayTemplate.png"));
-      template.setTemplateImage(true);
-      return template;
-    }
+    if (process.platform === "darwin")
+      return botlerMenuBarImage(options.resourcesDir, options.logo);
+    const brand = botlerImage(options.logo);
+    if (!brand.isEmpty()) return brand.resize({ width: 18, height: 18, quality: "best" });
     // Windows uses the coloured logo (maintainers 2026-11-11); Linux panels keep the monochrome pair.
     const variant =
       process.platform === "win32" ? "color" : nativeTheme.shouldUseDarkColors ? "dark" : "light";
@@ -264,16 +267,6 @@ export function notifyBackground(language: Language): boolean {
 }
 
 /** Once per data directory, when a new install's start-at-sign-in default is applied. */
-export function notifyLoginDefault(language: Language): boolean {
-  if (!Notification.isSupported()) return false;
-  const t = createTranslator(language);
-  new Notification({
-    title: t("background.loginDefaultTitle"),
-    body: t("background.loginDefaultBody"),
-  }).show();
-  return true;
-}
-
 /** Shown once per owner: the tray row stays while the request is current. */
 export function notifyKeyringRestart(language: Language): boolean {
   if (!Notification.isSupported()) return false;

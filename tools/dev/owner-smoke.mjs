@@ -105,7 +105,7 @@ try {
     child.kill("SIGKILL");
     await waitExit(5000);
   }
-  if (exited) await rm(data, { recursive: true, force: true });
+  if (exited) await rm(data, { recursive: true, force: true, maxRetries: 5 });
   else {
     ok = false;
     failure = "owner_exit_unconfirmed";

@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { bridgeRequirements } from "./mac-bridge.ts";
 
 const run = promisify(execFile);
-const APP = "Pi Bot.app";
+const APP = "Botler.app";
 
 interface Check {
   target: string;

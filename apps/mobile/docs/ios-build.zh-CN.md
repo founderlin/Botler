@@ -29,7 +29,7 @@ EXPO_NO_TELEMETRY=1 npx expo prebuild --platform ios --clean
 | 变量 | 默认 | 作用 |
 |---|---|---|
 | `PIBOT_IOS_PUSH=1` | 关 | 加上推送权限，App 在后台也能收到通知。需要付费账号和 APNs 密钥。关闭时设备页会说明后台推送需要付费账号。 |
-| `PIBOT_IOS_SHARE_EXTENSION=1` | 关 | 加上分享扩展，系统分享面板里出现「Pi Bot」。需要 App Group，也就是付费账号。 |
+| `PIBOT_IOS_SHARE_EXTENSION=1` | 关 | 加上分享扩展，系统分享面板里出现「Botler」。需要 App Group，也就是付费账号。 |
 | `EXPO_PUBLIC_IOS_APP_GROUP` | `group.space.pibot.app` | App 和分享扩展共用的 App Group。 |
 
 改了变量后要重新运行 `expo prebuild --clean`。
@@ -65,7 +65,7 @@ Build Configuration 改成 **Release**，再运行一次。
 - 签名 **7 天**后过期。App 打不开时，连上数据线用 Xcode 再运行一次即可，聊天和配对都保留。
 - 这样签名的 App 同时最多装 3 个。
 - 没有后台推送；App 在前台或刚切到后台时的提醒照常。
-- 没有「分享到 Pi Bot」（需要分享扩展）。
+- 没有「分享到 Botler」（需要分享扩展）。
 - iOS 不允许读短信验证码；Bot 需要验证码时会请你手动输入。
 
 ## 4. 有付费开发者账号时
@@ -84,4 +84,4 @@ Build Configuration 改成 **Release**，再运行一次。
 | 提示需要开发者模式 | 「设置 › 隐私与安全性 › 开发者模式」打开后重启。 |
 | Bundle Identifier 不可用 | 只在本机 Xcode 工程的 Signing & Capabilities 里改。 |
 | 打开后是关于 Metro 的红色报错页 | Debug 包需要 Metro：在 `apps/mobile` 运行 `npx expo start`，或把 Scheme 改成 Release。 |
-| 手机找不到电脑 | 在「设置 › 隐私与安全性 › 本地网络」里允许 Pi Bot，并确认电脑上「设置 › 设备」的「允许已配对设备连接」已打开。 |
+| 手机找不到电脑 | 在「设置 › 隐私与安全性 › 本地网络」里允许 Botler，并确认电脑上「设置 › 设备」的「允许已配对设备连接」已打开。 |

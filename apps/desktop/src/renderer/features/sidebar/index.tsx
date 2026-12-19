@@ -27,6 +27,27 @@ export function Sidebar() {
   const data = useWorkspace();
   const { peer } = useRpc();
   const runtimeHealth = useRuntimeHealth();
+  const [workCount, setWorkCount] = useState(0);
+  useEffect(() => {
+    if (!peer) return;
+    const lifetime = new AbortController();
+    const refresh = () => {
+      void peer
+        .call("botler.work.list", {}, { signal: lifetime.signal })
+        .then((result) => {
+          if (!lifetime.signal.aborted) setWorkCount(result.reminders);
+        })
+        .catch(() => {
+          if (!lifetime.signal.aborted) setWorkCount(0);
+        });
+    };
+    refresh();
+    const unsubscribe = peer.on("botler.work.changed", refresh);
+    return () => {
+      lifetime.abort();
+      unsubscribe();
+    };
+  }, [peer]);
   const { view, navigate, openWorkspace, openAudit, showDialog } = useNavigation();
   const { openRoutines } = useRoutineNavigation();
   const task = useAction();
@@ -296,6 +317,41 @@ export function Sidebar() {
         </div>
       )}
       <CommandPauseBanner className={styles.health} />
+      <div className={styles.botlerNav}>
+        <Button
+          variant="ghost"
+          aria-current={view.name === "botler-home" ? "page" : undefined}
+          onClick={() => navigate({ name: "botler-home" })}
+        >
+          <Icon name="home" size={16} />
+          {t("botler.home")}
+        </Button>
+        <Button
+          variant="ghost"
+          aria-current={view.name === "botler-work" ? "page" : undefined}
+          onClick={() => navigate({ name: "botler-work" })}
+        >
+          <Icon name="inbox" size={16} />
+          {t("botler.work")}
+          {workCount > 0 && <span className={styles.workCount}>{workCount}</span>}
+        </Button>
+        <Button
+          variant="ghost"
+          aria-current={view.name === "botler-records" ? "page" : undefined}
+          onClick={() => navigate({ name: "botler-records" })}
+        >
+          <Icon name="audit" size={16} />
+          {t("botler.records")}
+        </Button>
+        <Button
+          variant="ghost"
+          aria-current={view.name === "chat" ? "page" : undefined}
+          onClick={() => navigate({ name: "chat" })}
+        >
+          <Icon name="message" size={16} />
+          {t("botler.chat")}
+        </Button>
+      </div>
       <div className={styles.search}>
         <Icon name="search" size={15} className={styles.searchIcon} />
         <input
@@ -311,42 +367,39 @@ export function Sidebar() {
         <Button
           variant="ghost"
           className={styles.shortcut}
-          data-tone="amber"
           data-empty={!data.inboxCount || undefined}
           title={t("workspace.inbox")}
           aria-label={`${t("workspace.inbox")} · ${data.inboxCount}`}
           aria-current={view.name === "inbox" ? "page" : undefined}
           onClick={() => openWorkspace({ name: "inbox" })}
         >
-          <span className={styles.pendingDot} />
-          <span className={styles.shortcutLabel}>{t("workspace.inboxShort")}</span>
+          <Icon name="check" size={16} />
+          <span className={styles.shortcutLabel}>{t("workspace.inbox")}</span>
           <span className={styles.count}>{data.inboxCount}</span>
         </Button>
         <Button
           variant="ghost"
           className={styles.shortcut}
-          data-tone="orange"
           title={t("activity.routines")}
           aria-label={t("activity.routines")}
           data-routines-trigger
           aria-current={view.name === "routines" ? "page" : undefined}
           onClick={() => openRoutines()}
         >
-          <Icon name="clock" size={14} />
+          <Icon name="clock" size={16} />
           <span className={styles.shortcutLabel}>{t("workspace.routinesShort")}</span>
         </Button>
         <Button
           variant="ghost"
           className={styles.shortcut}
-          data-tone="teal"
           data-audit-trigger
           aria-current={view.name === "audit" ? "page" : undefined}
           title={t("audit.title")}
           aria-label={t("audit.title")}
           onClick={() => openAudit()}
         >
-          <Icon name="audit" size={14} />
-          <span className={styles.shortcutLabel}>{t("workspace.auditShort")}</span>
+          <Icon name="audit" size={16} />
+          <span className={styles.shortcutLabel}>{t("audit.title")}</span>
         </Button>
       </div>
       <div className={styles.scroll}>

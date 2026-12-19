@@ -4,10 +4,7 @@ import { Button, Chip, Logo, TextField } from "@pibot/ui";
 import { useEffect, useRef, useState } from "react";
 import styles from "./app-menu.module.css";
 
-export async function openWebsite(
-  peer: ReturnType<typeof useRpc>["peer"],
-  url = "https://pibot.space",
-) {
+export async function openWebsite(peer: ReturnType<typeof useRpc>["peer"], url: string) {
   if (!peer) throw new Error("app_offline");
   await peer.call("app.openLink", { url });
 }
@@ -54,7 +51,7 @@ export function AboutPanel() {
         <h2>{t("appMenu.productName")}</h2>
         <p className={styles.note}>
           {data
-            ? `v${data.info.version.split(":")[0]}${typeof __PIBOT_COMMIT__ !== "undefined" && __PIBOT_COMMIT__ ? ` · ${__PIBOT_COMMIT__.slice(0, 8)}` : ""} · pi ${data.info.piVersion}`
+            ? `v${data.info.version.split(":")[0]}${typeof __PIBOT_COMMIT__ !== "undefined" && __PIBOT_COMMIT__ ? ` · ${__PIBOT_COMMIT__.slice(0, 8)}` : ""}`
             : t("common.loading")}
         </p>
       </div>
@@ -109,8 +106,8 @@ export function AboutPanel() {
 export function FeedbackPanel() {
   const t = useT(),
     { peer } = useRpc();
-  // The public repository; the person can still point feedback at a fork.
-  const [repository, setRepository] = useState("pibotspace/PiBot");
+  // The upstream issue tracker is not the destination for this fork’s diagnostics.
+  const [repository, setRepository] = useState("");
   const [title, setTitle] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [text, setText] = useState(""),
@@ -218,7 +215,7 @@ export function FeedbackPanel() {
               if (!peer) throw new Error("app_offline");
               const info = await peer.call("app.getInfo", undefined);
               await navigator.clipboard.writeText(
-                `PiBot v${info.version.split(":")[0]} · ${info.platform}\n${title.trim()}\n\n${text.trim()}`,
+                `Botler v${info.version.split(":")[0]} · ${info.platform}\n${title.trim()}\n\n${text.trim()}`,
               );
               return t("appMenu.copied");
             })

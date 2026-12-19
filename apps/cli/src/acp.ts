@@ -14,12 +14,12 @@ import { configureModel, targetBot } from "./run.ts";
 /** Explicit stdio ACP entry; stdout is reserved for newline-delimited JSON-RPC frames. */
 export async function runAcp(options: AcpOptions): Promise<number> {
   if (!(["darwin", "linux", "win32"] as const).includes(process.platform as never)) {
-    process.stderr.write("pibot acp: unsupported_platform\n");
+    process.stderr.write("botler acp: unsupported_platform\n");
     return 1;
   }
   const refused = await dataDirRefusal(options.dataDir);
   if (refused) {
-    process.stderr.write(`pibot acp: ${refused}\n`);
+    process.stderr.write(`botler acp: ${refused}\n`);
     return 1;
   }
   const picker = createAcpFolderStaging();
@@ -87,7 +87,7 @@ export async function runAcp(options: AcpOptions): Promise<number> {
         await execution.target.dispose();
       } catch {
         exitCode = 1;
-        process.stderr.write("pibot acp: terminal_cleanup_unconfirmed\n");
+        process.stderr.write("botler acp: terminal_cleanup_unconfirmed\n");
         return;
       }
       await owner.stop().catch((error) => failures.push(error));
@@ -95,7 +95,7 @@ export async function runAcp(options: AcpOptions): Promise<number> {
       protocolClosed = true;
       if (failures.length) {
         exitCode = 1;
-        process.stderr.write("pibot acp: cleanup_failed\n");
+        process.stderr.write("botler acp: cleanup_failed\n");
       }
     })().finally(() => {
       if (!protocolClosed) closing = undefined;
@@ -107,15 +107,15 @@ export async function runAcp(options: AcpOptions): Promise<number> {
   process.on("SIGINT", interrupt);
   process.on("SIGTERM", terminate);
   void owner.ready.catch(() => {
-    process.stderr.write("pibot acp: startup_failed\n");
+    process.stderr.write("botler acp: startup_failed\n");
     return close(1);
   });
-  process.stderr.write("pibot acp: headless development data only; credentials are unencrypted\n");
+  process.stderr.write("botler acp: headless development data only; credentials are unencrypted\n");
   try {
     await connection.closed;
     await close(0);
   } catch {
-    process.stderr.write("pibot acp: protocol_error\n");
+    process.stderr.write("botler acp: protocol_error\n");
     await close(1).catch(() => {
       exitCode = 1;
     });

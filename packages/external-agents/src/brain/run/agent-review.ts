@@ -21,7 +21,7 @@ const text = {
     zh: (name: string) =>
       `已请${name}做独立只读审查。审查不在我这里运行，结果和发现会出现在改动面板的「审查与交付证据」里。`,
     en: (name: string) =>
-      `${name} is doing an independent read-only review. It runs in Pi Bot, not in this agent; the result and findings appear under Review and delivery evidence in the changes panel.`,
+      `${name} is doing an independent read-only review. It runs in Botler, not in this agent; the result and findings appear under Review and delivery evidence in the changes panel.`,
   },
   noReviewer: {
     zh: () =>

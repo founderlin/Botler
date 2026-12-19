@@ -290,8 +290,7 @@ export async function discoverBuiltinVideos(
   if (provider.id === "google") headers.set("x-goog-api-key", key);
   else headers.set("Authorization", `Bearer ${key}`);
   if (provider.id === "openrouter") {
-    headers.set("HTTP-Referer", "https://pibot.space");
-    headers.set("X-Title", "Pi Bot");
+    headers.set("X-Title", "Botler");
   }
   const read = async () =>
     readCatalogJson(

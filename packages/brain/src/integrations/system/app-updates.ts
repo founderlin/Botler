@@ -5,13 +5,13 @@ import {
   updateUserAgent,
 } from "@pibot/protocol-base";
 
-export const UPDATE_MANIFEST_URL = "https://pibot.space/updates/stable.json";
 /** A manual check only: neither the manifest nor a version comparison can start an installer. */
 export class AppUpdates {
   private pending?: Promise<KernelMethodResults["app.checkUpdates"]>;
   constructor(
     private readonly options: {
       fetch: typeof fetch;
+      manifestUrl?: string;
       version: string;
       platform: string;
       arch: string;
@@ -33,9 +33,10 @@ export class AppUpdates {
   }
   private async load(): Promise<KernelMethodResults["app.checkUpdates"]> {
     const currentVersion = this.options.version.split(":")[0] ?? this.options.version;
+    if (!this.options.manifestUrl) return { status: "not_ready", currentVersion };
     const signal = AbortSignal.any([this.options.signal, AbortSignal.timeout(20_000)]);
     try {
-      const response = await this.options.fetch(UPDATE_MANIFEST_URL, {
+      const response = await this.options.fetch(this.options.manifestUrl, {
         signal,
         redirect: "error",
         credentials: "omit",

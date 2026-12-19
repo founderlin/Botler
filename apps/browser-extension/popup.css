@@ -7,6 +7,12 @@ body {
   font: 13px / 1.45 var(--font-sans);
 }
 body {
+  --bg: var(--paper);
+  --card: var(--paper-card);
+  --text: var(--paper-ink);
+  --text2: var(--paper-muted);
+  --brand: var(--paper-ink);
+  --b1: var(--paper-edge);
   width: 280px;
   padding: 12px;
   box-sizing: border-box;

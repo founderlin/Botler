@@ -1,11 +1,11 @@
 FROM debian:trixie-slim AS extract
 ARG TARGETARCH
 # Release artifacts contain their own Node runtime and the target's native dependencies.
-COPY dist/resident/PiBot-Resident-*-linux-*.tar.gz /tmp/packages/
+COPY dist/resident/Botler-Resident-*-linux-*.tar.gz /tmp/packages/
 COPY dist/docker-runner/PiBot-Docker-Runner-linux-*.tar.gz /tmp/packages/
 RUN case "$TARGETARCH" in amd64) arch=x64 ;; arm64) arch=arm64 ;; *) exit 1 ;; esac \
     && mkdir -p /opt/pibot /opt/pibot-runner \
-    && tar -xzf /tmp/packages/PiBot-Resident-*-linux-${arch}.tar.gz --strip-components=1 -C /opt/pibot \
+    && tar -xzf /tmp/packages/Botler-Resident-*-linux-${arch}.tar.gz --strip-components=1 -C /opt/pibot \
     && tar -xzf /tmp/packages/PiBot-Docker-Runner-linux-${arch}.tar.gz -C /opt/pibot-runner
 
 FROM debian:trixie-slim

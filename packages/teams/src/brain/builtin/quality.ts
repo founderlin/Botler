@@ -113,7 +113,7 @@ export function contentIssues(content: BuiltinContent): string[] {
   const issues: string[] = skillFindings(content)
     .filter((finding) => finding.warning === "contract_invalid")
     .map((finding) => `${finding.where}: pibot-contract is invalid`);
-  const avatars = new Map<string, string>([["blob:violet", "Pi"]]);
+  const avatars = new Map<string, string>([["blob:violet", "Botler"]]);
   const skills = new Map<string, { role: string; hash: string }>();
   for (const [id, pack] of content.roles) {
     const bot = pack.zh.template.bots[0];

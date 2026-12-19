@@ -199,9 +199,9 @@ export const mediaEn: { [K in keyof typeof mediaZh]: string } = {
   "media.error.approvalDeclined":
     "You declined this paid image request. No generation request was sent.",
   "media.error.replacementApprovalDeclined":
-    "Pi Bot tried another model first. You declined this paid image request for the replacement model, so Pi Bot sent no generation request to it.",
+    "Botler tried another model first. You declined this paid image request for the replacement model, so Botler sent no generation request to it.",
   "media.error.replacementApprovalDetails":
-    "Pi Bot tried sending the generation request to {attemptedModel}. You declined this paid image request for {replacementModel}, so Pi Bot sent no generation request to it.",
+    "Botler tried sending the generation request to {attemptedModel}. You declined this paid image request for {replacementModel}, so Botler sent no generation request to it.",
   "media.error.auth_failed": "The key is invalid or expired",
   "media.error.billing": "Insufficient credit",
   "media.error.network": "Couldn't connect to the image service",

@@ -23,7 +23,7 @@ export function pibotConfirmationUpdate(toolCallId: string, locale: "zh" | "en")
     sessionUpdate: "tool_call_update",
     toolCallId,
     status: "in_progress",
-    title: locale === "zh" ? "等待在 Pi Bot 内确认" : "Waiting for confirmation in Pi Bot",
+    title: locale === "zh" ? "等待在 Botler 内确认" : "Waiting for confirmation in Botler",
   };
 }
 

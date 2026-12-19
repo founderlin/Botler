@@ -261,6 +261,7 @@ export interface CapabilityContext {
   /** Brain standby: report idle work, drain on sleep, and say when to wake. */
   readonly sleep: {
     participate(participant: SleepParticipant): void;
+    checkDeadline(deadline: () => string | null): void;
     wakeSource(source: import("../runtime/queue/brain-sleep.ts").WakeSource): void;
     /** Activity that must cancel a pending standby; false once standby is committed. */
     interrupt(): boolean;

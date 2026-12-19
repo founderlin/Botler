@@ -367,7 +367,7 @@ export class AgentSessions {
               fs: { readTextFile: false, writeTextFile: false },
               terminal: false,
             },
-            clientInfo: { name: "pibot", title: "Pi Bot", version: this.deps.version },
+            clientInfo: { name: "pibot", title: "Botler", version: this.deps.version },
           },
           deadline(input.signal, limit(INITIALIZE_MS, this.deps.platform)),
         ),

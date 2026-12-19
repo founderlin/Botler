@@ -64,8 +64,8 @@ export function postProgramNotice(
         : 'Paused: the running step stopped and progress is kept. Say "continue" or tap Continue to resume.'
       : kind === "background_wait"
         ? zh
-          ? "这一步正在等后台命令或接续队列。你可以在任务详情查看命令和输出，Pi Bot 会接着处理结果。"
-          : "This step is waiting for a background command or its continuation. Open the task details to see the command and its output. Pi Bot will pick up the result."
+          ? "这一步正在等后台命令或接续队列。你可以在任务详情查看命令和输出，Botler 会接着处理结果。"
+          : "This step is waiting for a background command or its continuation. Open the task details to see the command and its output. Botler will pick up the result."
         : stepTitles?.length
           ? zh
             ? `已继续，从「${stepTitles.join("」「")}」接着做。`

@@ -2,14 +2,14 @@
 
 [English](../en/outbound-connections.md)
 
-这一页列出 Pi Bot 可能发起的全部网络连接，包括桌面应用、手机 App（安卓和 iPhone / iPad）和执行端。每一项都写明：发给谁、发什么、什么时候发、默认开不开、怎么关。清单按源代码整理（Pi Bot 0.0.3）；以后哪个版本新增或改动了对外连接，这一页会在同一个版本里更新。
+这一页列出 Botler 可能发起的全部网络连接，包括桌面应用、手机 App（安卓和 iPhone / iPad）和执行端。每一项都写明：发给谁、发什么、什么时候发、默认开不开、怎么关。清单按源代码整理（Botler 0.0.3）；以后哪个版本新增或改动了对外连接，这一页会在同一个版本里更新。
 
 ## 先说结论
 
-- **不加遥测。** Pi Bot 没有统计分析、不跟踪使用情况、不自动上报崩溃，也不需要注册 Pi Bot 账号。反馈问题只能由你自己发出（见[问题反馈](#问题反馈)）。
+- **不加遥测。** Botler 没有统计分析、不跟踪使用情况、不自动上报崩溃，也不需要注册 Botler 账号。反馈问题只能由你自己发出（见[问题反馈](#问题反馈)）。
 - **你的内容留在你的电脑上。** 聊天、文件、记忆、设置和密钥都存在本机。只有为了完成手头的工作，内容才会发给你选定的服务：模型厂商、搜索服务、Bot 打开的网站，以及你连接的应用和 MCP 服务器。
-- **Pi Bot 自己的服务器收不到你的聊天和文件。** 这些服务器是 `pibot.space`（更新）、`roles.pibot.space`（角色库）、`relay.pibot.space`（手机和执行端的中继，端到端加密）和 `auth.pibot.space`（只用于 Gmail 的 Google 授权）。
-- **内置的第三方组件不往外发东西。** Pi Bot 内置的 pi 内核关掉了模型目录下载、版本检查和遥测；操作电脑用的驱动也关掉了遥测和更新检查。
+- **Botler 自己的服务器收不到你的聊天和文件。** 这些服务器是 `pibot.space`（更新）、`roles.pibot.space`（角色库）、`relay.pibot.space`（手机和执行端的中继，端到端加密）和 `auth.pibot.space`（只用于 Gmail 的 Google 授权）。
+- **内置的第三方组件不往外发东西。** Botler 内置的 pi 内核关掉了模型目录下载、版本检查和遥测；操作电脑用的驱动也关掉了遥测和更新检查。
 
 ## 总览
 
@@ -36,14 +36,14 @@
 | [问题反馈](#问题反馈) | GitHub（在你的浏览器里） | 你点了才打开 |
 | [其他](#其他) | 你点开的链接、拼写检查词典、沙箱自检 | 见下文 |
 
-Pi Bot 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查询，不带任何内容。
+Botler 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查询，不带任何内容。
 
-## Pi Bot 自己的服务器
+## Botler 自己的服务器
 
 ### 检查更新
 
 - **接收方：** `pibot.space`（`/updates/` 提供版本信息，`/downloads/` 提供更新包）。
-- **发什么：** 一次普通的请求，读取最新版本信息。User-Agent 里只有应用版本、操作系统和 CPU 类型，例如 `PiBot/0.0.3 (darwin; arm64)`。更新组件本来会带一个固定不变的随机 ID，Pi Bot 把它换成了全零的固定值，所以没法把请求对应到某一份安装。从 0.1.3 起，每天（按 UTC）第一次自动检查会多带一个固定的标记 `x-pibot-daily: 1`，服务器据此统计当天有多少份安装在用；App 只在数据文件夹里记下上次标记的日期。服务器只按天统计各版本、各平台的检查次数（以及其中「当天第一次」的次数），除此之外什么都不留。这不是遥测：不发送你在 Pi Bot 里做的任何事，请求里没有任何标识，也不多发请求。和所有网站一样，它能看到你的 IP 地址，但不保存。
+- **发什么：** 一次普通的请求，读取最新版本信息。User-Agent 里只有应用版本、操作系统和 CPU 类型，例如 `PiBot/0.0.3 (darwin; arm64)`。更新组件本来会带一个固定不变的随机 ID，Botler 把它换成了全零的固定值，所以没法把请求对应到某一份安装。从 0.1.3 起，每天（按 UTC）第一次自动检查会多带一个固定的标记 `x-pibot-daily: 1`，服务器据此统计当天有多少份安装在用；App 只在数据文件夹里记下上次标记的日期。服务器只按天统计各版本、各平台的检查次数（以及其中「当天第一次」的次数），除此之外什么都不留。这不是遥测：不发送你在 Botler 里做的任何事，请求里没有任何标识，也不多发请求。和所有网站一样，它能看到你的 IP 地址，但不保存。
 - **什么时候：** 应用启动约一分钟后查一次，运行期间每 4 小时查一次；你点「检查更新」时也会查。只有你点「更新」才会下载，重启或退出时才安装。
 - **默认：** 安装版默认开启。
 - **怎么关：** 自动检查没有开关。它只读版本信息；如果你一个请求都不想有，可以在防火墙里屏蔽 `pibot.space`，以后自己下载新版本安装。
@@ -55,7 +55,7 @@ Pi Bot 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查�
 ### 角色库
 
 - **接收方：** `roles.pibot.space`。
-- **发什么：** 请求带签名的角色和群模板列表，以及你要安装的包。不带 Cookie、账号或任何标识。Pi Bot 先用内置在应用里的公钥校验列表签名，再按列表核对每个包的大小和 SHA-256，校验通过才使用。
+- **发什么：** 请求带签名的角色和群模板列表，以及你要安装的包。不带 Cookie、账号或任何标识。Botler 先用内置在应用里的公钥校验列表签名，再按列表核对每个包的大小和 SHA-256，校验通过才使用。
 - **什么时候：** 只在你点「检查角色库」或「刷新角色库」、从角色库安装或更新角色和模板，或者打开一个本机缓存列表里还没有的角色版本链接时才连。打开角色选择器本身不联网。
 - **默认：** 你做这些操作之前不会发请求。
 - **怎么关：** 不用角色库就行；内置的角色和模板不依赖它。
@@ -67,15 +67,15 @@ Pi Bot 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查�
 ### 模型厂商
 
 - **接收方：** 你在 设置 › 模型与密钥 里配置的厂商：OpenAI、Anthropic、Google、DeepSeek、OpenRouter、ModelGo（`api.modelgo.ai`）、云平台（Amazon Bedrock、Azure、Google Vertex AI、Cloudflare）、自定义网关等。每个 Bot 可以用不同的厂商。ModelGo 默认关闭，只有你配置后才会连接。
-- **发什么：** 模型回复需要的内容：对话、Bot 的人设和指令、用到的记忆、Bot 读到的文件片段和网页内容、工具结果，以及你附上的图片。API Key 只发给对应的厂商。请求里会注明应用名「Pi Bot」（和网址 pibot.space），供厂商做应用归属统计，不加任何用户标识。对支持的厂商，Pi Bot 会请求延长提示缓存（部分 OpenAI 模型最长 24 小时，Anthropic 1 小时），让回复更快、更省钱；这部分缓存按厂商自己的条款处理。
+- **发什么：** 模型回复需要的内容：对话、Bot 的人设和指令、用到的记忆、Bot 读到的文件片段和网页内容、工具结果，以及你附上的图片。API Key 只发给对应的厂商。请求里会注明应用名「Botler」（和网址 pibot.space），供厂商做应用归属统计，不加任何用户标识。对支持的厂商，Botler 会请求延长提示缓存（部分 OpenAI 模型最长 24 小时，Anthropic 1 小时），让回复更快、更省钱；这部分缓存按厂商自己的条款处理。
 - **辅助模型：** 整理上下文、交接、翻译、写人设草稿、提炼网页时，相关内容会发给辅助模型的厂商。默认跟随主模型。
-- **记忆维护：** 从对话提炼记忆、整理归位和 Dream 会将相关片段或记忆发给已配置的辅助模型。未设置辅助模型时，使用默认文字模型。如果厂商持续繁忙，Pi Bot 可能将同一份内容发给另一家已配置的模型厂商。Dream 可设为只在本机整理。
+- **记忆维护：** 从对话提炼记忆、整理归位和 Dream 会将相关片段或记忆发给已配置的辅助模型。未设置辅助模型时，使用默认文字模型。如果厂商持续繁忙，Botler 可能将同一份内容发给另一家已配置的模型厂商。Dream 可设为只在本机整理。
 - **什么时候：** Bot 每次回复或用到模型时。「保存并测试」会发一条很短的测试请求；「获取模型列表」会向该厂商（或你填的自定义地址）读取模型列表。云平台还会连它们自己的认证服务，比如 Google Vertex AI 会连 `oauth2.googleapis.com`。
 - **OpenRouter 模型列表：** 在 OpenRouter 页面点「刷新模型列表」，会从 `openrouter.ai` 下载公开的模型列表，不带你的 Key。
-- **OpenRouter 视频生成：** 保存 OpenRouter API Key 后打开 OpenRouter 设置页时，Pi Bot 会携带你的 Key 向 `openrouter.ai/api/v1/videos/models` 查询可用视频模型和价格。你在聊天中确认 OpenRouter 视频生成后，视频提示词及选用的首帧或参考图片会发送给 OpenRouter（`openrouter.ai`）以及所选模型的上游厂商，生成的 MP4 会从 OpenRouter 或其签名存储地址下载。
+- **OpenRouter 视频生成：** 保存 OpenRouter API Key 后打开 OpenRouter 设置页时，Botler 会携带你的 Key 向 `openrouter.ai/api/v1/videos/models` 查询可用视频模型和价格。你在聊天中确认 OpenRouter 视频生成后，视频提示词及选用的首帧或参考图片会发送给 OpenRouter（`openrouter.ai`）以及所选模型的上游厂商，生成的 MP4 会从 OpenRouter 或其签名存储地址下载。
 - **默认：** 配好模型之前什么都不发。
-- **如何在本机运行：** 只配置本机模型厂商。Ollama、LM Studio 和 vLLM 可以在你的电脑上运行，Pi Bot 通过 `127.0.0.1` 连接它们。欢迎流程会在 `127.0.0.1:11434` 查找 Ollama，同样只在本机。
-- **代理：** 在 设置 › 通用 › 网络代理 里填了代理后，所有厂商请求都走这个代理（本机的模型服务除外）。Pi Bot 不会自己去用系统代理。
+- **如何在本机运行：** 只配置本机模型厂商。Ollama、LM Studio 和 vLLM 可以在你的电脑上运行，Botler 通过 `127.0.0.1` 连接它们。欢迎流程会在 `127.0.0.1:11434` 查找 Ollama，同样只在本机。
+- **代理：** 在 设置 › 通用 › 网络代理 里填了代理后，所有厂商请求都走这个代理（本机的模型服务除外）。Botler 不会自己去用系统代理。
 
 ### 导入时提炼记忆
 
@@ -98,7 +98,7 @@ Pi Bot 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查�
   - **Brave Search API**（`api.search.brave.com`）、**Tavily**（`api.tavily.com`）或 **Keenable**（`api.keenable.ai`），需要填你的 API Key。
   - **You.com**：没有 Key 时使用 `api.you.com`（免费额度大约每天 100 次）；保存 API Key 后使用 `ydc-index.io`。Key 是可选的。
   - **自建 SearXNG**：只连你填的地址。
-- **发什么：** Bot 写的查询词；用 Brave、Tavily、Keenable 或 You.com（已保存 Key）时还有你的 Key。用 Keenable 时，请求头 `X-Keenable-Title` 里只带应用名 `Pi Bot`；用 You.com 时只在发给 You.com 的请求上带 User-Agent `youdotcom-integration/w01fb0ss-pibot`，不带任何关于你或你设备的信息。Keenable 在默认数据政策下会记录搜索请求（查询词、结果，以及请求的 IP 地址和 user agent），填 Key 不会关闭记录；只有与 Keenable 签订企业版零数据留存协议才会不同。详见 [Keenable 的数据与隐私说明](https://docs.keenable.ai/data-privacy)。详见 [You.com 的隐私政策](https://you.com/privacy)。
+- **发什么：** Bot 写的查询词；用 Brave、Tavily、Keenable 或 You.com（已保存 Key）时还有你的 Key。用 Keenable 时，请求头 `X-Keenable-Title` 里只带应用名 `Botler`；用 You.com 时只在发给 You.com 的请求上带 User-Agent `youdotcom-integration/w01fb0ss-pibot`，不带任何关于你或你设备的信息。Keenable 在默认数据政策下会记录搜索请求（查询词、结果，以及请求的 IP 地址和 user agent），填 Key 不会关闭记录；只有与 Keenable 签订企业版零数据留存协议才会不同。详见 [Keenable 的数据与隐私说明](https://docs.keenable.ai/data-privacy)。详见 [You.com 的隐私政策](https://you.com/privacy)。
 - **什么时候：** Bot 联网搜索时。免 Key 服务第一次使用会在聊天里问你。
 - **怎么关：** 在 设置 › 权限 里把「访问网站」设为「不允许」（可以对全部 Bot，也可以只对某个 Bot），搜索也会一起被拦下。
 
@@ -106,9 +106,9 @@ Pi Bot 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查�
 
 - **接收方：** Bot 打开的网站，不管是用它自己的浏览器打开，还是直接抓取网页。
 - **发什么：** 普通的网页请求。Bot 的浏览器和你自己的浏览器完全分开，没有你浏览器里的登录；只有你替它登录过，或者用你保存的账号，它才是登录状态。每个网站第一次自动登录、第一次提交表单都会先问你。默认不能访问本机和内网地址。
-- **Pi Bot 浏览器扩展：** 装了扩展（Chrome、Edge 或 Firefox）后，Bot 可以在你自己的浏览器里干活，用的是那个浏览器里的登录。扩展只通过浏览器的本地消息通道（native messaging）和桌面应用通信，不往 Pi Bot 的服务器发任何东西；安装和更新由浏览器的扩展商店负责。
+- **Botler 浏览器扩展：** 装了扩展（Chrome、Edge 或 Firefox）后，Bot 可以在你自己的浏览器里干活，用的是那个浏览器里的登录。扩展只通过浏览器的本地消息通道（native messaging）和桌面应用通信，不往 Botler 的服务器发任何东西；安装和更新由浏览器的扩展商店负责。
 - **聊天里的图片：** 回复里引用的网络图片不会自动加载，你点一张才下载那一张。
-- **例行任务先检查：** 检查由这台电脑（或你的常驻主机 / 手机）直接访问你填的地址，不经过 Pi Bot 的任何服务；保存的正文只在本机。
+- **例行任务先检查：** 检查由这台电脑（或你的常驻主机 / 手机）直接访问你填的地址，不经过 Botler 的任何服务；保存的正文只在本机。
 - **默认：** 允许。
 - **怎么关：** 在 设置 › 权限 里把「访问网站」改成「询问」或「不允许」。
 
@@ -135,13 +135,13 @@ Pi Bot 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查�
 ### 抖音（官方 CLI）
 
 - **接收方：**
-  - **下载官方程序：** 仅在首次使用或重装时从 `lf-aihub.douyinpic.com` 通过 HTTPS 下载固定版本（1.0.12），核对内置大小和 SHA-256 校验值后存放到 Pi Bot 自己的插件数据目录并设为只读。
-  - **登录与读取：** `open.douyin.com`（开放平台业务请求与版本查询）和 `api.amemv.com`（扫码登录、轮询与令牌续期）。请求直接从本机发往抖音，不经过 Pi Bot 的服务器。
-  - **遥测与指标说明：** Pi Bot 运行官方程序时传入 `DOUYIN_OPEN_CLI_TELEMETRY=0` 和 `METRICS_LOG_LEVEL=none` 以关闭事件上报（`mcs.zijieapi.com`）；但官方说明指标服务（`bytetsd-router.byted.org`）仍可能被该闭源程序尝试连接。
-- **发什么：** 扫码登录时官方程序内置的设备组件会向字节跳动发送设备信息用于登录与续期；登录后仅发起读取你的作品列表、作品文本和收藏的请求。登录凭据保存在系统钥匙串（Windows 为系统加密存储）中，Pi Bot 读取不到令牌；扫码二维码只显示在桌面端连接详情里，不进日志、审计、对话、手机或通讯软件。
+  - **下载官方程序：** 仅在首次使用或重装时从 `lf-aihub.douyinpic.com` 通过 HTTPS 下载固定版本（1.0.12），核对内置大小和 SHA-256 校验值后存放到 Botler 自己的插件数据目录并设为只读。
+  - **登录与读取：** `open.douyin.com`（开放平台业务请求与版本查询）和 `api.amemv.com`（扫码登录、轮询与令牌续期）。请求直接从本机发往抖音，不经过 Botler 的服务器。
+  - **遥测与指标说明：** Botler 运行官方程序时传入 `DOUYIN_OPEN_CLI_TELEMETRY=0` 和 `METRICS_LOG_LEVEL=none` 以关闭事件上报（`mcs.zijieapi.com`）；但官方说明指标服务（`bytetsd-router.byted.org`）仍可能被该闭源程序尝试连接。
+- **发什么：** 扫码登录时官方程序内置的设备组件会向字节跳动发送设备信息用于登录与续期；登录后仅发起读取你的作品列表、作品文本和收藏的请求。登录凭据保存在系统钥匙串（Windows 为系统加密存储）中，Botler 读取不到令牌；扫码二维码只显示在桌面端连接详情里，不进日志、审计、对话、手机或通讯软件。
 - **代理：** 配置了 设置 › 通用 › 网络代理 时，下载官方程序和运行 CLI 都会遵循该代理设置。
 - **什么时候 / 默认：** 默认关闭。仅在你到连接页点「连接」抖音并确认说明后才下载程序并在连接详情里扫码登录；因官方程序在沙箱内无法登录，它会在沙箱外以你的身份运行（固定版本、每次运行前校验并记录审计）。
-- **怎么关：** 在连接页的抖音详情里点「退出登录」或「删除程序」，或对 Bot 说「断开抖音」：Pi Bot 会尝试退出登录并删除下载的程序与状态目录。
+- **怎么关：** 在连接页的抖音详情里点「退出登录」或「删除程序」，或对 Bot 说「断开抖音」：Botler 会尝试退出登录并删除下载的程序与状态目录。
 
 ### Gmail
 
@@ -149,25 +149,25 @@ Pi Bot 自己的服务器只走 HTTPS 或 WSS。STUN 是一次很小的 UDP 查�
 
 Gmail 插件有两种登录方式：
 
-- **Google 授权：** 你在系统浏览器里登录 Google。Google 要求用一个客户端密钥换取令牌，而桌面应用没法把密钥藏住，所以换令牌这一步经过 Pi Bot 的授权服务 `auth.pibot.space`：
-  - 连接时，Pi Bot 把授权参数发给 `auth.pibot.space`：申请的权限范围、一次性的 PKCE 校验码和本机回调地址（`127.0.0.1`）。刷新令牌返回时用只有你电脑才有的密钥加密。
+- **Google 授权：** 你在系统浏览器里登录 Google。Google 要求用一个客户端密钥换取令牌，而桌面应用没法把密钥藏住，所以换令牌这一步经过 Botler 的授权服务 `auth.pibot.space`：
+  - 连接时，Botler 把授权参数发给 `auth.pibot.space`：申请的权限范围、一次性的 PKCE 校验码和本机回调地址（`127.0.0.1`）。刷新令牌返回时用只有你电脑才有的密钥加密。
   - 插件每次使用 Gmail 时，把你的刷新令牌和客户端 ID 发给 `auth.pibot.space`，换一个短时有效的访问令牌。访问令牌不落盘。
   - 邮件本身直接在你的电脑和 Google（`gmail.googleapis.com`）之间传输，`auth.pibot.space` 看不到邮件内容。
-- **应用专用密码：** Pi Bot 直接连 `imap.gmail.com` 和 `smtp.gmail.com`，不经过任何 Pi Bot 服务器。
+- **应用专用密码：** Botler 直接连 `imap.gmail.com` 和 `smtp.gmail.com`，不经过任何 Botler 服务器。
 - **默认：** 你连接 Gmail 之前不会连。
 - **怎么关：** 在插件里断开 Gmail：令牌直接向 Google（`oauth2.googleapis.com`）撤销并从本机删除。也可以改用应用专用密码。
 
 ### 技能
 
 - **从链接导入：** 从你粘贴的链接下载：GitHub 仓库会连 `github.com`、`codeload.github.com` 和 `api.github.com`，`.zip` 链接就连它所在的网站。从来源检查技能更新时连的也是这些地方。
-- **准备运行环境**（技能带 Python 或 Node 脚本时）：经你同意后，Pi Bot 从 GitHub（`github.com` 及 GitHub 的文件服务器）下载固定版本的 uv 并校验 SHA-256，再用它从 GitHub 下载 Python、从 PyPI（`pypi.org`、`files.pythonhosted.org`）下载技能需要的包。Node 包从 `registry.npmjs.org` 下载。
+- **准备运行环境**（技能带 Python 或 Node 脚本时）：经你同意后，Botler 从 GitHub（`github.com` 及 GitHub 的文件服务器）下载固定版本的 uv 并校验 SHA-256，再用它从 GitHub 下载 Python、从 PyPI（`pypi.org`、`files.pythonhosted.org`）下载技能需要的包。Node 包从 `registry.npmjs.org` 下载。
 - **发什么：** 普通的下载请求，不含你或你文件的任何信息。
 - **什么时候 / 默认：** 只在你导入、检查更新或准备运行环境时。
 
 ### 外部 Agent
 
-- **Codex 和 Claude Agent：** 你点「下载并创建」时，Pi Bot 从 `registry.npmjs.org` 下载固定版本的 ACP 适配器，每个文件都校验 SHA-256。
-- **运行时：** 外部 Agent（Codex、Claude Agent、Cursor、OpenCode、Antigravity）以 Bot 身份加入后，用它自己的账号连它自己家的服务，例如 Codex 连 `api.openai.com` 和 `chatgpt.com`，Claude 连 `api.anthropic.com` 和 `claude.ai`，Cursor 连 `cursor.com`，OpenCode 连 `opencode.ai` 和你在 OpenCode 里配置的厂商，Antigravity 连 `daily-cloudcode-pa.googleapis.com`、`aicode.googleapis.com` 和 Google 登录（`www.googleapis.com`、`oauth2.googleapis.com`）。macOS 和 Linux 上，Pi Bot 把每个 Agent 限制在它自家的域名里。它发出的内容按各家自己的条款处理。
+- **Codex 和 Claude Agent：** 你点「下载并创建」时，Botler 从 `registry.npmjs.org` 下载固定版本的 ACP 适配器，每个文件都校验 SHA-256。
+- **运行时：** 外部 Agent（Codex、Claude Agent、Cursor、OpenCode、Antigravity）以 Bot 身份加入后，用它自己的账号连它自己家的服务，例如 Codex 连 `api.openai.com` 和 `chatgpt.com`，Claude 连 `api.anthropic.com` 和 `claude.ai`，Cursor 连 `cursor.com`，OpenCode 连 `opencode.ai` 和你在 OpenCode 里配置的厂商，Antigravity 连 `daily-cloudcode-pa.googleapis.com`、`aicode.googleapis.com` 和 Google 登录（`www.googleapis.com`、`oauth2.googleapis.com`）。macOS 和 Linux 上，Botler 把每个 Agent 限制在它自家的域名里。它发出的内容按各家自己的条款处理。
 - **默认：** 你添加之前不会连。
 
 ## 手机和执行端
@@ -194,7 +194,7 @@ Gmail 插件有两种登录方式：
 - **接收方：** Expo 的推送服务（`exp.host`），以及负责投递通知的 Google Firebase 云消息（FCM，安卓）或 Apple 推送通知服务（APNs，iPhone / iPad）。
 - **发什么：** 手机向 Expo 申请一个推送令牌（申请时 Expo 会收到系统给这台手机的推送令牌和一个随机的安装标识，不含账号或个人信息）。当有 Bot 需要审批、任务完成或失败时，电脑请中继经 Expo 发一条推送，内容只有一句固定的话（「有 Bot 需要你审批」「任务已完成」「任务未完成」）和一段只有你的手机能解开的加密引用，不含聊天、审批内容或 Bot 的输出。电脑需要用到手机的能力时，也用同样的方式发一条不显示文字的推送来唤醒手机 App（仅安卓）。
 - **默认：** 只有你在手机上允许通知时才有。
-- **怎么关：** 在手机系统设置里关掉 Pi Bot 的通知，或者解除配对。
+- **怎么关：** 在手机系统设置里关掉 Botler 的通知，或者解除配对。
 
 ### 手机离线回复
 
@@ -206,22 +206,22 @@ Gmail 插件有两种登录方式：
 
 ### 通讯软件
 
-- **接收方：** 你在 设置 › 远程访问 › 通讯软件 里主动连接的平台官方服务器（本机直接发起出站连接，不经过 Pi Bot 的中继或任何 Pi Bot 服务器）：
+- **接收方：** 你在 设置 › 远程访问 › 通讯软件 里主动连接的平台官方服务器（本机直接发起出站连接，不经过 Botler 的中继或任何 Botler 服务器）：
   - **Telegram：** `api.telegram.org`（长轮询与 Bot API）。
   - **飞书 / Lark：** 飞书开放平台（`open.feishu.cn`）或海外版 Lark（`open.larksuite.com`）长连接与 OpenAPI。
   - **钉钉：** 钉钉开放平台（`api.dingtalk.com`）Stream 模式与 OpenAPI。
   - **企业微信：** 企业微信智能机器人长连接与开放接口（`qyapi.weixin.qq.com`）。
   - **Slack：** Slack Socket Mode 与 Web API（`slack.com`、`wss-primary.slack.com`）。
   - **Discord：** Discord Gateway 与 REST API（`discord.com`、`gateway.discord.gg`）。
-- **发什么：** 你和授权成员在通讯软件里发给 Pi 的消息（含图片和文件）、Bot 的回复、审批卡片，以及你开启的通知。你发给 Bot 的图片和文件会下载到这台电脑的 Pi Bot 数据目录。在电脑或手机上发起的对话通知默认只发短句（例如「小研：回复完成」），不带正文；只有在你打开「通知里带内容摘要」后才会附带简短摘要。机器人令牌与密钥只保存在系统钥匙串里，不写入日志或发送给模型；消息正文和附件内容不存入通讯软件路由表或审计日志（审计仅记录平台、会话、Bot、文字长度、附件个数与总大小、配对、授权与审批结果）。
+- **发什么：** 你和授权成员在通讯软件里发给 Pi 的消息（含图片和文件）、Bot 的回复、审批卡片，以及你开启的通知。你发给 Bot 的图片和文件会下载到这台电脑的 Botler 数据目录。在电脑或手机上发起的对话通知默认只发短句（例如「小研：回复完成」），不带正文；只有在你打开「通知里带内容摘要」后才会附带简短摘要。机器人令牌与密钥只保存在系统钥匙串里，不写入日志或发送给模型；消息正文和附件内容不存入通讯软件路由表或审计日志（审计仅记录平台、会话、Bot、文字长度、附件个数与总大小、配对、授权与审批结果）。
 - **代理：** 配置了 设置 › 通用 › 网络代理 时，通讯软件连接会遵循该代理设置。
 - **什么时候：** 仅在你阅读隐私说明、粘贴凭据并开启对应平台后，且本机处于运行状态时。电脑睡眠或关机时不会回复。
 - **默认：** 全部关闭。
-- **怎么关：** 在 设置 › 远程访问 › 通讯软件 关闭对应平台的开关即可断开连接；点「移除」会删除该平台保存在钥匙串里的凭据、配对人与群对应关系（Pi Bot 里的历史对话保留）。
+- **怎么关：** 在 设置 › 远程访问 › 通讯软件 关闭对应平台的开关即可断开连接；点「移除」会删除该平台保存在钥匙串里的凭据、配对人与群对应关系（Botler 里的历史对话保留）。
 
 ## 问题反馈
 
-- **在 GitHub 打开**（左下角头像 ›「问题反馈」）会在你的浏览器里打开 Pi Bot GitHub 仓库的一份预填 Issue。链接里只有你写的标题和描述、应用版本和操作系统。在你自己到 GitHub 上提交之前，什么都不会发出。
+- **在 GitHub 打开**（左下角头像 ›「问题反馈」）会在你的浏览器里打开 Botler GitHub 仓库的一份预填 Issue。链接里只有你写的标题和描述、应用版本和操作系统。在你自己到 GitHub 上提交之前，什么都不会发出。
 - **导出日志** 把脱敏后的日志存成本机文件，不含聊天正文、文件内容和密钥；发不发给别人由你决定。
 
 ## 其他

@@ -78,7 +78,7 @@ export function SkillCopyEditor({
       initial={data.document}
       files={data.files}
       scope={{ botId, groupId, skillId }}
-      botName={bots.find((bot) => bot.id === botId)?.name ?? "Pi"}
+      botName={bots.find((bot) => bot.id === botId)?.name ?? "Botler"}
       busy={task.busy}
       onCancel={close}
       onSubmit={async (next, files) => {

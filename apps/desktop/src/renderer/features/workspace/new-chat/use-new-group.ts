@@ -20,7 +20,7 @@ export function useNewGroup() {
   const byId = new Map(bots.map((bot) => [bot.id, bot]));
   // A catalog refresh can drop a later page. Keep selected chips removable until the RPC rechecks membership.
   const selectedBots = pickedBots.map((bot) => byId.get(bot.id) ?? bot);
-  // An external agent has no Pi Bot planning tools, so it cannot coordinate a group.
+  // An external agent has no Botler planning tools, so it cannot coordinate a group.
   const coordinators = selectedBots.filter(
     (bot) => bot.category !== "image" && bot.kind !== "agent",
   );

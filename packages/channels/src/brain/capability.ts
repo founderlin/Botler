@@ -23,6 +23,7 @@ import { type ChannelChatPort, type ChannelKernelPort, channelRepos } from "./co
 import { type ChannelAuditFacts, ChannelsService } from "./service.ts";
 
 export interface ChannelsOptions {
+  ownerWork?: import("./owner-work.ts").OwnerWork;
   /** The kernel loopback for messaging apps; without it the capability only serves Settings. */
   kernel?: ChannelKernelPort;
   /** Tests and the CLI may swap platforms (never the real network in tests). */
@@ -65,6 +66,8 @@ export function channelsCapability(options: ChannelsOptions = {}): BrainCapabili
       };
       const personView = (record: ChannelPersonRecord) => {
         const { platformUserId: _u, ...person } = record;
+        const preferredName = person.role === "owner" && repos.settings.preferredName(record.id);
+        if (preferredName) return { ...person, preferredName, displayName: preferredName };
         return { ...person, ...displayName(record) };
       };
       const pairingView = (record: ChannelPairingRecord) => {
@@ -214,6 +217,7 @@ export function channelsCapability(options: ChannelsOptions = {}): BrainCapabili
       };
       const service = options.kernel
         ? new ChannelsService({
+            ownerWork: options.ownerWork,
             repos,
             secrets: ctx.secrets,
             kernel: options.kernel,
@@ -289,10 +293,25 @@ export function channelsCapability(options: ChannelsOptions = {}): BrainCapabili
         ctx.peer.emit("channels.changed", {});
         return null;
       });
+      ctx.rpc.handle("channels.people.setPreferredName", async ({ id, name }) => {
+        const person = repos.people.get(id);
+        if (person?.role !== "owner" || repos.accounts.get(person.accountId)?.platform !== "feishu")
+          throw new RpcError(RpcErrorCodes.invalidParams, "channel_person_unknown");
+        repos.settings.setPreferredName(id, name);
+        recordAudit("channels.person.name", "feishu", { personId: id });
+        ctx.peer.emit("channels.changed", { platform: "feishu" });
+        return null;
+      });
+      ctx.rpc.handle("channels.feishu.checkHistory", async ({ id, joinedAt }, { signal }) =>
+        require().checkHistory(id, joinedAt, signal),
+      );
       ctx.rpc.handle("channels.conversations.list", async ({ accountId, after, limit }) => {
         const page = repos.conversations.page(accountId, after, limit);
         return {
-          items: page.items.map(({ platformChatId: _c, ...c }) => c),
+          items: page.items.map(({ platformChatId: _c, ...c }) => {
+            const feishuJoinedAt = c.kind === "group" && repos.settings.joinedAt(c.id);
+            return feishuJoinedAt ? { ...c, feishuJoinedAt } : c;
+          }),
           nextAfter: page.nextAfter,
         };
       });

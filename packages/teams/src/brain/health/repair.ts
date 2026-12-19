@@ -231,8 +231,8 @@ async function act(
         taskId: first,
         summary: say(
           context.language,
-          "你让 Pi 关闭了这个很久没有动静的任务。",
-          "Closed by Pi on your request: it had been idle for a long time.",
+          "你让 Botler 关闭了这个很久没有动静的任务。",
+          "Closed by Botler on your request: it had been idle for a long time.",
         ),
       });
       return { outcome: "fixed", code: "task_closed", after: "cancelled" };
@@ -269,7 +269,7 @@ function audit(
       botId: context.botId,
       runId: context.runId,
       kind: "pi.repaired",
-      summary: `Pi repair ${action}: ${done.outcome} / Pi 修复卡住的状态`,
+      summary: `Botler repair ${action}: ${done.outcome} / Botler 修复卡住的状态`,
       detail: {
         // The person approved it on a card (or Pi's own level); Pi carried it out.
         actor: "user",

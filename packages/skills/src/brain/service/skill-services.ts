@@ -174,7 +174,7 @@ export class SkillServices {
       declined: "Declined installing a program for a skill / 未安装技能需要的程序",
       installed: "Installed a program for a skill / 已为技能安装程序",
       failed: "Program installation failed / 程序安装失败",
-      removed: "Removed a program Pi Bot installed / 已移除 Pi Bot 安装的程序",
+      removed: "Removed a program Botler installed / 已移除 Botler 安装的程序",
     }[input.result];
     new AuditRepo(ctx.db, ctx.redactor).append({
       botId: input.botId,

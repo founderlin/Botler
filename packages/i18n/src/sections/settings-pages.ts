@@ -3,7 +3,7 @@ export const settingsPagesZh = {
   "settings.languageTheme": "语言和外观",
   "settings.themeNote": "浅色、深色，或者跟着系统切换。",
   "settings.chatFontNote": "只调整对话里的消息和输入框，其他界面不变。",
-  "settings.versionLine": "Pi Bot {version} · pi 内核 {pi}",
+  "settings.versionLine": "Botler {version}",
   "network.localBypass":
     "所有模型厂商都走这个代理；只有本机地址（localhost、127.0.0.1）上的模型服务直接连接。",
   "models.contextShort": "上下文 {count} tokens",
@@ -53,11 +53,19 @@ export const settingsPagesZh = {
   // Lively settings (maintainers 2026-11-13).
   "settings.moreInfo": "说明",
   "startup.loginStart": "登录这台电脑时",
+  "startup.keychain": "允许 Botler 使用系统钥匙串",
+  "startup.keychain.pending":
+    "默认开启。首次使用这个版本时，点「恢复连接」读取已保存的凭据。macOS 可能要求你确认。",
+  "startup.keychain.restore": "恢复连接",
+  "startup.keychain.checking": "等待 macOS 确认。你可以继续使用本地功能。",
+  "startup.keychain.ready": "用钥匙串保护飞书和模型凭据。下次打开这个版本时自动恢复连接。",
+  "startup.keychain.denied": "未获得系统授权。已保存的凭据仍然加密，可在这里重新尝试。",
+  "startup.keychain.off": "暂停读写已保存的凭据。现有会话可能持续到完全退出 Botler。",
   "startup.loginStart.off": "不启动",
   "startup.loginStart.window": "打开窗口",
   "startup.loginStart.background": "只在后台运行",
-  "startup.loginStart.offNote": "登录时不启动 Pi Bot；例行任务等你打开它以后再跑。",
-  "startup.loginStart.windowNote": "登录后自动打开 Pi Bot 窗口。",
+  "startup.loginStart.offNote": "登录时不启动 Botler；例行任务等你打开它以后再跑。",
+  "startup.loginStart.windowNote": "登录后自动打开 Botler 窗口。",
   "startup.loginStart.backgroundNote": "只在后台运行：例行任务照常跑，不打开窗口。",
   "permissions.short.read_file": "工作文件夹以外的文件会先问你",
   "permissions.short.write_file": "工作文件夹以外的写入逐次确认",
@@ -93,7 +101,7 @@ export const settingsPagesEn = {
   "settings.languageTheme": "Language & appearance",
   "settings.themeNote": "Light, dark, or follow the system.",
   "settings.chatFontNote": "Changes only the messages and message box in chats.",
-  "settings.versionLine": "Pi Bot {version} · pi engine {pi}",
+  "settings.versionLine": "Botler {version}",
   "network.localBypass":
     "Every model provider uses this proxy; only model servers on this computer (localhost, 127.0.0.1) connect directly.",
   "models.contextShort": "{count}-token context",
@@ -146,11 +154,22 @@ export const settingsPagesEn = {
   // Lively settings (maintainers 2026-11-13).
   "settings.moreInfo": "More info",
   "startup.loginStart": "When you sign in to this computer",
+  "startup.keychain": "Allow Botler to use Keychain",
+  "startup.keychain.pending":
+    "On by default. Choose Restore connections once for this build to access saved credentials. macOS may ask for confirmation.",
+  "startup.keychain.restore": "Restore connections",
+  "startup.keychain.checking": "Waiting for macOS. Local features are still available.",
+  "startup.keychain.ready":
+    "Keychain protects Feishu and model credentials. This build will restore connections at launch.",
+  "startup.keychain.denied":
+    "Access was declined. Saved credentials remain encrypted. You can try again here.",
+  "startup.keychain.off":
+    "Reading and saving credentials is paused. Existing sessions may continue until you quit Botler completely.",
   "startup.loginStart.off": "Don't start",
   "startup.loginStart.window": "Open window",
   "startup.loginStart.background": "Background only",
-  "startup.loginStart.offNote": "Pi Bot doesn't start at sign-in; routines wait until you open it.",
-  "startup.loginStart.windowNote": "Opens the Pi Bot window after you sign in.",
+  "startup.loginStart.offNote": "Botler doesn't start at sign-in; routines wait until you open it.",
+  "startup.loginStart.windowNote": "Opens the Botler window after you sign in.",
   "startup.loginStart.backgroundNote":
     "Background only: routines run as usual and no window opens.",
   "permissions.short.read_file": "Files outside the working folder ask first",

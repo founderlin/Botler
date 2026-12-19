@@ -67,11 +67,7 @@
  * 你在操作 light lead, the address sits in a pill, results are chips, 交还 is the orange button.
  */
 .toolbar.toolbar {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--avatar-orange) 16%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
   border-bottom: 2px solid var(--avatar-orange);
 }
 .youDrive {

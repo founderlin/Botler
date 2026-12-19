@@ -36,6 +36,7 @@ import { startAppUpdates } from "../updates/update-bridge.ts";
 import { installAppMenu } from "../window/app-menu.ts";
 import { registerAppRestart } from "../window/app-restart.ts";
 import { isAppUrl, parseAppUrl } from "../window/app-url.ts";
+import { setBotlerDockIcon } from "../window/botler-brand.ts";
 import type { ProviderLinkInbox } from "../window/provider-link-inbox.ts";
 import { readSystemLocale } from "../window/system-locale.ts";
 import { notifyBackground } from "../window/tray.ts";
@@ -349,6 +350,7 @@ async function runGuiClient(
   installAppMenu(language, menuNavigation, reloadWindow, options.dev, initialized);
   // Every handler the document may call before attach now exists (the old load point).
   adoptWindow();
+  setBotlerDockIcon();
   const ownerWake = createStartupWake();
   const receive = (message: BackgroundWire) => {
     switch (message.kind) {
@@ -367,6 +369,7 @@ async function runGuiClient(
         const parsed = SettingsSchema.safeParse(message.settings);
         if (!parsed.success) return;
         nativeTheme.themeSource = parsed.data.theme;
+        setBotlerDockIcon(parsed.data.botlerLogo);
         language = resolveLanguage(parsed.data.language, systemLocale);
         installAppMenu(language, menuNavigation, reloadWindow, options.dev, initialized);
         saved.state.closeToTrayHintShown ||= parsed.data.closeToTrayHintShown;
@@ -408,8 +411,8 @@ async function runGuiClient(
           ownerWake.notify();
           break;
         }
-        explicitStop ||= message.stop === true;
-        app.quit();
+        if (message.stop) app.quit();
+        else if (!window.isDestroyed()) window.hide();
         break;
     }
   };
@@ -721,7 +724,7 @@ async function runGuiClient(
   // Closing (window.ts turns it into hide, to the tray), hiding or minimizing a focused window does
   // not always emit "blur" (macOS close, some Linux window managers, a script's window.close()), so
   // the owner kept the window "in front" and the live island never appeared (acceptance
-  // 2026-11-25). Each of these puts Pi Bot in the background on every platform.
+  // 2026-11-25). Each of these puts Botler in the background on every platform.
   window.on("hide", backgrounded);
   window.on("minimize", backgrounded);
   window.once("closed", backgrounded);
@@ -770,7 +773,11 @@ async function runGuiClient(
               ? { type: "island-reset-position" }
               : {
                   type: "preferences",
-                  patch: params as { exitBehavior?: "stop" | "continue"; startAtLogin?: boolean },
+                  patch: params as {
+                    exitBehavior?: "stop" | "continue";
+                    startAtLogin?: boolean;
+                    keychainEnabled?: boolean;
+                  },
                 },
         );
         return { ok: true, result: schema.result.parse(result) };
@@ -842,7 +849,7 @@ async function runGuiClient(
     if (!islandOpens || !readIslandOpenArgument(argv)) reopen(...argv);
   });
   app.on("activate", () => reopen());
-  // macOS delivers pibot:// links here; Windows / Linux arrive as a second instance.
+  // macOS delivers botler:// links here; Windows / Linux arrive as a second instance.
   app.on("open-url", (event, url) => {
     event.preventDefault();
     if (!isAppUrl(url)) return;
@@ -1009,8 +1016,8 @@ async function runGuiClient(
   }
   function requestExit() {
     if (draining) return;
-    // A staged update installs on this quit; the service must not keep running the old files.
-    explicitStop ||= updates.installPending();
+    // Closing hides the window. Quitting also drains the independent owner.
+    explicitStop = true;
     beginExit();
     void exitWithin(
       10_000,

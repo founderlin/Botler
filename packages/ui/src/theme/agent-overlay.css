@@ -172,8 +172,8 @@
   border-radius: 50%;
   overflow: hidden;
 }
-.agent-face svg,
 .agent-face img {
+  object-fit: contain;
   width: 26px;
   height: 26px;
   display: block;

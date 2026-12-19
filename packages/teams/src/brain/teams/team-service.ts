@@ -150,12 +150,12 @@ export class TeamService {
       let archive: Buffer;
       let counts: Counts;
       let auditBot = "";
-      let defaultName = "Pi Bot";
+      let defaultName = "Botler";
       const omitted: TeamSkillReimport[] = [];
       try {
         const base = this.repo.export(input, 3);
         defaultName = this.deps.redactor.redact(
-          base.groups[0]?.name ?? base.bots[0]?.name ?? "Pi Bot",
+          base.groups[0]?.name ?? base.bots[0]?.name ?? "Botler",
         );
         const refs = new Map(base.bots.map((bot, index) => [bot.ref, `bot-${index + 1}`]));
         const packages: TeamSkillPackage[][] = [];

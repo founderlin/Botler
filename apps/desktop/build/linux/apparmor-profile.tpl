@@ -1,7 +1,7 @@
 abi <abi/4.0>,
 include <tunables/global>
 
-# Chromium's process sandbox and Pi Bot's bundled command-isolation helper need an unprivileged
+# Chromium's process sandbox and Botler's bundled command-isolation helper need an unprivileged
 # user namespace, which Ubuntu 24.04 and later deny to programs without a profile. Same model as
 # Chrome's and VS Code's profiles: no extra confinement, only the userns permission, attached
 # strictly to the exact packaged executables under /opt.

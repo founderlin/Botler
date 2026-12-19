@@ -63,7 +63,7 @@ export const teamsZh = {
   "teams.exportNote":
     "分享成员 Bot 的人设、工作规范、头像、模型偏好、权限收紧项和技能（含脚本），以及群规则；不含密钥、聊天、记忆、保存的账号密码或文件夹路径。",
   "teams.exportFailed": "模板未保存。请检查模板或保存位置后重试。",
-  "teams.choose": "选择 .pibot 文件",
+  "teams.choose": "选择 .botler 文件",
   "teams.professionsNote": "没有文件也行：按职业挑一组现成的 Bot 和群聊",
   "teams.chooseAgain": "重新选文件",
   "teams.confirm": "确认导入",
@@ -87,7 +87,7 @@ export const teamsZh = {
   "teams.members": "成员",
   "teams.rounds": "自动来回上限：{count} 次",
   "teams.expired": "预览已过期或已使用，请重新选择文件。",
-  "teams.readFailed": "无法预览。请确认文件是有效的 .pibot 文件且不超过 20 MB，再重新选择。",
+  "teams.readFailed": "无法预览。请确认文件是有效的 .botler 文件且不超过 20 MB，再重新选择。",
   "teams.importFailed": "导入未完成，数据已回滚。有效期内可重试这份预览。",
   "teams.uncertain": "导入结果尚未确认。请关闭预览并查看会话列表，避免重复导入。",
   "teams.busy": "另一个文件操作尚未结束，请关闭系统文件框后重试。",
@@ -166,7 +166,7 @@ export const teamsEn: Record<keyof typeof teamsZh, string> = {
   "teams.exportNote":
     "Shares the member Bots’ personas, working norms, avatars, model preferences, tightened permissions and skills (scripts included), plus group rules. Keys, chats, memories, saved passwords and folder paths are excluded.",
   "teams.exportFailed": "The template was not saved. Check the template or destination and retry.",
-  "teams.choose": "Choose a .pibot file",
+  "teams.choose": "Choose a .botler file",
   "teams.professionsNote": "No file? Pick a ready-made set of Bots and groups by profession",
   "teams.chooseAgain": "Choose another file",
   "teams.confirm": "Confirm import",
@@ -194,7 +194,7 @@ export const teamsEn: Record<keyof typeof teamsZh, string> = {
   "teams.members": "Members",
   "teams.rounds": "Automatic round limit: {count}",
   "teams.expired": "This preview expired or was already used. Choose the file again.",
-  "teams.readFailed": "Unable to preview. Choose a valid .pibot file no larger than 20 MB.",
+  "teams.readFailed": "Unable to preview. Choose a valid .botler file no larger than 20 MB.",
   "teams.importFailed":
     "Import failed and the changes were rolled back. You can retry this preview before it expires.",
   "teams.uncertain":

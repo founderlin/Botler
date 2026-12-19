@@ -5,10 +5,8 @@ import {
   startupTranslator,
 } from "../../shared/startup-labels.ts";
 import type { StartupSnapshot } from "../../shared/startup-snapshot.ts";
-import chatStyles from "../features/chat/chat.module.css";
-import { CachedChat } from "./startup-chat.tsx";
+import { logos } from "../features/botler/logos.ts";
 import styles from "./startup-display.module.css";
-import { CachedSidebar } from "./startup-sidebar.tsx";
 import { useStartupTheme } from "./startup-theme.ts";
 
 // The first frame. Nothing here may import @pibot/i18n or @pibot/protocol at runtime: either
@@ -72,84 +70,62 @@ function useStartupPhase() {
   return phase;
 }
 
-// The cached screen can mount twice (before and after the background answers); time it once.
-let cachedTimingSent = false;
-/**
- * A read-only copy of the live chat screen laid out with the live CSS modules, so swapping it for
- * the real UI keeps every box in place. `inert` blocks interaction without the greyed look that
- * `disabled` would add to controls the live screen shows enabled.
- */
-export function CachedStartupScreen({
+// Keep the mark, name and status in the same positions through all three
+// stages: first paint, appearance read and live service connection.
+export function StartupScreen({
+  systemLocale,
+  labels,
   snapshot,
-  labels,
-  connected = false,
-  systemLocale,
-}: {
-  snapshot: StartupSnapshot;
-  labels: StartupLabelTables;
-  connected?: boolean;
-  systemLocale?: string;
-}) {
-  const theme = useStartupTheme(snapshot.theme);
-  const language = resolveStartupLanguage(snapshot.language, systemLocale ?? navigator.language);
-  const t = startupTranslator(labels[language]);
-  const phase = useStartupPhase();
-  useEffect(() => {
-    if (cachedTimingSent) return;
-    const frame = setTimeout(() => {
-      cachedTimingSent = true;
-      window.pibotStartup?.timing({
-        method: "cached_screen",
-        durationMs: performance.now(),
-        ok: true,
-      });
-    });
-    return () => clearTimeout(frame);
-  }, []);
-  return (
-    <section className={styles.cached} style={theme} aria-label={t("startup.cached")}>
-      <div className={`${chatStyles.shell} ${styles.shell}`} inert>
-        <CachedSidebar snapshot={snapshot} language={language} t={t} />
-        <CachedChat conversation={snapshot.conversation} language={language} t={t} />
-      </div>
-      <div className={styles.banner} data-connected={connected || undefined} role="status">
-        <span className={styles.pulse} aria-hidden="true" />
-        <span className={styles.bannerText}>
-          {connected
-            ? t("startup.refreshing")
-            : phase
-              ? t("startup.connectingPhase", { step: t(stepKey(phase)) })
-              : t("startup.connecting")}{" "}
-          <small>{t("startup.readonly")}</small>
-        </span>
-        <StepDots phase={phase} done={connected} t={t} />
-      </div>
-    </section>
-  );
-}
-
-/** Without label tables (main did not answer in time) the page stays blank rather than guess. */
-export function StartupPlaceholder({
-  systemLocale,
-  labels,
+  state = "starting",
+  pending = false,
 }: {
   systemLocale: string;
   labels: StartupLabelTables | null;
+  snapshot?: StartupSnapshot | null;
+  state?: "starting" | "ready" | "restarting" | "failed" | "settingsFailed";
+  pending?: boolean;
 }) {
-  const theme = useStartupTheme("system");
+  const theme = useStartupTheme(snapshot?.theme ?? "system");
+  const language = resolveStartupLanguage(snapshot?.language ?? "system", systemLocale);
   const phase = useStartupPhase();
-  const t = labels
-    ? startupTranslator(labels[resolveStartupLanguage("system", systemLocale)])
-    : null;
+  const t = labels ? startupTranslator(labels[language]) : null;
+  const ready = state === "ready";
+  const failed = state === "failed" || state === "settingsFailed";
+  const status = !t
+    ? ""
+    : state === "settingsFailed"
+      ? t("startup.settingsFailed")
+      : ready
+        ? t("startup.refreshing")
+        : state !== "starting"
+          ? t(`brain.${state}`)
+          : phase
+            ? t("startup.startingPhase", { step: t(stepKey(phase)) })
+            : t("brain.starting");
   return (
-    <main className={styles.starting} style={theme}>
+    <main className={styles.starting} lang={language} style={theme} data-botler-startup>
       <div className={styles.startingCard}>
-        <span className={styles.mark} aria-hidden="true" />
-        <p role="status">
-          {t &&
-            (phase ? t("startup.startingPhase", { step: t(stepKey(phase)) }) : t("brain.starting"))}
-        </p>
-        {t && <StepDots phase={phase} t={t} />}
+        <div className={styles.mark} aria-hidden="true">
+          {!pending && (
+            <img
+              src={logos[snapshot?.botlerLogo ?? "hat"]}
+              width={84}
+              height={84}
+              alt=""
+              draggable={false}
+            />
+          )}
+        </div>
+        <h1>{t?.("app.name") ?? document.title}</h1>
+        <p role={failed ? "alert" : "status"}>{status}</p>
+        {t &&
+          (failed ? (
+            <button type="button" onClick={() => window.pibotStartup?.reloadWindow()}>
+              {t("common.retry")}
+            </button>
+          ) : (
+            <StepDots phase={phase} done={ready} t={t} />
+          ))}
       </div>
     </main>
   );

@@ -4,7 +4,10 @@ import { useRpc, useRpcEvent, useT } from "@pibot/renderer-kit";
 import { Button, Icon } from "@pibot/ui";
 import { useEffect, useState } from "react";
 import type { z } from "zod";
-import { browserExtensionStores } from "../../../app/browser-extension-store.ts";
+import {
+  browserExtensionBundles,
+  openExtensionBundle,
+} from "../../../app/browser-extension-bundles.ts";
 import lively from "../tools/lively.module.css";
 
 type Status = z.infer<typeof BrowserExtensionStatusSchema>;
@@ -61,7 +64,7 @@ export function BrowserExtensionInstallCard({
           return;
         }
       } catch {
-        // The renderer may reconnect while the store is open; keep waiting for a fresh status.
+        // The renderer may reconnect while the bundle is open; keep waiting for a fresh status.
       }
       if (phase === "waiting" && !lifetime.signal.aborted)
         poll = setTimeout(() => void refresh(), STATUS_POLL_MS);
@@ -85,15 +88,19 @@ export function BrowserExtensionInstallCard({
 
   if (!status || optedOut || dismissed || phase === "closed") return null;
   const id = status.defaultBrowser?.id;
-  const store = id ? browserExtensionStores[id] : undefined;
+  const bundle = id ? browserExtensionBundles[id] : undefined;
   if (phase === "ready" && status.extension === "connected") return null;
-  if (!store) return null;
+  if (!bundle) return null;
   const browser = status.defaultBrowser?.name ?? "";
 
-  const install = () => {
-    if (!store) return;
-    // The main process hands https links to the system browser, which is this default browser.
-    window.open(store, "_blank", "noopener,noreferrer");
+  const install = async () => {
+    if (!bundle) return;
+    try {
+      await openExtensionBundle(bundle);
+    } catch {
+      setPhase("failed");
+      return;
+    }
     setPhase("waiting");
     setDeadline(Date.now() + WAIT_MS);
   };
@@ -126,7 +133,6 @@ export function BrowserExtensionInstallCard({
         {phase === "ready" && (
           <>
             <p>{t("browserExtension.install.description")}</p>
-            {id === "edge" && <p>{t("settings.browserExtensionEdgeHelp")}</p>}
             <ol>
               <li>{t("browserExtension.install.step.open", { browser })}</li>
               <li>

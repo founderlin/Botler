@@ -69,7 +69,7 @@ export function languagePackTemplate() {
     strings: unlocked(en, isLockedSecurityKey),
     mobileStrings: unlocked(MOBILE_MESSAGES_EN, isLockedMobileSecurityKey),
   };
-  return { filename: "pibot-english.json", json: `${JSON.stringify(template, null, 2)}\n` };
+  return { filename: "botler-english.json", json: `${JSON.stringify(template, null, 2)}\n` };
 }
 
 /** What importing a pack will change, for the confirmation. */

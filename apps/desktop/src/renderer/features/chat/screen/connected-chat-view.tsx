@@ -81,7 +81,7 @@ export function renderConnectedChat(screen: ChatScreenModel) {
     <main
       ref={attachmentDrop.root}
       className={styles.main}
-      style={userBubbleStyle(state.bot?.avatarColor)}
+      style={state.bot?.isMain ? undefined : userBubbleStyle(state.bot?.avatarColor)}
       {...attachmentDrop.handlers}
     >
       <ChatHeader

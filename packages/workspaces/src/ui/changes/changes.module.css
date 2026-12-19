@@ -1675,11 +1675,7 @@ figure.imageBox {
   margin: 10px 12px 4px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-green) 14%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
   box-shadow: var(--shadow-soft);
 }
 .footer {

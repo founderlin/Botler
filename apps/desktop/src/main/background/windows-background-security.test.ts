@@ -11,7 +11,7 @@ describe("windowsBackgroundSecurityScript owner check", () => {
       operation: "owner",
       pid: 1234,
       port: 56789,
-      executable: "C:\\Program Files\\Pi Bot\\Pi Bot.exe",
+      executable: "C:\\Program Files\\Botler\\Botler.exe",
     });
 
   it("does not filter the listener query on the TCP state column", () => {

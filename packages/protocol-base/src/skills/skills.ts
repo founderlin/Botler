@@ -128,7 +128,7 @@ export const SkillDocumentSchema = SkillDocumentBaseSchema.extend({
   linkOrigin: SkillLinkOriginSchema.optional(),
   version: SkillVersionSchema.optional(),
   /**
-   * The importing source's own version. `version` stays Pi Bot's
+   * The importing source's own version. `version` stays Botler's
    * counter, so the source value cannot overwrite the app's update bookkeeping.
    */
   sourceVersion: z.string().min(1).max(SKILL_SOURCE_VERSION_MAX_CHARS).optional(),
@@ -354,11 +354,11 @@ export const SkillCliProgramListSchema = z
         .string()
         .regex(/^~\/\.[A-Za-z][A-Za-z0-9_-]{0,63}$/)
         .optional(),
-      /** Installed by Pi Bot into its own folder (counts as found for this skill's Bots). */
+      /** Installed by Botler into its own folder (counts as found for this skill's Bots). */
       managed: z.strictObject({ version: z.string().min(1).max(64) }).optional(),
-      /** Pi Bot can install this package for the person after they confirm name and version. */
+      /** Botler can install this package for the person after they confirm name and version. */
       offer: SkillToolOfferSchema.optional(),
-      /** Commands for this platform the person may copy; Pi Bot never runs them. */
+      /** Commands for this platform the person may copy; Botler never runs them. */
       systemCommands: z.array(z.string().min(1).max(200)).max(3).optional(),
     }),
   )

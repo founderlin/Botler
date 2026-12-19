@@ -8,7 +8,7 @@ import { normalizeProjectPath } from "./memory-project-filter.ts";
 
 const OPEN = "<!-- pibot:notes -->";
 const CLOSE = "<!-- /pibot:notes -->";
-const TITLE = "## Pi Bot 记下的项目背景";
+const TITLE = "## Botler 记下的项目背景";
 const MAX_BYTES = 256 * 1024;
 const MAX_READBACK_NOTES = 100;
 const MAX_NOTE_CHARS = 300;

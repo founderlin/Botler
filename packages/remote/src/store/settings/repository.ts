@@ -23,7 +23,7 @@ export class RemoteSettingsRepo {
           enabled: false,
           relay: "official",
           relayUrl: null,
-          desktopName: "Pi Bot",
+          desktopName: "Botler",
           keepAwake: false,
           direct: defaultRemoteDirect(),
           lanDiscovery: true,

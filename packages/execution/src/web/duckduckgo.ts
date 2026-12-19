@@ -115,7 +115,7 @@ export async function duckduckgoSearch(
           accept: "text/html",
           "accept-encoding": "identity",
           "content-type": "application/x-www-form-urlencoded",
-          "user-agent": "PiBot/1.0 (HTML search)",
+          "user-agent": "Botler/1.0 (HTML search)",
         },
       });
       signal.throwIfAborted();

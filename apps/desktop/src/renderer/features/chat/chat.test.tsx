@@ -536,7 +536,7 @@ describe("renderer", () => {
       expect(html).not.toContain("Test model");
       expect(html).toContain(t("appMenu.title"));
       expect(html).toContain(t("workspace.new"));
-      expect(html).not.toContain('title="Pi Bot"');
+      expect(html).not.toContain('title="Botler"');
     },
   );
   it.each(["win32", "linux"])(
@@ -553,7 +553,7 @@ describe("renderer", () => {
         </ComposerDraftProvider>,
       );
       // The Windows/Linux brand moved into the window title strip (main.tsx), out of the sidebar.
-      expect(html).not.toContain("Pi Bot</strong>");
+      expect(html).not.toContain("Botler</strong>");
       expect(html).toContain("去设置");
     },
   );

@@ -107,8 +107,8 @@ const REASONS: { match: RegExp; code: string; zh: string; en: string }[] = [
   {
     match: /Brain stopping|closed/i,
     code: "app_stopping",
-    zh: "Pi Bot 正在退出，没有完成",
-    en: "Pi Bot is shutting down; nothing was done",
+    zh: "Botler 正在退出，没有完成",
+    en: "Botler is shutting down; nothing was done",
   },
 ];
 
@@ -164,8 +164,8 @@ export function managerFailure(
           ? `被拒绝：${message.slice(0, 120)}`
           : `Refused: ${message.slice(0, 120)}`
         : language === "zh"
-          ? "Pi Bot 内部出错，没有完成；可以告诉用户稍后再试"
-          : "Pi Bot hit an internal error and did not finish; tell the person to try again later";
+          ? "Botler 内部出错，没有完成；可以告诉用户稍后再试"
+          : "Botler hit an internal error and did not finish; tell the person to try again later";
   return {
     isError: true,
     text: `${language === "zh" ? "没有完成" : "Not done"} [${code}]: ${reason}${

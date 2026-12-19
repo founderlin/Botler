@@ -31,6 +31,7 @@ import {
   ThinkingLevelSchema,
   WebUrlSchema,
 } from "../src/aggregate/api.ts";
+import { botlerEventCases, botlerMethodCases } from "./fixtures/botler.ts";
 import {
   browserEventCases,
   browserExtensionEventCases,
@@ -778,6 +779,7 @@ const methodCases = {
   ...connectorAppMethodCases,
   ...knowledgeMethodCases,
   ...channelMethodCases,
+  ...botlerMethodCases,
   "execution.budget.get": {
     params: { botId: id, conversationId: id },
     result: executionBudget,
@@ -4742,6 +4744,7 @@ const eventCases = {
   ...connectorEventCases,
   ...knowledgeEventCases,
   ...channelEventCases,
+  ...botlerEventCases,
   ...computerEventCases,
   ...browserEventCases,
   ...browserExtensionEventCases,

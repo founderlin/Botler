@@ -188,15 +188,15 @@ export function ConnectWizard({ platform, busy, onConnect, onClose }: ConnectWiz
             <ul className={styles.stepText}>
               <li>
                 {t("channels.wizard.feishu.menuSwitch")}:{" "}
-                <code className={styles.menuKey}>pibot_switch</code>
+                <code className={styles.menuKey}>botler_switch</code>
               </li>
               <li>
                 {t("channels.wizard.feishu.menuPi")}:{" "}
-                <code className={styles.menuKey}>pibot_pi</code>
+                <code className={styles.menuKey}>botler_home</code>
               </li>
               <li>
                 {t("channels.wizard.feishu.menuHelp")}:{" "}
-                <code className={styles.menuKey}>pibot_help</code>
+                <code className={styles.menuKey}>botler_help</code>
               </li>
             </ul>
           </>
@@ -354,6 +354,9 @@ export function ConnectWizard({ platform, busy, onConnect, onClose }: ConnectWiz
             <h2 className={styles.stepTitle}>
               {t("channels.connectedSuccess", { platform: platformName })}
             </h2>
+            {platform === "feishu" && (
+              <p className={styles.stepText}>{t("channels.wizard.feishu.publish")}</p>
+            )}
             <p className={styles.stepText}>
               {t("channels.connectedNext", { platform: platformName })}
             </p>

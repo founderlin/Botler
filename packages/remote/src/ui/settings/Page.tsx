@@ -1,4 +1,3 @@
-import { pickLocalized } from "@pibot/i18n";
 import {
   DEFAULT_STUN_URL,
   OFFICIAL_RELAY_URL,
@@ -33,13 +32,8 @@ import styles from "./remote.module.css";
 import { StunPrivacy } from "./StunPrivacy.tsx";
 import { useRemoteSettings } from "./use-remote.ts";
 
-const RUNNER_DOWNLOAD = {
-  zh: "https://pibot.space/cn/download/",
-  en: "https://pibot.space/en/download/",
-} as const;
-
 export function RemoteSettingsPage() {
-  const { t, language } = useSettings();
+  const { t } = useSettings();
   const navigation = useContext(NavigationContext);
   const remote = useRemoteSettings();
   const [draft, setDraft] = useState<RemoteSettings>();
@@ -431,15 +425,7 @@ export function RemoteSettingsPage() {
               <div className={styles.runnerCode}>
                 <p className={styles.runnerNote}>{t("remote.runner.role")}</p>
                 <ol className={styles.runnerNote}>
-                  <li>
-                    <a
-                      href={pickLocalized(RUNNER_DOWNLOAD, language)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t("remote.runner.download")}
-                    </a>
-                  </li>
+                  <li>{t("remote.runner.download")}</li>
                   <li>{t("remote.runner.openTray")}</li>
                   <li>{t("remote.runner.pasteCode")}</li>
                 </ol>
@@ -484,7 +470,7 @@ export function RemoteSettingsPage() {
                 <details className={styles.runnerNote}>
                   <summary>{t("remote.advanced")}</summary>
                   <p>{t("remote.runner.commandLine")}</p>
-                  <code>pibot runner pair &quot;{t("remote.runner.code")}&quot;</code>
+                  <code>botler runner pair &quot;{t("remote.runner.code")}&quot;</code>
                 </details>
               </div>
             )}

@@ -168,6 +168,20 @@ export function BotAvatar({
   const eye = bot.color === "gray" ? colors["avatar-eye-gray"] : colors["avatar-eye"];
   const eyes = eyePaths(bot.eyes, state, ey, ex);
   const motion = useMotion(state, size);
+  if (
+    bot.name === "Botler" &&
+    !bot.image &&
+    bot.shape === "blob" &&
+    bot.color === "violet" &&
+    bot.eyes === "marks"
+  )
+    return (
+      <Image
+        source={require("../../assets/icon.png")}
+        accessibilityLabel={bot.name}
+        style={{ width: size, height: size }}
+      />
+    );
   if (bot.image)
     return (
       <Animated.View

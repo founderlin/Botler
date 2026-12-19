@@ -265,7 +265,7 @@ export class RoutineService {
       await abortable(
         this.deps.host.notify(
           {
-            title: this.deps.redactor.redact(`Pi · ${draft.name}`),
+            title: this.deps.redactor.redact(`Botler · ${draft.name}`),
             body: this.deps.redactor
               .redact(run.attentionReason || run.summary || run.errorCode || run.status)
               .slice(0, 80),

@@ -1,6 +1,6 @@
 # 15 · 自建中继
 
-> 部署中继需要 Pi Bot 的源代码（已在 [GitHub](https://github.com/pibotspace/PiBot) 开源）。这里记录从源码部署和验证的步骤。
+> 部署中继需要 Botler 的源代码（已在 [GitHub](https://github.com/pibotspace/PiBot) 开源）。这里记录从源码部署和验证的步骤。
 
 手机和执行端连电脑时，能直连就直连（局域网或打洞，见第 11 章）；直连不通时经**中继**转发。中继只转发端到端加密的数据，看不到聊天、文件和审批内容，也不保存消息。默认用官方中继 `wss://relay.pibot.space`。想完全用自己的服务，可以把中继部署到自己的 Cloudflare 账号上。
 
@@ -15,7 +15,7 @@
 
 - 一个 Cloudflare 账号（免费套餐即可：中继用的 Durable Objects 走免费的 SQLite 类型，不产生应用存储）。
 - 一个托管在 Cloudflare 上的域名，用来给中继一个固定的 `wss://` 地址，例如 `relay.example.com`。
-- Pi Bot 的开源仓库、Node（版本见仓库的 `.nvmrc`）和 pnpm。
+- Botler 的开源仓库、Node（版本见仓库的 `.nvmrc`）和 pnpm。
 - 想让手机收到推送（审批、任务完成）时，需要一个 Expo 访问令牌；不配也能用，只是没有推送。
 
 ## 部署
@@ -62,7 +62,7 @@
 
 在浏览器里打开 `https://relay.example.com/room/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA`（房间号必须是 43 位），返回 400 或 426（参数不对 / 不是 WebSocket 升级）说明 Worker 已经在你的域名上运行。真正的连接要靠下面的客户端配置来验证：配置完成后，设置 › 远程访问 里应显示「已连接」。
 
-## 让 Pi Bot 用自建中继
+## 让 Botler 用自建中继
 
 电脑、手机、执行端三处必须用**同一个**中继。
 

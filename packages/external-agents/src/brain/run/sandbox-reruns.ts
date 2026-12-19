@@ -223,8 +223,8 @@ const shownCommand = (command: string) =>
 /** The agent's turn was stopped for Pi Bot's run, which then did not happen. */
 function notRerunNote(command: string, language: "zh" | "en") {
   return language === "zh"
-    ? `[Pi Bot] 你刚才运行的命令被沙箱拦下了，你自己的终端放不开这个限制。Pi Bot 为此暂停了你上一轮，准备替你运行它，但没有获准（或没能运行），所以这条命令没有执行。不要再自己运行它；换一种不需要它的做法接着做，做不到就告诉用户需要什么、为什么。\n命令：${shownCommand(command)}`
-    : `[Pi Bot] The command you just ran was blocked by the sandbox, which your own terminal cannot get past. Pi Bot paused your last turn to run it for you, but that was not allowed (or could not run), so the command was not carried out. Do not run it again yourself; carry on another way that does not need it, or tell the user what you need and why.\nCommand: ${shownCommand(command)}`;
+    ? `[Botler] 你刚才运行的命令被沙箱拦下了，你自己的终端放不开这个限制。Botler 为此暂停了你上一轮，准备替你运行它，但没有获准（或没能运行），所以这条命令没有执行。不要再自己运行它；换一种不需要它的做法接着做，做不到就告诉用户需要什么、为什么。\n命令：${shownCommand(command)}`
+    : `[Botler] The command you just ran was blocked by the sandbox, which your own terminal cannot get past. Botler paused your last turn to run it for you, but that was not allowed (or could not run), so the command was not carried out. Do not run it again yourself; carry on another way that does not need it, or tell the user what you need and why.\nCommand: ${shownCommand(command)}`;
 }
 
 function rerunNote(
@@ -242,8 +242,8 @@ function rerunNote(
   const shown = shownCommand(command);
   const why = paused
     ? language === "zh"
-      ? "Pi Bot 为此暂停了你上一轮，免得你在结果出来前接着做。"
-      : "Pi Bot paused your last turn for this, so you would not carry on before the result."
+      ? "Botler 为此暂停了你上一轮，免得你在结果出来前接着做。"
+      : "Botler paused your last turn for this, so you would not carry on before the result."
     : "";
   const blocked = blockedText(block, language);
   // Only the person's writes were opened, never the system temp folder: a tool that puts its temp
@@ -255,6 +255,6 @@ function rerunNote(
         : "\nTemp folders outside $TMPDIR (/tmp and the like) are not opened: keep temp files inside $TMPDIR; to compare content, write it to a file under $TMPDIR first and compare two plain files (not diff - or diff <(…))."
       : "";
   return language === "zh"
-    ? `[Pi Bot] 你刚才运行的命令被沙箱拦下了（${blocked}），你自己的终端放不开这个限制。经 Pi Bot 放行后，Pi Bot 已${route === "outside" ? "在沙箱外" : route === "network" ? "在它自己的沙箱里只放开命令里的网站" : "放开被拦的写入位置"}替你运行了一次${result.isError ? "，但没有成功" : ""}。${why}不要再自己运行这条命令，按下面的结果继续。${temp}\n命令：${shown}\n结果：\n${output}`
-    : `[Pi Bot] The command you just ran was blocked by the sandbox (${blocked}), which your own terminal cannot get past. Pi Bot allowed it and ran it once for you ${route === "outside" ? "outside the sandbox" : route === "network" ? "in its own sandbox, reaching only the websites the command names" : "with the blocked write locations opened"}${result.isError ? ", but it did not succeed" : ""}.${why ? ` ${why}` : ""} Do not run this command again yourself; continue from this result.${temp}\nCommand: ${shown}\nResult:\n${output}`;
+    ? `[Botler] 你刚才运行的命令被沙箱拦下了（${blocked}），你自己的终端放不开这个限制。经 Botler 放行后，Botler 已${route === "outside" ? "在沙箱外" : route === "network" ? "在它自己的沙箱里只放开命令里的网站" : "放开被拦的写入位置"}替你运行了一次${result.isError ? "，但没有成功" : ""}。${why}不要再自己运行这条命令，按下面的结果继续。${temp}\n命令：${shown}\n结果：\n${output}`
+    : `[Botler] The command you just ran was blocked by the sandbox (${blocked}), which your own terminal cannot get past. Botler allowed it and ran it once for you ${route === "outside" ? "outside the sandbox" : route === "network" ? "in its own sandbox, reaching only the websites the command names" : "with the blocked write locations opened"}${result.isError ? ", but it did not succeed" : ""}.${why ? ` ${why}` : ""} Do not run this command again yourself; continue from this result.${temp}\nCommand: ${shown}\nResult:\n${output}`;
 }

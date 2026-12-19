@@ -29,12 +29,12 @@ export async function verifyTargetPackage(
   const resources = join(directory, "resources");
   const archive = join(resources, "app.asar");
   const pkgMeta = JSON.parse(extractFile(archive, "package.json").toString()) as {
-    pibotBuildMode?: unknown;
+    botlerBuildMode?: unknown;
     desktopName?: unknown;
   };
-  assert.equal(pkgMeta.pibotBuildMode, mode, "Wrong package mode");
+  assert.equal(pkgMeta.botlerBuildMode, mode, "Wrong package mode");
   if (platform === "linux")
-    assert.equal(pkgMeta.desktopName, "pi-bot.desktop", "Missing Linux desktopName");
+    assert.equal(pkgMeta.desktopName, "botler.desktop", "Missing Linux desktopName");
   const files = new Set(
     listPackage(archive, { isPack: false }).map((file) => file.replaceAll("\\", "/")),
   );
@@ -59,12 +59,12 @@ export async function verifyTargetPackage(
   ])
     assert(files.has(`/${name}`), `Missing entry: ${name}`);
   const win = platform === "win32";
-  assert(existsSync(join(directory, win ? "Pi Bot.exe" : "pi-bot")), "Missing target executable");
+  assert(existsSync(join(directory, win ? "Botler.exe" : "botler")), "Missing target executable");
   verifyTargetBinary(packagedElectron(directory, platform), platform, arch);
   if (!win) {
     assert(files.has("/out/main/linux-sandbox-check.js"), "Missing Linux sandbox gate");
     assert.equal(
-      readFileSync(join(directory, "pi-bot"), "utf8"),
+      readFileSync(join(directory, "botler"), "utf8"),
       linuxLauncher,
       "Wrong Linux launcher",
     );

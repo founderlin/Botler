@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 // What the desktop preload validates. The preload runs before any page script of every
 // window; through the package root it evaluated every protocol schema first (~0.75 MB bundle).
 export * from "../app/desktop-updates.ts";
@@ -11,3 +13,7 @@ export {
 } from "../providers/import-link.ts";
 export * from "../skills/skill-drop.ts";
 export * from "./background.ts";
+
+// No renderer-provided paths cross this boundary.
+export const BROWSER_EXTENSION_FOLDER = "botler:browser-extension-folder";
+export const ExtensionBundleSchema = z.enum(["chrome", "firefox"]);

@@ -4,13 +4,10 @@ import "@pibot/ui/tokens.css";
 // The "Bot at work" glow, cursor and pill over the Bot browser picture.
 import "@pibot/ui/agent-overlay.css";
 import "./window-titlebar.css";
+import "./botler-theme.css";
 import { RendererBoundary, RendererRecovery } from "./app/renderer-recovery.tsx";
 import { readStartupDisplay } from "./app/startup-read.ts";
-import {
-  CachedStartupScreen,
-  resolveStartupLanguage,
-  StartupPlaceholder,
-} from "./app/startup-screen.tsx";
+import { resolveStartupLanguage, StartupScreen } from "./app/startup-screen.tsx";
 import { hasTitleStrip, WindowTitleBar } from "./features/window-titlebar/WindowTitleBar.tsx";
 
 const element = document.getElementById("root");
@@ -27,13 +24,13 @@ if (takeover) {
     root.render(
       <RendererBoundary language={resolveStartupLanguage("system", navigator.language)}>
         {strip && <WindowTitleBar />}
-        <StartupPlaceholder systemLocale={navigator.language} labels={null} />
+        <StartupScreen pending systemLocale={navigator.language} labels={null} />
       </RendererBoundary>,
     ),
   );
   // Main serves these before it evaluates its role graph, so the deadline only bounds a
-  // stalled main process (loading the translation tables for the labels included); the blank
-  // starting page is already up meanwhile.
+  // stalled main process (loading the translation tables for the labels included); the Botler
+  // wordmark is already visible meanwhile.
   const { snapshot, systemLocale, labels } = await readStartupDisplay(
     window.pibotStartup,
     navigator.language,
@@ -45,15 +42,11 @@ if (takeover) {
     root.render(
       <RendererBoundary language={language}>
         {strip && <WindowTitleBar />}
-        {snapshot && labels ? (
-          <CachedStartupScreen snapshot={snapshot} labels={labels} systemLocale={systemLocale} />
-        ) : (
-          <StartupPlaceholder systemLocale={systemLocale} labels={labels} />
-        )}
+        <StartupScreen snapshot={snapshot} labels={labels} systemLocale={systemLocale} />
       </RendererBoundary>,
     ),
   );
-  // The App graph is evaluated after the cached frame so it cannot delay it. It renders only once
+  // Load the App graph after the lightweight startup surface. It renders only once
   // the GUI main process has registered the handlers it calls; an older or
   // test main without that gate answers with an error, which only means "already ready".
   const app = await Promise.all([

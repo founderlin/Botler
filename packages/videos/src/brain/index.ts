@@ -72,7 +72,7 @@ export function videosCapability(options: VideoOptions = {}): BrainCapability {
         const id = service.queue(run, request, current.prepared, frame);
         const { adjustments, duration, label } = current.prepared.pricing;
         const adjusted = adjustments.length
-          ? ` Pi Bot fitted the request to ${current.prepared.model.id} before it was approved and sent: ${adjustmentText(adjustments)}. The job uses ${duration} s, ${label}; tell the person what changed.`
+          ? ` Botler fitted the request to ${current.prepared.model.id} before it was approved and sent: ${adjustmentText(adjustments)}. The job uses ${duration} s, ${label}; tell the person what changed.`
           : "";
         return {
           text: `Video job ${id} queued.${adjusted} The chat card reports progress and delivers the file, or says why it failed. You are not told when it finishes, so do not promise to check or verify it later; tell the person to watch the card.`,

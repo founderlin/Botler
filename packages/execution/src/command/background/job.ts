@@ -51,7 +51,7 @@ export function createBackgroundStarter(deps: JobDependencies) {
           : "unavailable",
       startedAt: new Date().toISOString(),
     };
-    log.write(`\n[PiBot command start] ${JSON.stringify(segment)}\n`);
+    log.write(`\n[Botler command start] ${JSON.stringify(segment)}\n`);
     try {
       deps.assertHealthy();
       lifetime.signal.throwIfAborted();
@@ -232,7 +232,7 @@ export function createBackgroundStarter(deps: JobDependencies) {
           spawned.stdio[3]?.destroy();
           spawned.unref();
           log.write(
-            `\n[PiBot command end] ${JSON.stringify({ ...segment, exitCode, reason: requested ?? reason })}\n`,
+            `\n[Botler command end] ${JSON.stringify({ ...segment, exitCode, reason: requested ?? reason })}\n`,
           );
           await log.close();
           // The relay keeps the sandbox's network namespace alive; it ends with the job.

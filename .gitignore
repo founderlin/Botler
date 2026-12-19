@@ -42,6 +42,8 @@ internal/
 !/docs/guide/
 !/docs/privacy/
 !/docs/assets/
+/docs/guide/images/botler/*
+!/docs/guide/images/botler/empty.png
 /design/*
 !/design/canvas/
 /design/canvas/*

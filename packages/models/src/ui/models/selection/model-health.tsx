@@ -79,8 +79,8 @@ export function useModelHealth(providers: Provider[], models: ModelInfo[], catal
   }, [peer, key, revision, providers]);
   const reasons = observed?.key === key ? observed.reasons : undefined;
   return {
-    default: settings ? unavailable(defaults, providers, models, catalog, reasons?.[0]) : undefined,
-    auxiliary: settings
+    default: defaults ? unavailable(defaults, providers, models, catalog, reasons?.[0]) : undefined,
+    auxiliary: settings?.auxiliaryModel
       ? unavailable(auxiliary, providers, models, catalog, reasons?.[defaults ? 1 : 0])
       : undefined,
   };

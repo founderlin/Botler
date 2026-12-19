@@ -12,6 +12,7 @@ import {
   type UiNavigation,
 } from "@pibot/protocol";
 import { type IslandPresentation, liveIslandSupport } from "../../shared/live-island.ts";
+import { createStatusAvatar } from "../window/botler-brand.ts";
 import { writeIslandPosition } from "./island-state.ts";
 import { createIslandWindow } from "./island-window.ts";
 
@@ -46,7 +47,7 @@ function statusText(item: LiveActivityItem, language: Language, t: Translate) {
 
 /**
  * Decides when the live island shows and what it says. Inputs arrive from the brain (busy Bots,
- * settings), the GUI (whether the Pi Bot window is in front) and the computer-use guard (which
+ * settings), the GUI (whether the Botler window is in front) and the computer-use guard (which
  * takes top priority in the island with a 60% opacity floor and remains visible even if the user
  * turned the live island off). The brain owner can keep a window of its own while the GUI is
  * closed. Wayland cannot pin windows at the top, so normal live-island activity stays off there
@@ -64,6 +65,7 @@ export function createLiveIsland(options: {
   const support = liveIslandSupport(options.platform, options.env);
   if (support !== "supported")
     options.logger.info(JSON.stringify({ module: "live-island", event: "unsupported", support }));
+  const statusAvatar = createStatusAvatar();
   let window: ReturnType<typeof createIslandWindow> | undefined;
   let items: LiveActivityItem[] = [];
   let settings: Settings | undefined;
@@ -99,7 +101,7 @@ export function createLiveIsland(options: {
       text: statusText(item, language, t),
       ...(item.runnerName ? { runner: t("liveIsland.onRunner", { name: item.runnerName }) } : {}),
       open: t("liveIsland.open", { bot: item.botName }),
-      avatar: item.avatar,
+      avatar: statusAvatar(item.avatar, settings?.botlerLogo),
       startedAt: Math.max(0, Date.parse(item.startedAt) || 0),
       ...(item.kind === "waiting" ? { waiting: true } : {}),
     }));
@@ -147,7 +149,13 @@ export function createLiveIsland(options: {
           opacity,
           labels: labels(t),
           items: toIslandItems(otherItems, t),
-          guard: activeGuard,
+          guard: {
+            ...activeGuard,
+            rows: activeGuard.rows.map((row) => ({
+              ...row,
+              avatar: statusAvatar(row.avatar, settings?.botlerLogo),
+            })),
+          },
         },
       };
       if (reported !== "computer_guard" && options.platform === "win32")

@@ -488,7 +488,7 @@ describe("T8 brain", { timeout: 20_000 }, () => {
     expect(all.localReply?.content).toContain("/Release notes · Summarize merged changes");
     expect(help.localReply).toMatchObject({ status: "done", runId: null });
     expect(help.localReply?.content).toContain("Connections › Skills");
-    expect(help.localReply?.content).toContain("Pi Bot may ask");
+    expect(help.localReply?.content).toContain("Botler may ask");
     expect((await history()).map(({ id }) => id)).toEqual([
       all.userMessageId,
       all.assistantMessageId,

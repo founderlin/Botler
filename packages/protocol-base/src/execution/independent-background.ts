@@ -72,6 +72,8 @@ export const BackgroundPreferencesSchema = z.strictObject({
   startAtLogin: z.boolean().default(false),
   // Absence preserves older settings; consumers treat it as true only when the GUI is absent.
   showTrayWhenBackground: z.boolean().optional(),
+  // macOS owner preference. A missing value retains the default of using Keychain.
+  keychainEnabled: z.boolean().optional(),
   // Set once the owner has decided the start-at-login default for this data directory (on
   // for a new install, unchanged on an upgrade). Owner-only; not part of the GUI patch.
   loginDefaultApplied: z.boolean().optional(),
@@ -79,6 +81,7 @@ export const BackgroundPreferencesSchema = z.strictObject({
 export type BackgroundPreferences = z.infer<typeof BackgroundPreferencesSchema>;
 // Patch fields cannot inherit defaults: toggling login must never reset the saved exit policy.
 export const BackgroundPreferencesPatchSchema = z.strictObject({
+  keychainEnabled: z.boolean().optional(),
   exitBehavior: z.enum(["stop", "continue"]).optional(),
   startAtLogin: z.boolean().optional(),
   showTrayWhenBackground: z.boolean().optional(),
@@ -88,6 +91,7 @@ export const IndependentBackgroundStateSchema = z
     lifecycle: z.enum(["starting", "ready", "stopping", "stopped", "failed", "unsupported"]),
     // Old owners do not implement the independent tray policy; readiness alone is not a capability.
     backgroundTrayAvailable: z.boolean().optional(),
+    keychainState: z.enum(["pending", "checking", "ready", "denied", "off"]).optional(),
     startupFailure: z.literal("database_newer_than_app").optional(),
     // Last moment the starting child reported progress. The GUI keeps waiting while this
     // advances instead of failing on a fixed deadline; absent on owners that cannot report it.

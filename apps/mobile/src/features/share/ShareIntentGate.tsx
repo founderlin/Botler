@@ -3,7 +3,7 @@ import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
 import { useMobileSelector } from "../../runtime/context.tsx";
 
-/** Opens the share screen when another app shares into Pi Bot, once paired. */
+/** Opens the share screen when another app shares into Botler, once paired. */
 export function ShareIntentGate() {
   const share = useShareIntentContext(),
     mobile = useMobileSelector((s) => ({ ready: s.ready, devices: s.devices })),

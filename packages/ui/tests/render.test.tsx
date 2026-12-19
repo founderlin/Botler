@@ -10,7 +10,7 @@ import {
   Card,
   IconButton,
   Logo,
-  type LogoTone,
+  LogoSource,
   type LogoVariant,
   SegmentedControl,
   Switch,
@@ -110,52 +110,22 @@ describe("Avatar", () => {
 
 describe("Logo", () => {
   it.each(["mark", "app-mac", "app-win", "app-linux", "tray"] as const)(
-    "renders %s geometry and marks eyes",
+    "uses the default Botler hat for %s before preferences load",
     (variant: LogoVariant) => {
-      const html = renderToStaticMarkup(<Logo variant={variant} />);
-      expect(html).toContain(`data-variant="${variant}"`);
-      expect(html).toContain('d="M38 41 L40 57"');
-      expect(html).toContain('d="M62 41 L60 57"');
-      if (variant === "tray") {
-        expect(html.match(/<path/g)).toHaveLength(3);
-        expect(html).toContain('fill="var(--tray-ink)"');
-        expect(html).toContain('mask="url(#');
-        expect(html).toContain('stroke="var(--logo-mask-cutout)"');
-      } else {
-        expect(html.match(/<path/g)).toHaveLength(3);
-        expect(html).toContain(
-          variant === "app-mac"
-            ? "M0 0 H100 V100 H0 Z"
-            : variant === "app-linux"
-              ? "M50 3 A47 47"
-              : variant === "app-win"
-                ? "M50 6 C80 6"
-                : "M22 0 H78",
-        );
-      }
+      const html = renderToStaticMarkup(<Logo variant={variant} size={16} />);
+      expect(html).toContain('alt="Botler"');
+      expect(html).toContain('width="16"');
+      expect(html).toContain("botler-hat.png");
     },
   );
-
-  it.each(["violet", "ink", "paper", "night"] as const)(
-    "supports the %s tone",
-    (tone: LogoTone) => {
-      expect(renderToStaticMarkup(<Logo tone={tone} />)).toContain(
-        `stroke="var(--logo-${tone}-ink)"`,
-      );
-      expect(renderToStaticMarkup(<Logo tone={tone} variant="tray" />)).toContain(
-        `fill="var(--tray-${tone === "paper" ? "paper" : "ink"})"`,
-      );
-    },
-  );
-
-  it("adjusts strokes for small icons", () => {
-    expect(renderToStaticMarkup(<Logo variant="tray" size={16} />)).toContain(
-      'stroke-width="10.5"',
+  it.each(["hat", "bull", "horse"])("uses the selected %s asset and escapes the label", (logo) => {
+    const html = renderToStaticMarkup(
+      <LogoSource.Provider value={`botler-${logo}.png`}>
+        <Logo label="<avatar>" />
+      </LogoSource.Provider>,
     );
-    expect(renderToStaticMarkup(<Logo size={16} />)).toContain('stroke-width="10.5"');
-    expect(renderToStaticMarkup(<Logo variant="app-mac" size={16} />)).toContain(
-      'stroke-width="10.5"',
-    );
+    expect(html).toContain(`src="botler-${logo}.png"`);
+    expect(html).toContain('alt="&lt;avatar&gt;"');
   });
 });
 

@@ -135,13 +135,13 @@ export function createAcpAgent(options: AcpAgentOptions): {
       .map((bot) => ({
         id: bot.id,
         name: bot.name,
-        description: bot.isMain ? "Pi Bot" : undefined,
+        description: bot.isMain ? "Botler" : undefined,
       }))
       .concat(
         groups.map((group) => ({
           id: `group:${group.id}`,
           name: group.name,
-          description: "Pi Bot group",
+          description: "Botler group",
           _meta: {
             "pibot/target": {
               kind: "group",
@@ -215,14 +215,14 @@ export function createAcpAgent(options: AcpAgentOptions): {
     remember(state);
   };
 
-  const app = agent({ name: "Pi Bot" });
+  const app = agent({ name: "Botler" });
   app.onRequest(methods.agent.initialize, async ({ params, signal, client }) => {
     if (closing) throw new Error("ACP agent is closing");
     await interactive(options.runtime.ready(signal));
     const settings = await interactive(options.runtime.settings(signal));
     locale = language(settings.language);
     await interactive(refreshTargets(signal));
-    if (!bots.length) throw new Error("Pi Bot has no active Bot");
+    if (!bots.length) throw new Error("Botler has no active Bot");
     const caps = params.clientCapabilities;
     clientPort = {
       elicitation: caps?.elicitation?.form != null,
@@ -280,7 +280,7 @@ export function createAcpAgent(options: AcpAgentOptions): {
     });
     return {
       protocolVersion: Math.min(params.protocolVersion, PROTOCOL_VERSION),
-      agentInfo: { name: "Pi Bot", version: options.version },
+      agentInfo: { name: "Botler", version: options.version },
       _meta: {
         "pibot/groups":
           groupAvailable &&

@@ -3,7 +3,7 @@
 export const knowledgeZh = {
   "knowledge.category": "知识库",
   "knowledge.empty":
-    "Pi Bot 可以连接本地文档文件夹（PDF、Word、TXT、Markdown）、Obsidian 笔记库和 Notion，让 Bot 查你的资料并注明出处。",
+    "Botler 可以连接本地文档文件夹（PDF、Word、TXT、Markdown）、Obsidian 笔记库和 Notion，让 Bot 查你的资料并注明出处。",
   "knowledge.emptyTitle": "还没有知识库",
   "knowledge.added": "已添加",
   "knowledge.addTitle": "添加知识库",
@@ -39,7 +39,7 @@ export const knowledgeZh = {
   "knowledge.add.dialogTitle.notion": "连接 Notion",
   "knowledge.add.pickBots": "给哪些 Bot 用",
   "knowledge.add.pickBotsNote":
-    "默认选中主 Bot。你可以调整新知识源的访问范围。如果文件夹已经添加，Pi Bot 会打开它的详情，供你查看和调整当前分配。",
+    "默认选中主 Bot。你可以调整新知识源的访问范围。如果文件夹已经添加，Botler 会打开它的详情，供你查看和调整当前分配。",
   "knowledge.add.alreadyAdded": "这个文件夹已添加。下方显示当前可以使用它的 Bot 和群聊。",
   "knowledge.add.confirmFolder": "选择文件夹并添加",
   "knowledge.add.confirmDetected": "添加这个库",
@@ -68,7 +68,7 @@ export const knowledgeZh = {
   "knowledge.assignPromptTitle": "选一个 Bot 即可开始使用",
   "knowledge.assignPromptNote": "目前还没有 Bot 可以使用这个知识库，点选下方头像即可生效。",
   "knowledge.notionNote":
-    "会打开浏览器让你登录 Notion。能读到哪些页面，由你在 Notion 里授权给 Pi Bot 的范围决定；查询这个知识源的，只有下面分到的 Bot。",
+    "会打开浏览器让你登录 Notion。能读到哪些页面，由你在 Notion 里授权给 Botler 的范围决定；查询这个知识源的，只有下面分到的 Bot。",
   "knowledge.notionConnect": "登录 Notion",
   "knowledge.notionConnectorMissing":
     "这个 Notion 知识库对应的连接已丢失，点下方按钮即可恢复，已分配的 Bot 不会丢失。",
@@ -94,7 +94,7 @@ export const knowledgeZh = {
     "仅支持修改 Markdown（.md）笔记，PDF、Word 和 TXT 保持只读；每次改动前都会展示改动内容请你确认。",
   "knowledge.writableConfirmTitle": "允许 Bot 修改这个 Notion 知识库？",
   "knowledge.writableConfirmNote":
-    "允许的操作：{actions}。每次操作前，Pi Bot 都会展示改动并请你确认。",
+    "允许的操作：{actions}。每次操作前，Botler 都会展示改动并请你确认。",
   "knowledge.writableConfirmAction": "确认开启写入",
   "knowledge.notionWriteToolsMissing": "还有 Notion 操作需要你确认后才能使用。",
   "knowledge.notionWriteToolsEnable": "立即启用写入权限",
@@ -103,7 +103,7 @@ export const knowledgeZh = {
   "knowledge.notionAction.update": "修改页面",
   "knowledge.notionAction.delete": "删除页面",
   "knowledge.notionReadUnavailable":
-    "Notion 页面读取功能不可用。Pi Bot 需要先读取页面，才能展示改动。",
+    "Notion 页面读取功能不可用。Botler 需要先读取页面，才能展示改动。",
   "knowledge.notionEnableRead": "启用页面读取",
   "knowledge.notionAuthFailed": "Notion 登录未完成，请重试。",
   "knowledge.notionReauthFailed": "Notion 页面重新授权未完成，原来的登录仍可使用。",
@@ -130,7 +130,7 @@ export const knowledgeZh = {
   "knowledge.error.repoint_stale": "文件夹或访问设置已变化，或确认已过期。请重新选择文件夹。",
   "knowledge.error.notion_write_consent_changed":
     "Notion 连接或可用操作已变化。请查看详情并重新确认。",
-  "knowledge.error.picker_unavailable": "现在打不开选择文件夹的窗口，请打开 Pi Bot 窗口后再试。",
+  "knowledge.error.picker_unavailable": "现在打不开选择文件夹的窗口，请打开 Botler 窗口后再试。",
   "knowledge.error.busy": "正在处理上一个知识库，请稍候再试。",
   "knowledge.error.vault_not_detected":
     "这个库不在这台电脑的 Obsidian 列表里了，请重新查找或直接选文件夹。",
@@ -174,7 +174,7 @@ export const knowledgeZh = {
 export const knowledgeEn = {
   "knowledge.category": "Knowledge",
   "knowledge.empty":
-    "Pi Bot can connect local document folders (PDF, Word, TXT, Markdown), Obsidian vaults, and Notion, so Bots can search your files and cite every source.",
+    "Botler can connect local document folders (PDF, Word, TXT, Markdown), Obsidian vaults, and Notion, so Bots can search your files and cite every source.",
   "knowledge.emptyTitle": "No knowledge sources yet",
   "knowledge.added": "Added",
   "knowledge.addTitle": "Add a knowledge source",
@@ -215,7 +215,7 @@ export const knowledgeEn = {
   "knowledge.add.dialogTitle.notion": "Connect Notion",
   "knowledge.add.pickBots": "Who can use it",
   "knowledge.add.pickBotsNote":
-    "Your main Bot is selected by default. Choose who can use a new source here. If the folder is already added, Pi Bot opens its details so you can review and edit its current access.",
+    "Your main Bot is selected by default. Choose who can use a new source here. If the folder is already added, Botler opens its details so you can review and edit its current access.",
   "knowledge.add.alreadyAdded":
     "This folder is already in Knowledge. The Bots and groups with access are shown below.",
   "knowledge.add.confirmFolder": "Choose folder & add",
@@ -248,7 +248,7 @@ export const knowledgeEn = {
   "knowledge.assignPromptNote":
     "No Bot can access this library yet. Click a Bot below to grant access.",
   "knowledge.notionNote":
-    "Opens your browser to sign in to Notion. Which pages can be read follows what you grant Pi Bot in Notion; only the Bots assigned below can query this source.",
+    "Opens your browser to sign in to Notion. Which pages can be read follows what you grant Botler in Notion; only the Bots assigned below can query this source.",
   "knowledge.notionConnect": "Sign in to Notion",
   "knowledge.notionConnectorMissing":
     "The Notion connection behind this library is missing. Reconnect below to restore it without losing your Bot assignments.",
@@ -272,12 +272,12 @@ export const knowledgeEn = {
   "knowledge.permissions": "Read & write permissions",
   "knowledge.writable": "Bots can edit this library",
   "knowledge.writableNote":
-    "For edits made through Knowledge, Pi Bot shows the changes and asks you to confirm each time.",
+    "For edits made through Knowledge, Botler shows the changes and asks you to confirm each time.",
   "knowledge.writableNote.local":
-    "Applies to Markdown (.md) notes only (PDF, Word, and TXT stay read-only). Before any change is saved, Pi Bot will show you what will change and ask you to confirm.",
+    "Applies to Markdown (.md) notes only (PDF, Word, and TXT stay read-only). Before any change is saved, Botler will show you what will change and ask you to confirm.",
   "knowledge.writableConfirmTitle": "Allow Bots to edit this Notion library?",
   "knowledge.writableConfirmNote":
-    "Bots can {actions}. Pi Bot shows the changes and asks you to confirm each action.",
+    "Bots can {actions}. Botler shows the changes and asks you to confirm each action.",
   "knowledge.writableConfirmAction": "Enable editing",
   "knowledge.notionWriteToolsMissing": "Some Notion actions still need your confirmation.",
   "knowledge.notionWriteToolsEnable": "Enable write permissions now",
@@ -287,7 +287,7 @@ export const knowledgeEn = {
   "knowledge.notionAction.update": "update pages",
   "knowledge.notionAction.delete": "delete pages",
   "knowledge.notionReadUnavailable":
-    "Page reading is unavailable. Pi Bot needs to read the Notion page before it can show the changes.",
+    "Page reading is unavailable. Botler needs to read the Notion page before it can show the changes.",
   "knowledge.notionEnableRead": "Enable page reading",
   "knowledge.notionAuthFailed": "Notion sign-in was not completed. Try again.",
   "knowledge.notionReauthFailed":
@@ -308,7 +308,7 @@ export const knowledgeEn = {
     "Confirming will also keep the unrecognized assignments.",
   "knowledge.repointNoRecipients": "no Bots or groups assigned",
   "knowledge.repointWritable":
-    "Assigned Bots can also edit Markdown notes in this folder. Pi Bot will ask you to confirm each edit.",
+    "Assigned Bots can also edit Markdown notes in this folder. Botler will ask you to confirm each edit.",
   "knowledge.repointReadOnly": "Assigned Bots can read this folder.",
   "knowledge.repointConfirmAction": "Confirm folder",
   "knowledge.openKnowledge": "Open library details",
@@ -319,7 +319,7 @@ export const knowledgeEn = {
   "knowledge.error.notion_write_consent_changed":
     "The Notion connection or its available actions changed. Review the details and confirm again.",
   "knowledge.error.picker_unavailable":
-    "The folder dialog is not available right now. Open the Pi Bot window and try again.",
+    "The folder dialog is not available right now. Open the Botler window and try again.",
   "knowledge.error.busy": "Another knowledge source is still being handled; try again in a moment.",
   "knowledge.error.vault_not_detected":
     "That vault is not in this computer's Obsidian list any more. Search again or pick the folder instead.",
@@ -330,7 +330,7 @@ export const knowledgeEn = {
     "The knowledge source folder changed. Choose it again in library details.",
   "knowledge.error.vault_invalid": "That location is not a valid local folder. Choose it again.",
   "knowledge.error.vault_unreadable":
-    "Pi Bot does not have permission to read that folder. Check the system file access settings and try again.",
+    "Botler does not have permission to read that folder. Check the system file access settings and try again.",
   "knowledge.error.source_missing":
     "That knowledge source no longer exists; the list was refreshed.",
   "knowledge.error.connector_missing":

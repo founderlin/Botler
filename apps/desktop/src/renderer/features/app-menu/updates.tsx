@@ -22,7 +22,7 @@ interface UpdatesValue {
   fallback: Fallback;
   run(action: DesktopUpdateAction): void;
   check(): void;
-  /** Opens this platform's installer download (or the website) in the default browser. */
+  /** Opens this platform's installer download in the default browser. */
   openDownload(): Promise<void>;
   /** The updates panel shows the same content, so the corner notice waits while it is open. */
   holdNotice(): () => void;
@@ -96,7 +96,8 @@ export function UpdatesProvider({ children }: { children: ReactNode }) {
     const result = await peer
       .call("app.checkUpdates", undefined, { timeoutMs: 25000 })
       .catch(() => undefined);
-    await openWebsite(peer, result?.status === "available" ? result.url : undefined);
+    if (result?.status !== "available") throw new Error("no_download");
+    await openWebsite(peer, result.url);
   }, [peer]);
   const holdNotice = useCallback(() => {
     setHeld((count) => count + 1);

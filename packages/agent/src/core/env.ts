@@ -71,7 +71,7 @@ export const BRAIN_AUTH_ENV_NAMES: readonly string[] = Object.freeze(
 
 export function sanitizeBrainEnv(env: NodeJS.ProcessEnv, dataDir?: string): void {
   const directory = dataDir ?? env.PIBOT_DATA_DIR;
-  if (!directory) throw new TypeError("Pi Bot dataDir is required to isolate pi");
+  if (!directory) throw new TypeError("Botler dataDir is required to isolate pi");
   const names = new Set(BRAIN_AUTH_ENV_NAMES);
   // Windows environment names are case insensitive, including in plain test dictionaries.
   for (const name of Object.keys(env)) {

@@ -34,7 +34,7 @@ function readAppearance(): Pick<Settings, "language" | "theme"> {
   } catch {
     // Storage can be disabled or contain an old value; settings remain authoritative.
   }
-  return { language: "system", theme: "system" };
+  return { language: "system", theme: "light" };
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
@@ -48,7 +48,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [activePack, setActivePack] = useState<CompiledLanguagePack | null>(null);
   const display = useStartupDisplay();
   const initial = display?.snapshot;
-  const setReadSettled = display?.setReadSettled;
+  const setSettingsFailed = display?.setSettingsFailed;
   const [appearance, setAppearance] = useState(() => {
     const saved = readAppearance();
     // Display-cache theme belongs to its surface; only live settings control the root theme.
@@ -68,6 +68,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!peer) return;
     let active = true;
+    setSettingsFailed?.(false);
     const started = writes.current;
     void peer
       .call("settings.get", undefined)
@@ -75,17 +76,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         if (active && writes.current === started) applySettings(next);
       })
       .catch(() => {
-        // Release the preview even when settings cannot load; never claim a live settings value.
-        if (active)
+        // Never treat cached appearance as live settings.
+        if (active) {
+          setSettingsFailed?.(true);
           console.warn(JSON.stringify({ module: "startup", event: "settings_unavailable" }));
-      })
-      .finally(() => {
-        if (active) setReadSettled?.(true);
+        }
       });
     return () => {
       active = false;
     };
-  }, [peer, applySettings, setReadSettled]);
+  }, [peer, applySettings, setSettingsFailed]);
   useRpcEvent("settings.changed", applySettings);
   useRpcEvent("network.changed", setNetwork);
   useRpcEvent("languagePacks.changed", setLanguagePacks);

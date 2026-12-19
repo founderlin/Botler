@@ -9,10 +9,10 @@ import { crc32, deflateRawSync } from "node:zlib";
 
 const { version } = JSON.parse(await readFile("manifest.json", "utf8"));
 const targets = [
-  { browser: "chrome", file: `pibot-browser-chrome-${version}.zip` },
+  { browser: "chrome", file: `botler-browser-chrome-${version}.zip` },
   // The Chrome Web Store and Edge Add-ons refuse a manifest `key` and assign the item its own id.
-  { browser: "chrome", file: `pibot-browser-chrome-${version}-store.zip`, store: true },
-  { browser: "firefox", file: `pibot-browser-firefox-${version}.xpi` },
+  { browser: "chrome", file: `botler-browser-chrome-${version}-store.zip`, store: true },
+  { browser: "firefox", file: `botler-browser-firefox-${version}.xpi` },
 ];
 
 async function files(root, dir = root) {

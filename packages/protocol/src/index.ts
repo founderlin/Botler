@@ -1,3 +1,4 @@
+export * from "@pibot/botler-contract";
 export * from "@pibot/browser-contract";
 export * from "@pibot/computer-use-contract";
 export * from "@pibot/credentials-contract";

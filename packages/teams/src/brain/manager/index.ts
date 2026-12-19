@@ -41,8 +41,8 @@ export function registerPiManager(
         : {
             text: say(
               context.language,
-              "只有默认 Pi 在和用户的私聊里能用",
-              "Only the default Pi can use this, in its own chat with the person",
+              "只有默认 Botler 在和用户的私聊里能用",
+              "Only the default Botler can use this, in its own chat with the person",
             ),
             isError: true,
           };
@@ -55,8 +55,8 @@ export function registerPiManager(
         ...card,
         lead: say(
           language,
-          "这项申请来自 ACP 会话。请核对下方对象，再在 Pi Bot 内确认。",
-          "This request came from an ACP session. Review the details below and confirm in Pi Bot.",
+          "这项申请来自 ACP 会话。请核对下方对象，再在 Botler 内确认。",
+          "This request came from an ACP session. Review the details below and confirm in Botler.",
         ),
       };
     };

@@ -334,7 +334,7 @@ export async function runPromptTurn(context: PromptTurnContext): Promise<PromptT
     // app —
     // the message may quote provider text.
     if (runFailure)
-      throw new RequestError(-32603, `Pi Bot run failed: ${runFailure}`, { code: runFailure });
+      throw new RequestError(-32603, `Botler run failed: ${runFailure}`, { code: runFailure });
     return {
       stopReason: reason,
       ...(usageTotals ? { _meta: { "pibot/usage": usageTotals } } : {}),

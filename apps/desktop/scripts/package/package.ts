@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { type AfterPackContext, Arch, build, type Configuration, Platform } from "electron-builder";
+import { Arch, build, type Configuration, Platform } from "electron-builder";
 import { runAsNodeProblems } from "../../../../tools/dev/run-as-node-check.ts";
 import installLinuxLauncher from "./linux-launcher.mjs";
 import { notarizeDiskImage, notaryCredentials, refreshArtifactRecords } from "./mac-notarize.ts";
@@ -24,12 +24,9 @@ import { verifyNotarization } from "./verify-notarization.ts";
 import { verifyTargetPackage } from "./verify-target-package.ts";
 
 const args = process.argv.slice(2);
-// Declared before the top-level await below: packaging runs inside it and reads this.
-/** Same feed as electron-builder.yml `publish.url` and app-updater.ts `UPDATE_FEED_URL`. */
-const UPDATE_FEED_URL = "https://pibot.space/updates/";
 if (args.includes("--help")) {
   console.info(
-    "pnpm package [--mac|--win|--linux|--all] [--x64] [--arm64] [--dir|--dmg] [--release|--test] [--plan]\n--all selects all three platforms and both architectures. Default: test, host platform/architecture. Release output: dist/release/<platform>-<arch>. No publishing or app restart.\nSet PIBOT_DEVTOOLS=1 before pnpm package to include Development > Developer Tools in the packaged app. Set PIBOT_LOCAL_GMAIL=1 only for a private local build that includes the unshipped Gmail code. This does not open a remote debugging port.\nmacOS signing: PIBOT_SIGN_IDENTITY=adhoc for ad-hoc, a certificate SHA-1 or exact name to require that certificate; unset picks an Apple Development, then the local Pi Bot Dev certificate.\nmacOS notarization (--release only): set APPLE_API_KEY (path to the .p8), APPLE_API_KEY_ID and APPLE_API_ISSUER, or APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID, or APPLE_KEYCHAIN_PROFILE, with a Developer ID Application certificate in the keychain. Check afterwards: pnpm release:verify-mac.",
+    "pnpm package [--mac|--win|--linux|--all] [--x64] [--arm64] [--dir|--dmg] [--release|--test] [--plan]\n--all selects all three platforms and both architectures. Default: test, host platform/architecture. Release output: dist/release/<platform>-<arch>. No publishing or app restart.\nSet PIBOT_DEVTOOLS=1 before pnpm package to include Development > Developer Tools in the packaged app. Set PIBOT_LOCAL_GMAIL=1 only for a private local build that includes the unshipped Gmail code. This does not open a remote debugging port.\nmacOS signing: PIBOT_SIGN_IDENTITY=adhoc for ad-hoc, a certificate SHA-1 or exact name to require that certificate; unset picks an Apple Development, then the local Botler Dev certificate.\nmacOS notarization (--release only): set APPLE_API_KEY (path to the .p8), APPLE_API_KEY_ID and APPLE_API_ISSUER, or APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID, or APPLE_KEYCHAIN_PROFILE, with a Developer ID Application certificate in the keychain. Check afterwards: pnpm release:verify-mac.",
   );
 } else {
   const jobs = packageOptions(args);
@@ -37,7 +34,7 @@ if (args.includes("--help")) {
   else await packageTargets(jobs);
 }
 async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
-  // Option a: refuse to package while any code path still runs Pi Bot as Node.
+  // Option a: refuse to package while any code path still runs Botler as Node.
   const runAsNode = runAsNodeProblems();
   if (runAsNode.length)
     throw new Error(`ELECTRON_RUN_AS_NODE is still set:\n${runAsNode.join("\n")}`);
@@ -95,11 +92,16 @@ async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
   let identity: string | undefined;
   let identityName: string | undefined;
   if (process.platform === "darwin" && macJobs && process.env.PIBOT_SIGN_IDENTITY !== "adhoc") {
-    const { stdout } = await execute("/usr/bin/security", ["find-identity", "-p", "codesigning"], {
-      encoding: "utf8",
-      timeout: 30_000,
-      killSignal: "SIGKILL",
-    });
+    // The unfiltered list can put an expired certificate before its valid replacement.
+    const { stdout } = await execute(
+      "/usr/bin/security",
+      ["find-identity", "-v", "-p", "codesigning"],
+      {
+        encoding: "utf8",
+        timeout: 30_000,
+        killSignal: "SIGKILL",
+      },
+    );
     // An Apple Development certificate (free Personal Team in Xcode) carries a Team ID, so the
     // keychain recognises every rebuild and stops asking for the login password; the self-signed
     // "Pi Bot Dev" has none, so macOS partitions keychain access per build hash.
@@ -133,7 +135,7 @@ async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
       identityName = developerId[2];
     } else {
       const apple = valid('Apple Development: [^"]+');
-      const local = valid("Pi Bot Dev");
+      const local = valid("Botler Dev");
       identity = (apple ?? local)?.[1];
       identityName = (apple ?? local)?.[2];
     }
@@ -179,17 +181,17 @@ async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
       files: packageFiles(job.platform, job.arch),
       // Child entries and their dependencies run on the helper Node.
       asarUnpack: [...BASE_ASAR_UNPACK, ...childNodeUnpack(projectDir)],
-      artifactName: `PiBot-\${version}-\${os}-\${arch}${release ? "" : "-test"}.\${ext}`,
+      artifactName: `Botler-\${version}-\${os}-\${arch}${release ? "" : "-test"}.\${ext}`,
       extraMetadata: {
-        ...(job.platform === "win" ? { name: "pi-bot" } : {}),
-        pibotBuildMode: job.mode,
+        ...(job.platform === "win" ? { name: "botler" } : {}),
+        botlerBuildMode: job.mode,
       },
       mac: developerId
         ? {
             extendInfo: {
-              PiBotBuildMode: job.mode,
+              BotlerBuildMode: job.mode,
               NSAppleEventsUsageDescription:
-                "Pi Bot controls other apps only when a Bot operates the computer or uses a connection you enabled.",
+                "Botler controls other apps only when a Bot operates the computer or uses a connection you enabled.",
             },
             identity,
             hardenedRuntime: true,
@@ -203,7 +205,7 @@ async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
             signIgnore: ["/Contents/Resources/bin/node$"],
             notarize: true,
           }
-        : { extendInfo: { PiBotBuildMode: job.mode } },
+        : { extendInfo: { BotlerBuildMode: job.mode } },
       // Builder embeds the ASAR header hash in macOS Info.plist / Windows PE resources.
       disableAsarIntegrity: false,
       ...(native && existsSync(binary) ? { electronDist } : {}),
@@ -212,7 +214,6 @@ async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
       afterPack: async (context) => {
         await installLinuxLauncher(context);
         const { appOutDir } = context;
-        await ensureUpdateConfig(context);
         unpacked = appOutDir;
         application = packagedElectron(appOutDir, platform.nodeName);
         await configurePackageFuses(application, job.mode);
@@ -222,7 +223,7 @@ async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
       },
       afterSign: async ({ appOutDir }) => {
         if (job.platform === "mac") {
-          const app = join(appOutDir, "Pi Bot.app");
+          const app = join(appOutDir, "Botler.app");
           // Its own identifier and entitlements; then the bundle seal below covers it again.
           if (!developerId) await signNodeHelper(app, identity ?? "-", projectDir);
           if (developerId) console.info(`Signed and notarized ${app} with ${identityName}.`);
@@ -315,20 +316,6 @@ async function packageTargets(jobs: ReturnType<typeof packageOptions>) {
       );
     }
   }
-}
-
-/**
- * electron-builder's PublishManager skips app-update.yml for --dir targets on macOS and Windows;
- * emit the same generic feed config before signing and package checks. Its own afterPack
- * handler runs first, so real dmg/zip/nsis builds keep the generated file.
- */
-async function ensureUpdateConfig(context: AfterPackContext) {
-  const path = join(context.packager.getResourcesDir(context.appOutDir), "app-update.yml");
-  if (existsSync(path)) return;
-  await writeFile(
-    path,
-    `provider: generic\nurl: ${UPDATE_FEED_URL}\nupdaterCacheDirName: ${context.packager.appInfo.updaterCacheDirName}\n`,
-  );
 }
 
 /** A valid code-signing identity from `security find-identity` output, by SHA-1 or exact name. */

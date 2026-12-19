@@ -36,23 +36,23 @@ export type ParsedCommand =
   | { kind: "acp-attach" }
   | { kind: "invalid"; message: string };
 
-export const USAGE = `pibot — headless Pi Bot
+export const USAGE = `botler — headless Botler
 
 用法 / Usage:
-  pibot brain serve --data <dir> [--name <host>]
-  pibot brain setup [--data <dir>] [--lang zh|en]
-  pibot brain pair|status|devices|revoke <device> [--data <dir>]
-  pibot run --data <dir> --message <text> [--bot <id|name>] [--new-topic] [--json] [--timeout <seconds>]
-  pibot mcp --data <dir> [--timeout <seconds>] [--base-url <url> --model <id> --api <kind> --context-window <tokens>]
-  pibot acp [--data <dir>] [--timeout <seconds>] [--base-url <url> --model <id> --api <kind> --context-window <tokens>]
+  botler brain serve --data <dir> [--name <host>]
+  botler brain setup [--data <dir>] [--lang zh|en]
+  botler brain pair|status|devices|revoke <device> [--data <dir>]
+  botler run --data <dir> --message <text> [--bot <id|name>] [--new-topic] [--json] [--timeout <seconds>]
+  botler mcp --data <dir> [--timeout <seconds>] [--base-url <url> --model <id> --api <kind> --context-window <tokens>]
+  botler acp [--data <dir>] [--timeout <seconds>] [--base-url <url> --model <id> --api <kind> --context-window <tokens>]
   MCP: stdio only; list_bots / send_message. 仅显式启动，不监听网络端口。
   ACP: without --data, attach to the running desktop app; --data starts a standalone brain.
        不带 --data 接入正在运行的桌面应用；带 --data 保持独占模式。
   配置假模型 / point at a compatible endpoint:
-  pibot run --data <dir> --message <text> --base-url <url> --model <id> [--api <kind>] [--context-window <tokens>]
+  botler run --data <dir> --message <text> --base-url <url> --model <id> [--api <kind>] [--context-window <tokens>]
 
   端点密钥只从环境变量读取 / the endpoint key is read from PIBOT_API_KEY only:
-  PIBOT_API_KEY=... pibot run --data <dir> --message <text> --base-url <url> --model <id>
+  PIBOT_API_KEY=... botler run --data <dir> --message <text> --base-url <url> --model <id>
 
   数据目录属于本工具独占使用：不要把正在运行的桌面应用的数据目录交给它。
   The data directory must belong to this process alone; never point it at the running app's data.

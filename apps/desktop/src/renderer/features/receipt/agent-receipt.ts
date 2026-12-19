@@ -13,7 +13,7 @@ const money = (value: Money) =>
     : `${value.amount.toFixed(2)} ${value.currency}`;
 
 /**
- * Maintainers 2026-11-14: an agent turn's receipt says what the agent really reported. Pi Bot made
+ * Maintainers 2026-11-14: an agent turn's receipt says what the agent really reported. Botler made
  * no model call of its own in that turn, so its cost line ("cost unknown") is replaced by the
  * agent's own figures, and whatever the agent did not report reads "Not reported by <agent>",
  * never zero.
@@ -60,7 +60,7 @@ export function agentReceiptChips(facts: AgentTurnFacts, t: T): ReceiptChip[] {
   return chips;
 }
 
-/** The details section that replaces Pi Bot's own cost section for an agent turn. */
+/** The details section that replaces Botler's own cost section for an agent turn. */
 export function agentReceiptSection(facts: AgentTurnFacts, t: T): ReceiptSection {
   const missing = new Set(facts.notReported);
   const notReported = t("externalAgents.receipt.notReported", { name: facts.name });

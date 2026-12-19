@@ -60,11 +60,11 @@ export function oauthStore(ports: AgentAuthPorts): CredentialStore {
 
 export function cloudAuth(ports: AgentAuthPorts, id: string): ApiKeyAuth {
   return {
-    name: "Pi Bot cloud credential",
+    name: "Botler cloud credential",
     async check({ signal }) {
       signal.throwIfAborted();
       return ports.mode(id) === "cloud" && ports.has(id)
-        ? { type: "api_key", source: "Pi Bot" }
+        ? { type: "api_key", source: "Botler" }
         : undefined;
     },
     async resolve({ signal }) {
@@ -91,6 +91,6 @@ export function cloudAuthResult(material: CloudMaterial) {
           ? { apiKey: material.apiKey }
           : {},
     env: material.env,
-    source: "Pi Bot",
+    source: "Botler",
   };
 }

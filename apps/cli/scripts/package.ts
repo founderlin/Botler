@@ -56,7 +56,7 @@ async function packageTarget(targetArch: "x64" | "arm64") {
   const target = { platform: "linux" as const, arch: targetArch };
   const temporary = await mkdtemp(join(tmpdir(), "pibot-resident-"));
   const directory = join(output, `linux-${targetArch}`);
-  const tarball = join(output, `PiBot-Resident-${version}-linux-${targetArch}.tar.gz`);
+  const tarball = join(output, `Botler-Resident-${version}-linux-${targetArch}.tar.gz`);
   await rm(directory, { recursive: true, force: true });
   await rm(tarball, { force: true });
   try {

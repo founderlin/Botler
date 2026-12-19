@@ -150,7 +150,7 @@ export function EvidenceScreenshot({
       try {
         const link = document.createElement("a");
         link.href = url;
-        link.download = "pibot-evidence-redacted.png";
+        link.download = "botler-evidence-redacted.png";
         link.click();
       } finally {
         URL.revokeObjectURL(url);

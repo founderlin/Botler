@@ -50,7 +50,7 @@ export const RunReceipt = memo(function RunReceipt({
   agent,
   onStoppedChange,
 }: {
-  /** An external agent's turn; its own figures replace Pi Bot's cost and approval count. */
+  /** An external agent's turn; its own figures replace Botler's cost and approval count. */
   agent?: AgentTurnFacts;
   runId: string;
   /** Under a reply: shown only when this message is the run's own reply. */
@@ -97,7 +97,7 @@ export const RunReceipt = memo(function RunReceipt({
     ? [
         ...ownSections
           .filter((section) => section.id !== "cost")
-          // Pi Bot's records do not see the agent's own steps: "only replied" would be false.
+          // Botler's records do not see the agent's own steps: "only replied" would be false.
           .map((section) =>
             agent.steps
               ? { ...section, rows: section.rows.filter((row) => row.value !== quiet) }

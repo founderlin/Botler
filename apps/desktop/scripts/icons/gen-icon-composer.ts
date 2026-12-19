@@ -7,10 +7,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Resvg } from "@resvg/resvg-js";
-import { faceSvg, readLogoSource } from "./logo-source.ts";
+import { renderHat } from "./logo-source.ts";
 
-const logo = readLogoSource();
 const output = fileURLToPath(new URL("../../build/icon.icon/", import.meta.url));
 rmSync(output, { recursive: true, force: true });
 mkdirSync(join(output, "Assets"), { recursive: true });
@@ -22,16 +20,12 @@ const srgb = (hex: string) =>
 
 // The face on the full transparent canvas, as in the full-bleed square the app shipped with
 // before. A PNG, because Icon Composer crops an SVG layer's stroke ends to the path bounds.
-const face = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">${faceSvg(logo.paths, logo.ink, logo.faceWidth)}</svg>`;
-writeFileSync(
-  join(output, "Assets", "face.png"),
-  new Resvg(face, { font: { loadSystemFonts: false } }).render().asPng(),
-);
+writeFileSync(join(output, "Assets", "face.png"), renderHat(1024));
 writeFileSync(
   join(output, "icon.json"),
   `${JSON.stringify(
     {
-      fill: { solid: srgb(logo.fill) },
+      fill: { solid: srgb("#fcfbf9") },
       groups: [
         {
           // Solid white eyes, as on the old icon: no glass or translucency on the face.

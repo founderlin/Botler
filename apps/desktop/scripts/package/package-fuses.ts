@@ -5,11 +5,11 @@ import { FuseV1Options, FuseVersion, flipFuses, getCurrentFuseWire } from "@elec
 import type { PackageMode } from "./package-options.ts";
 
 export function packagedElectron(directory: string, platform: string) {
-  if (platform === "linux" && existsSync(join(directory, "pi-bot-bin")))
-    return join(directory, "pi-bot-bin");
+  if (platform === "linux" && existsSync(join(directory, "botler-bin")))
+    return join(directory, "botler-bin");
   return join(
     directory,
-    platform === "darwin" ? "Pi Bot.app" : platform === "win32" ? "Pi Bot.exe" : "pi-bot",
+    platform === "darwin" ? "Botler.app" : platform === "win32" ? "Botler.exe" : "botler",
   );
 }
 

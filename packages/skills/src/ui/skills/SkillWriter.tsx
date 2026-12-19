@@ -31,7 +31,7 @@ export function SkillWriter({
   const attempt = useRef<{ key: string; requestId: string } | undefined>(undefined);
   const [copyFailed, setCopyFailed] = useState<{ saved: string; bot: string }>();
   useEffect(() => busy(task.busy), [busy, task.busy]);
-  const botName = (id: string | undefined) => bots.find((bot) => bot.id === id)?.name ?? "Pi";
+  const botName = (id: string | undefined) => bots.find((bot) => bot.id === id)?.name ?? "Botler";
   const active = bots.filter((bot) => !bot.archivedAt);
   const keeper = (active.find((bot) => bot.isMain) ?? active[0])?.id;
   const save = async (document: SkillDocument, files?: SkillFileChange[]) => {

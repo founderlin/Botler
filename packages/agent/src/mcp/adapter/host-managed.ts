@@ -547,7 +547,7 @@ export function createHostManagedMcpAdapter(
       const published = publishCatalog();
       if (!published.ok) {
         throw new Error(
-          `Host-managed MCP tools "${published.owner.server}/${published.owner.definition.name}" and "${published.duplicate.server}/${published.duplicate.definition.name}" both map to Pi Bot tool "${published.owner.toolName}"`,
+          `Host-managed MCP tools "${published.owner.server}/${published.owner.definition.name}" and "${published.duplicate.server}/${published.duplicate.definition.name}" both map to Botler tool "${published.owner.toolName}"`,
         );
       }
       if (closed) throw new Error("Host-managed MCP adapter closed before it was ready");

@@ -132,7 +132,7 @@ export class LoginFlow {
           !clientId ||
           // A first registration introduces Pi Bot; a re-sign-in uses the issued ID without a hint.
           (firstRegistration
-            ? url.searchParams.get("agent_name_hint") !== "Pi Bot"
+            ? url.searchParams.get("agent_name_hint") !== "Botler"
             : url.searchParams.has("agent_name_hint")) ||
           callback.protocol !== "http:" ||
           callback.hostname !== "127.0.0.1" ||

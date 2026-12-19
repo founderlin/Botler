@@ -26,11 +26,6 @@ export function installAppMenu(
           click: () => navigate({ view: "about" }),
         },
         {
-          label: t("appMenu.updates"),
-          enabled: navigationReady,
-          click: () => navigate({ view: "updates" }),
-        },
-        {
           label: `${t("settings.title")}…`,
           accelerator: "CmdOrCtrl+,",
           enabled: navigationReady,

@@ -18,12 +18,12 @@
       "en": "Read your Douyin videos, their text and your favourites with Douyin's official program"
     },
     "outsideSandboxNotice": {
-      "zh": "抖音官方程序在沙箱里无法登录，会在沙箱外以你的身份运行，且不经过网络过滤代理，程序会直接联网。Pi Bot 会固定版本、每次运行前校验，并记录每次运行。",
-      "en": "Douyin's official program cannot sign in inside the sandbox, so it runs outside the sandbox as you and connects to the internet directly without a network filter proxy. Pi Bot pins the version, verifies it before every run, and records every run."
+      "zh": "抖音官方程序在沙箱里无法登录，会在沙箱外以你的身份运行，且不经过网络过滤代理，程序会直接联网。Botler 会固定版本、每次运行前校验，并记录每次运行。",
+      "en": "Douyin's official program cannot sign in inside the sandbox, so it runs outside the sandbox as you and connects to the internet directly without a network filter proxy. Botler pins the version, verifies it before every run, and records every run."
     },
     "privacyNotice": {
-      "zh": "登录和续期时，字节跳动的设备 SDK 会采集这台电脑的设备信息并发送给字节跳动（Pi Bot 已关闭事件上报，但仍可能向 bytetsd-router.byted.org 发送指标）。",
-      "en": "During sign-in and token refresh, ByteDance's device SDK collects information about this computer and sends it to ByteDance (Pi Bot disables event reporting, though metrics may still be sent to bytetsd-router.byted.org)."
+      "zh": "登录和续期时，字节跳动的设备 SDK 会采集这台电脑的设备信息并发送给字节跳动（Botler 已关闭事件上报，但仍可能向 bytetsd-router.byted.org 发送指标）。",
+      "en": "During sign-in and token refresh, ByteDance's device SDK collects information about this computer and sends it to ByteDance (Botler disables event reporting, though metrics may still be sent to bytetsd-router.byted.org)."
     },
     "modes": [
       {
@@ -39,8 +39,8 @@
           "en": "Uses the Douyin Open Platform's official command-line program (by ByteDance, closed source). After you scan the QR code in connection details, it reads your videos, their text and your favourites. The current official version cannot publish, comment or send messages; when future versions add them, they will be enabled by default and always show the final draft for your confirmation before sending."
         },
         "help": {
-          "zh": "点「连接」后，Pi Bot 会从 lf-aihub.douyinpic.com 下载固定的 1.0.12 版，核对内置校验值后放在 Pi Bot 自己的文件夹里并设为只读，每次运行前再核对。官方程序会直接联网（不经网络过滤代理），联系 open.douyin.com（业务接口与版本检查）和 api.amemv.com（扫码登录与续期）；Pi Bot 已关闭事件上报（mcs.zijieapi.com），但程序仍可能联系 bytetsd-router.byted.org 发送指标。登录信息存在系统钥匙串（Windows：系统加密存储），Pi Bot 拿不到。你可以随时在连接详情里退出登录或删除程序。",
-          "en": "After you click Connect, Pi Bot downloads pinned version 1.0.12 from lf-aihub.douyinpic.com, verifies its built-in checksum, keeps it read-only in Pi Bot's own folder and checks it again before every run. The official program connects directly without a network filter proxy to open.douyin.com (API and version checks) and api.amemv.com (QR sign-in and token refresh); Pi Bot disables event reporting (mcs.zijieapi.com), though the program may still contact bytetsd-router.byted.org for metrics. Sign-in stays in the system Keychain (Windows: encrypted system storage), where Pi Bot cannot read it. You can sign out or delete the program at any time in connection details."
+          "zh": "点「连接」后，Botler 会从 lf-aihub.douyinpic.com 下载固定的 1.0.12 版，核对内置校验值后放在 Botler 自己的文件夹里并设为只读，每次运行前再核对。官方程序会直接联网（不经网络过滤代理），联系 open.douyin.com（业务接口与版本检查）和 api.amemv.com（扫码登录与续期）；Botler 已关闭事件上报（mcs.zijieapi.com），但程序仍可能联系 bytetsd-router.byted.org 发送指标。登录信息存在系统钥匙串（Windows：系统加密存储），Botler 拿不到。你可以随时在连接详情里退出登录或删除程序。",
+          "en": "After you click Connect, Botler downloads pinned version 1.0.12 from lf-aihub.douyinpic.com, verifies its built-in checksum, keeps it read-only in Botler's own folder and checks it again before every run. The official program connects directly without a network filter proxy to open.douyin.com (API and version checks) and api.amemv.com (QR sign-in and token refresh); Botler disables event reporting (mcs.zijieapi.com), though the program may still contact bytetsd-router.byted.org for metrics. Sign-in stays in the system Keychain (Windows: encrypted system storage), where Botler cannot read it. You can sign out or delete the program at any time in connection details."
         },
         "documentationUrl": "https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md"
       }
@@ -103,8 +103,8 @@
         "en": "List the videos you saved to Favourites"
       },
       "douyin_disconnect": {
-        "zh": "退出抖音登录并删除 Pi Bot 下载的程序",
-        "en": "Sign out of Douyin and delete the program Pi Bot downloaded"
+        "zh": "退出抖音登录并删除 Botler 下载的程序",
+        "en": "Sign out of Douyin and delete the program Botler downloaded"
       }
     }
   }

@@ -96,7 +96,7 @@ export async function fetchImage(
           dispatcher: agent,
           redirect: "manual",
           credentials: "omit",
-          headers: { "User-Agent": "Pi Bot/0.0.0 (image_load)", Accept: "image/*" },
+          headers: { "User-Agent": "Botler/0.0.0 (image_load)", Accept: "image/*" },
         }),
         signal,
       );

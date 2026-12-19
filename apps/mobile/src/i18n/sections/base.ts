@@ -32,13 +32,13 @@ export const baseZh = {
   invalid: "输入无效或二维码已失效",
   outboxFull: "待发队列已满，请等待消息发送后再试",
   actionsOffline: "电脑离线，这个操作不会排队",
-  unsupported: "电脑上的 Pi Bot 还不支持这个操作，请先更新电脑端",
+  unsupported: "电脑上的 Botler 还不支持这个操作，请先更新电脑端",
   forgetFailed: "本机资料未完全删除，请重试解除配对",
   denied: "未获得权限或本机验证没有通过",
   unlockUnavailable:
     "这台手机没有设置锁屏密码，也没有录入面容或指纹，无法验证身份，操作没有执行。请先在系统设置里设置锁屏密码",
   unlockLocked: "验证失败次数过多，请稍后再试，或先用锁屏密码解锁手机",
-  notifyDenied: "通知权限被关闭，请在系统设置里允许 Pi Bot 发送通知",
+  notifyDenied: "通知权限被关闭，请在系统设置里允许 Botler 发送通知",
   nativeUnavailable: "手机的系统功能暂时不可用，请重试",
   pushUnavailable: "推送尚未配置或当前设备不支持",
   invalidTime: "请选择未来的时间",
@@ -101,7 +101,7 @@ export const baseEn: Record<keyof typeof baseZh, string> = {
   invalid: "Invalid input or expired pairing code",
   outboxFull: "Outbox full. Wait for pending messages to send",
   actionsOffline: "Computer offline. This action is not queued",
-  unsupported: "Pi Bot on your computer does not support this yet. Update it first",
+  unsupported: "Botler on your computer does not support this yet. Update it first",
   forgetFailed: "Local removal is incomplete. Retry unpairing",
   denied: "Permission denied or verification failed",
   unlockUnavailable:
@@ -109,7 +109,7 @@ export const baseEn: Record<keyof typeof baseZh, string> = {
   unlockLocked:
     "Too many failed attempts. Try again later, or unlock the phone with its passcode first",
   notifyDenied:
-    "Notifications are turned off. Allow Pi Bot to send notifications in system settings",
+    "Notifications are turned off. Allow Botler to send notifications in system settings",
   nativeUnavailable: "A phone system feature is unavailable right now. Try again",
   pushUnavailable: "Push is not configured or unavailable on this device",
   invalidTime: "Choose a time in the future",

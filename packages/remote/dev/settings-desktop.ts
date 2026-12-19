@@ -123,7 +123,7 @@ export async function startSettingsDesktop() {
         receipts,
         signal: lifetime.signal,
         active: () => lifetime.signal.throwIfAborted(),
-        self: () => ({ desktopId, desktopName: "Pi Bot", deviceId, deviceName: "Probe phone" }),
+        self: () => ({ desktopId, desktopName: "Botler", deviceId, deviceName: "Probe phone" }),
         update: async () => ({ ok: true as const }),
         // The settings probe never opens the Bot browser; no browser port is registered.
         browser: new PhoneBrowser({

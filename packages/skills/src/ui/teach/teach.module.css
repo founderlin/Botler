@@ -571,14 +571,7 @@
   --accent-fill: var(--avatar-violet);
   --accent-knob: var(--on-tone);
   --accent-ink: var(--ink-violet);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--avatar-violet) 13%, transparent),
-      transparent 240px
-    )
-    no-repeat,
-    var(--bg);
+  background: var(--paper-card);
 }
 .head {
   border-bottom: 0;

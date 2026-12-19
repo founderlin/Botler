@@ -1,4 +1,4 @@
-// Phone data the computer's Bots can read, and sharing into Pi Bot.
+// Phone data the computer's Bots can read, and sharing into Botler.
 export const phoneDataZh = {
   phoneDataTitle: "电脑可读取的手机数据",
   phoneDataNotificationsGranted: "已获系统授权。Bot 只能读到当前显示在通知栏里的通知。",
@@ -16,11 +16,11 @@ export const phoneDataZh = {
   phoneDataAdapterMissing: "此设备或此版本不支持；系统授权或控制端开关不会启用它。",
   phoneDataEntryHint: "照片和视频、短信验证码；默认都关闭",
   phoneDataLead:
-    "这里只设置电脑「{name}」对应的手机本地开关。读取还需控制端开启该能力并完成本次连接确认，以及手机系统授权。Pi Bot 在后台 30 秒后断开；每次读取都记在下面。",
+    "这里只设置电脑「{name}」对应的手机本地开关。读取还需控制端开启该能力并完成本次连接确认，以及手机系统授权。Botler 在后台 30 秒后断开；每次读取都记在下面。",
   phoneDataMedia: "照片和视频",
   phoneDataMediaHint: "Bot 可列出拍摄时间、尺寸，查看缩小后的照片或视频封面；不含位置坐标。",
   phoneDataLimited: "只开放了你选的照片，Bot 只能看到这些。可以随时选择更多。",
-  phoneDataDenied: "系统没有允许 Pi Bot 访问照片，请到系统设置中允许。",
+  phoneDataDenied: "系统没有允许 Botler 访问照片，请到系统设置中允许。",
   phoneDataSms: "短信验证码",
   phoneDataSmsHint:
     "收到验证码短信时，系统会先问你是否允许交出这一条；Bot 只拿到验证码和发件号码后四位。",
@@ -41,7 +41,7 @@ export const phoneDataZh = {
   phoneDataNoComputer: "先配对一台电脑",
   pushNeedsAppleAccount:
     "iPhone 后台推送需要付费的 Apple 开发者账号（这个版本未开启）；打开 App 时照常提醒",
-  shareTitle: "分享到 Pi Bot",
+  shareTitle: "分享到 Botler",
   shareTo: "发送到",
   shareNote: "加一句话（可选）",
   shareSend: "发送",
@@ -82,7 +82,7 @@ export const phoneDataEn: Record<keyof typeof phoneDataZh, string> = {
     "Bots can list when and how large items are, and view a downscaled photo or video cover. Never location coordinates.",
   phoneDataLimited:
     "Only the photos you picked are shared; Bots see just those. You can add more any time.",
-  phoneDataDenied: "Pi Bot is not allowed to access photos. Allow it in system Settings.",
+  phoneDataDenied: "Botler is not allowed to access photos. Allow it in system Settings.",
   phoneDataSms: "SMS verification codes",
   phoneDataSmsHint:
     "When a code message arrives, the system asks whether to hand over that one message; Bots get only the code and the sender's last four digits.",
@@ -103,7 +103,7 @@ export const phoneDataEn: Record<keyof typeof phoneDataZh, string> = {
   phoneDataNoComputer: "Pair a computer first",
   pushNeedsAppleAccount:
     "iPhone background push needs a paid Apple developer account (off in this build). Alerts still show while the app is open",
-  shareTitle: "Share to Pi Bot",
+  shareTitle: "Share to Botler",
   shareTo: "Send to",
   shareNote: "Add a note (optional)",
   shareSend: "Send",

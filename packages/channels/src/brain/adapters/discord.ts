@@ -417,7 +417,7 @@ export function discordAdapter(config: DiscordAdapterConfig = {}): ChannelAdapte
         // Discord native commands are shared globally (or by guild), never personal to one
         // conversation/sender. Don't publish one person's Bot-specific commands to other users.
         const reserved = commands
-          .filter((c) => ["switch", "pi", "help"].includes(c.name))
+          .filter((c) => ["switch", "botler", "help"].includes(c.name))
           .map((c) => ({
             name: c.name,
             description: (c.description || c.name).slice(0, 100),
@@ -466,7 +466,7 @@ export function discordAdapter(config: DiscordAdapterConfig = {}): ChannelAdapte
             const own = list.data.find(
               (wh) =>
                 wh.token &&
-                (wh.user?.id === botUserId || wh.application_id === appId || wh.name === "Pi Bot"),
+                (wh.user?.id === botUserId || wh.application_id === appId || wh.name === "Botler"),
             );
             if (own?.token) {
               const found = { id: own.id, token: own.token };
@@ -478,7 +478,7 @@ export function discordAdapter(config: DiscordAdapterConfig = {}): ChannelAdapte
             await restCall(
               "POST",
               `/api/v10/channels/${channelId}/webhooks`,
-              { name: "Pi Bot" },
+              { name: "Botler" },
               reqSignal,
             ),
           );

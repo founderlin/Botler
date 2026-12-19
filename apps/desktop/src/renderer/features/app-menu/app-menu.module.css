@@ -97,11 +97,7 @@
 }
 /* The dialog's colour washes its top; the title leads with the same tile as the menu. */
 .dialog.dialog[style] {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--dialog-c) 14%, transparent),
-    transparent 160px
-  );
+  background-image: none;
   background-repeat: no-repeat;
 }
 .header {
@@ -335,11 +331,7 @@
 }
 .dialog.dialog[data-app-dialog="conversation-import"] {
   width: min(824px, calc(100vw - 32px));
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--avatar-orange) 14%, transparent),
-    transparent 240px
-  );
+  background-image: none;
 }
 .dialog.dialog[open][data-app-dialog="conversation-import"] {
   display: flex;
@@ -432,11 +424,7 @@
 .sortCard.sortCard {
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--avatar-pink) 12%, var(--card)),
-    var(--card)
-  );
+  background: var(--paper-card);
   box-shadow: var(--shadow-soft);
 }
 /* The lead sentence sits between the mark and the button (chat m-aboutyou). */
@@ -529,4 +517,15 @@
 .semanticCard .semanticCopy p {
   margin: 4px 0 0;
   color: var(--text2);
+}
+
+.profileIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  background: var(--paper-soft);
+  border: 1px solid var(--paper-edge);
+  border-radius: 50%;
+  color: var(--paper-muted);
+  box-sizing: border-box;
 }

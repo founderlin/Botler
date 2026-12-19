@@ -256,7 +256,7 @@ export async function fetchCheckTarget(
           redirect: "manual",
           credentials: "omit",
           headers: {
-            "User-Agent": "Pi Bot/0.0.0 (web_fetch)",
+            "User-Agent": "Botler/0.0.0 (web_fetch)",
             Accept: acceptHeader(options.mode),
           },
         };

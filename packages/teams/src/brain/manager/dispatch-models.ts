@@ -132,7 +132,7 @@ export function recordDispatchModels(
       botId: bot.id,
       runId: piRunId,
       kind: "pi.dispatch_model",
-      summary: "Pi selected a dispatch model / Pi 已选择派发模型",
+      summary: "Botler selected a dispatch model / Botler 已选择派发模型",
       detail: {
         actor: "automatic",
         reasonCode: "selected",

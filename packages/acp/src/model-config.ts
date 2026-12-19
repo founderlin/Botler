@@ -82,7 +82,7 @@ export function extraConfig(
       offered.unshift({ value: current, name: current || "Not set" });
     extra.push({
       id: DEFAULT_MODEL_CONFIG_ID,
-      name: "Pi Bot default model",
+      name: "Botler default model",
       category: "_pibot_default_model",
       type: "select",
       currentValue: current,
@@ -120,7 +120,7 @@ export function modelConfig(
   const offered = options.map(({ value, name }) => ({ value, name }));
   // A Bot on the app's default model has no own choice; show that instead of a wrong pick.
   if (!options.some((option) => option.value === current))
-    offered.unshift({ value: current, name: current ? current : "Pi Bot default" });
+    offered.unshift({ value: current, name: current ? current : "Botler default" });
   return [
     {
       id: MODEL_CONFIG_ID,
