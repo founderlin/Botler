@@ -1,5 +1,6 @@
 // Executes bounded model requests for work outside the chat turn.
 import { getSupportedThinkingLevels } from "@earendil-works/pi-ai/models";
+import { isChatGPTPlanProvider } from "@pibot/protocol-base/provider-catalog";
 import { AgentError, mapAgentError } from "../../core/errors.ts";
 import type { AgentRuntime } from "../../core/types.ts";
 import { commitDraftInstruction, parseCommitDraft } from "../commit-draft.ts";
@@ -40,13 +41,21 @@ export function createAuxiliaryOperations({
             textTokens(request.text) +
             Math.min(candidate.maxTokens, 1536) <
           candidate.contextWindow;
-        const model = await auxiliaryModel(
-          runtime,
-          request.model,
-          "structured_draft",
-          signal,
-          fits,
+        // Botler drafts are billed to the explicitly selected plan. The general
+        // auxiliary selector can silently prefer a configured API-key provider.
+        const { provider, id } = request.model;
+        const auth = context.deps.auth;
+        if (
+          !isChatGPTPlanProvider(provider) ||
+          auth?.mode(provider) !== "oauth" ||
+          !auth.has(provider)
+        )
+          throw new AgentError("auth_failed");
+        const model = (await runtime.getAvailable(provider, { signal })).find(
+          (entry) => entry.provider === provider && entry.id === id,
         );
+        if (!model) throw new AgentError("no_model");
+        if (!(await runtime.getAuth(model, { signal }))) throw new AgentError("auth_failed");
         signal.throwIfAborted();
         if (!fits(model)) throw new AgentError("context_too_large");
         const result = await runtime.completeSimple(
@@ -64,7 +73,17 @@ export function createAuxiliaryOperations({
           },
         );
         signal.throwIfAborted();
-        if (result.stopReason !== "stop") throw new AgentError("provider_error");
+        if (result.stopReason !== "stop") {
+          const message = result.errorMessage ?? "";
+          const code = mapAgentError({ message });
+          throw new AgentError(
+            /ChatGPT usage limit|usage_not_included/i.test(message)
+              ? "quota_exhausted"
+              : code === "internal"
+                ? "provider_error"
+                : code,
+          );
+        }
         const text = result.content
           .flatMap((part) => (part.type === "text" ? [part.text] : []))
           .join("")
