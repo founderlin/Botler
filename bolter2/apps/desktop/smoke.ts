@@ -29,8 +29,8 @@ export async function verify(window: BrowserWindow, dir: string) {
   };
   await wait("[data-id=composer]");
   await js('document.querySelector(".logo img").decode()');
-  if (!(await js('document.querySelector(".logo img")?.naturalWidth===1024')))
-    throw Error("Historic avatar missing");
+  if (!(await js('document.querySelector(".logo img")?.naturalWidth===384')))
+    throw Error("Blue top-hat avatar missing");
   await capture("preview");
   await click("[data-id=checkMine]");
   if (await js('document.querySelectorAll("[data-kind=task]").length!==1'))

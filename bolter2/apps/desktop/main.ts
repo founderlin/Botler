@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { app, BrowserWindow, ipcMain, Menu, session } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, session } from "electron";
 
 import { registerBundledLogin } from "../../packages/agent/index.ts";
 import { Store } from "../../packages/core/store.ts";
@@ -38,6 +38,11 @@ else {
       session.defaultSession.setPermissionRequestHandler((_web, _permission, cb) => cb(false));
       session.defaultSession.setPermissionCheckHandler(() => false);
       const mac = process.platform === "darwin";
+      if (mac) {
+        const tile = nativeImage.createFromPath(join(import.meta.dirname, "dock.png"));
+        if (smoke && tile.getSize().width !== 1024) throw Error("Missing Dock tile");
+        if (!smoke && !tile.isEmpty()) app.dock?.setIcon(tile);
+      }
       Menu.setApplicationMenu(
         mac
           ? Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }, { role: "windowMenu" }])

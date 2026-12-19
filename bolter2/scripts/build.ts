@@ -1,5 +1,6 @@
-import { cp, mkdir } from "node:fs/promises";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { dockTile } from "./dock-tile.ts";
 
 await mkdir("dist", { recursive: true });
 const desktop = "apps/desktop/";
@@ -35,6 +36,7 @@ await Promise.all([
     outfile: "dist/view.js",
   }),
   cp("assets/avatar.png", "dist/avatar.png"),
+  writeFile("dist/dock.png", dockTile(await readFile("assets/icon.icns"))),
   cp(`${desktop}index.html`, "dist/index.html"),
   cp("packages/agent/prompts", "dist/prompts", { recursive: true }),
 ]);

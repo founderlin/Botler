@@ -52,7 +52,7 @@ import "../../packages/ui/theme.css";
 import "./style.css";
 
 function Logo() {
-  return <img src="./avatar.png" width="30" height="30" alt="" />;
+  return <img src="./avatar.png" width="40" height="40" alt="" />;
 }
 function Meta({ label, children }: { label: string; children: ReactNode }) {
   return (
