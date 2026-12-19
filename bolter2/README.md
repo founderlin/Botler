@@ -14,6 +14,7 @@
 
 ## 连接真实飞书
 
+- **查看处理进度**。项目群内 @ 机器人，或本人私聊发送「对历史对话内容进行总结」。检查原消息上是否出现打字表情。查询超过 1.2 秒时会看到一张进度卡，结果会替换卡片里的提示，表情会被移除。快速查询如「任务」直接答复。若没有表情，核对应用身份的 [`im:message.reactions:write_only`](https://open.feishu.cn/document/server-docs/im-v1/message-reaction/create) 是否已开通并发布。缺少该权限不影响答复。进度提示使用[可更新的飞书卡片](https://open.feishu.cn/document/server-docs/im-v1/message-card/patch)，不修改会话顶部的原生输入状态。私聊明确指定群里回答时，只在原消息上加表情，群里直接发结果。
 - 准备企业自建应用，启用机器人、长连接，订阅消息事件 `im.message.receive_v1` 和卡片回调 `card.action.trigger`。发布后把机器人加入要管理的各个项目群。避免旧版与本版同时消费同一个应用的长连接事件。
 - 应用身份需开通 `im:message.p2p_msg:readonly`、`im:message.group_at_msg:readonly`、`im:message:send_as_bot`、`im:chat:read`、`im:chat.members:read`。若已有「查看群信息」和「查看群成员」，核对这两项都已为应用身份开通并发布。读取可见群历史还需要 `im:message:readonly`、`im:message.group_msg`。权限不足可在私聊直接粘贴文本。参见[飞书历史消息接口](https://open.feishu.cn/document/server-docs/im-v1/message/list)。
 - 点左下角「应用连接 → 飞书」。在「飞书权限与事件」里可以复制基础权限清单，按需选择含群历史的清单。在飞书开放平台以应用身份导入。填 App ID，复制 App Secret 后点「粘贴密钥并连接」。密钥由本机读取并通过系统安全存储加密，请勿发到聊天或粘到应用 ID 输入框。复制其他内容覆盖剪贴板。密钥无法读取或失效时不会保存新配置。

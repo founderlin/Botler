@@ -1,6 +1,11 @@
 import type { Fault, Status, Transition } from "../protocol/index.ts";
 export const zh = {
   general: "通用",
+  typing: "正在输入…",
+  reading: "正在整理群聊…",
+  counting: "正在统计发言…",
+  extracting: "正在整理草稿…",
+  interrupted: "上次处理已中断，请重新提问。",
   noDrafts: "这段讨论里没有明确的任务或决定。",
   resume: "继续核对",
   finish: "完成核对",
@@ -154,7 +159,8 @@ export const zh = {
   checkHint: "只核对机器人身份和已绑定的群成员，不发消息。",
   guide: "飞书权限与事件",
   console: "开放平台",
-  guideText: "在企业自建应用中启用机器人，批量导入应用身份权限。需要整理群历史时再选含历史的权限。",
+  guideText:
+    "启用机器人，导入应用身份权限。表情反馈使用 im:message.reactions:write_only，未开通时仍可回复。需要整理讨论时再选含群历史的权限。",
   guideEvents:
     "保持 Bolter 连接，选择长连接，订阅消息事件 im.message.receive_v1 和卡片回调 card.action.trigger。发布后把机器人加入项目群。",
   permissions: "复制基础权限",
@@ -247,6 +253,11 @@ export const zh = {
 };
 export const en: typeof zh = {
   general: "General",
+  typing: "Typing…",
+  reading: "Reviewing the discussion…",
+  counting: "Counting participants…",
+  extracting: "Preparing drafts…",
+  interrupted: "Processing was interrupted. Please ask again.",
   noDrafts: "No clear tasks or decisions in this discussion.",
   resume: "Resume review",
   finish: "Finish review",
@@ -406,7 +417,7 @@ export const en: typeof zh = {
   guide: "Feishu permissions and events",
   console: "Open console",
   guideText:
-    "Enable the bot in your internal app. Import app permissions. Include history only if you need group summaries.",
+    "Enable the bot and import app permissions. Reactions use im:message.reactions:write_only. Replies work without it. Include history for group summaries.",
   guideEvents:
     "Keep Bolter connected. Use a long connection for im.message.receive_v1 events and card.action.trigger callbacks. Publish, then add the bot to your group.",
   permissions: "Copy permissions",

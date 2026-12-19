@@ -4,6 +4,7 @@ const baseScopes = [
   "im:message.p2p_msg:readonly",
   "im:message.group_at_msg:readonly",
   "im:message:send_as_bot",
+  "im:message.reactions:write_only",
   "im:chat:read",
   "im:chat.members:read",
 ];

@@ -140,7 +140,8 @@ it("keeps history out of basic app permissions", () => {
   const minimal = JSON.parse(permissionJson(false)).scopes;
   const optional = JSON.parse(permissionJson(true)).scopes;
   expect(minimal.user).toEqual([]);
-  expect(minimal.tenant).toHaveLength(5);
+  expect(minimal.tenant).toHaveLength(6);
+  expect(minimal.tenant).toContain("im:message.reactions:write_only");
   expect(minimal.tenant).toContain("im:message:send_as_bot");
   expect(optional.tenant).toEqual([...minimal.tenant, "im:message:readonly", "im:message.group_msg"]);
 });
@@ -172,6 +173,8 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
       return Response.json({ code: 0, bot: { open_id: bot, app_name: "试运行" } });
     if (path.endsWith("/im/v1/chats/oc_group")) return ok({ name });
     if (path.endsWith("/im/v1/chats/oc_second")) return ok({ name: "另一群" });
+    if (path.endsWith("/reactions") && init.method === "POST") return ok({ reaction_id: "typing_1" });
+    if (path.endsWith("/reactions/typing_1") && init.method === "DELETE") return ok({});
     if (
       path.endsWith("/im/v1/chats/oc_group/members") ||
       path.endsWith("/im/v1/chats/oc_second/members")

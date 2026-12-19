@@ -18,6 +18,7 @@ import {
 } from "../protocol/index.ts";
 import type { Channel, Inbound } from "./adapter.ts";
 import { type Card, preview } from "./cards.ts";
+import { Feedback } from "./feedback.ts";
 import { discussionWindow, participantQuery, participationText } from "./participants.ts";
 import {
   asksAboutDiscussion,
@@ -83,6 +84,7 @@ export class Inbox {
     private answer: Answer,
     private changed: () => void,
     private projectNumber?: number,
+    private feedback?: Feedback,
   ) {
     this.project = new Project(db, scope, channel);
   }
@@ -90,6 +92,8 @@ export class Inbox {
     if (chat === this.scope.dm && this.projectNumber)
       card = { ...card, text: `${this.projectNumber} · ${this.scope.name}\n${card.text}` };
     this.db.audit("reply", chat);
+    const message = await this.feedback?.answer(chat, card);
+    if (message) return message;
     return this.channel.post(chat, card);
   }
   private async checkCard() {
@@ -158,10 +162,30 @@ export class Inbox {
     const item = await this.project.commit(d.proposal, b.action === "notify", d.source, d.shared, d);
     return this.send(dm, { text: `${b.action === "notify" ? "已通知" : "已保存"} · ${show(item)}` });
   }
-  async receive(e: Inbound) {
+  async receive(e: Inbound, queue: (job: () => Promise<void>) => Promise<void> = (job) => job()) {
     const s = this.scope;
     this.db.clean();
     if (this.db.seen(s.key, e.event)) return;
+    const bound = e.private
+      ? e.chat === s.dm && e.actor === s.owner
+      : projects(s).some((p) => p.group === e.chat);
+    const feedback =
+      !e.action && bound && s.owner && s.group
+        ? new Feedback(this.db, this.channel, s.key, e)
+        : undefined;
+    // The paired owner can receive a receipt even while an earlier request is
+    // waiting on the model. Other senders first need a fresh membership check.
+    if (e.actor === s.owner) feedback?.acknowledge();
+    return queue(async () => {
+      try {
+        await this.route(e, feedback);
+      } finally {
+        await feedback?.close();
+      }
+    });
+  }
+  private async route(e: Inbound, feedback?: Feedback) {
+    const s = this.scope;
     if (!s.owner) {
       if (!e.private || e.action || !e.text.startsWith("绑定 ") || !this.pairing.verify(e.text)) return;
       s.owner = e.actor;
@@ -278,19 +302,17 @@ export class Inbox {
       }
     }
     if (!target) return;
-    const inbox =
-      groups.length === 1
-        ? this
-        : new Inbox(
-            this.db,
-            target,
-            this.channel,
-            this.pairing,
-            this.analyze,
-            this.answer,
-            this.changed,
-            groups.indexOf(target) + 1,
-          );
+    const inbox = new Inbox(
+      this.db,
+      target,
+      this.channel,
+      this.pairing,
+      this.analyze,
+      this.answer,
+      this.changed,
+      groups.length === 1 ? undefined : groups.indexOf(target) + 1,
+      feedback,
+    );
     return inbox.handle(e, personal, directed?.question);
   }
   private async handle(e: Inbound, personal: boolean, publicQuestion?: string) {
@@ -303,6 +325,7 @@ export class Inbox {
         await this.click(e);
         return;
       }
+      this.feedback?.acknowledge();
       // A public answer must use the group's visibility rules even if asked privately.
       const chat = publicQuestion ? s.group : e.chat;
       const text = publicQuestion ?? e.text;
@@ -318,6 +341,7 @@ export class Inbox {
       await this.message(e, personal);
     } catch (err) {
       const code = codeOf(err);
+      if (code === "unknown") throw err;
       if (personal) return this.send(e.chat, { text: zh.errors[code] });
       if (e.action) {
         if (e.actor === s.owner && s.dm) return this.send(s.dm, { text: zh.errors[code] });
@@ -325,7 +349,7 @@ export class Inbox {
         return;
       }
       if (code === "denied" && e.actor !== s.owner) return;
-      if (code === "deliveryPermission" || code === "unknown") throw err;
+      if (code === "deliveryPermission") throw err;
       const safe = ["history", "timeout", "output", "invalid", "missing", "member", "denied"].includes(
         code,
       );
@@ -362,6 +386,7 @@ export class Inbox {
       return "只有绑定者可以发起智能问答和整理。你可以在本群查询「任务」「决定」或「历史」。";
     const draft = draftRequest(text, Boolean(e.person), members);
     if (draft === "command" && !(directed && text.startsWith("整理"))) return;
+    if (!directed) this.feedback?.wait(zh.typing);
     if (inputOnly(text)) return this.answer(text, []);
     if (
       /(?:私聊|私信|单聊|其他群|其它群|所有群|跨群).{0,10}(?:对话|记录|聊天|发言|历史|内容|消息)|(?:总结|分析|回顾|概括|汇总).{0,10}(?:私聊|私信|单聊|其他群|其它群|所有群|跨群)/.test(
@@ -372,6 +397,7 @@ export class Inbox {
     const participants = participantQuery(text);
     if (participants) {
       if ("hint" in participants) return participants.hint;
+      if (!directed) this.feedback?.wait(zh.counting);
       const result = await this.channel.participants(
         group,
         participants.from,
@@ -387,6 +413,7 @@ export class Inbox {
     )
       return "我只能查看这个项目群中飞书授权可见的消息。可以问「过去3天有哪些人参与了讨论？」或「今天群里讨论了什么？」。";
     if (asksAboutDiscussion(text) || (directed && text.startsWith("整理"))) {
+      if (!directed) this.feedback?.wait(zh.reading);
       const now = Date.now();
       const range = discussionWindow(text, now) ?? {
         from: now - 72 * 3600000,
@@ -491,6 +518,7 @@ export class Inbox {
     }
     const summary = /^整理(?:今天|最近(\d{1,2})小时)?(?:的)?(?:讨论|消息)?$/.exec(text);
     const minutes = /^https:\/\/[\w-]+\.feishu\.cn\/minutes\/([a-zA-Z0-9_-]+)(?:[?#].*)?$/.exec(text);
+    this.feedback?.wait(zh.extracting);
     let lines: string[],
       origin = source;
     if (summary) {

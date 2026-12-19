@@ -29,8 +29,14 @@ export type Inbound = {
   person?: string;
 };
 export interface Channel extends Delivery {
+  readonly closed?: boolean;
   groupInfo(group: string): Promise<{ name: string; members: Member[] }>;
   post(chat: string, body: Card): Promise<string>;
+  typing(message: string): Promise<string>;
+  stopTyping(message: string, reaction: string): Promise<void>;
+  progress(chat: string, text: string): Promise<string>;
+  discardProgress(message: string): Promise<void>;
+  replace(message: string, card: Card): Promise<void>;
   participants(group: string, from: number, to: number, exclude: string): Promise<Participation>;
   history(from: number, to: number, group: string, exclude: string): Promise<History>;
   transcript(token: string): Promise<string[]>;
@@ -43,10 +49,22 @@ const received = base.extend({
     chat_id: id,
     chat_type: z.enum(["p2p", "group"]),
     message_id: id,
-    message_type: z.literal("text"),
+    message_type: z.enum(["text", "post"]),
     content: z.string().max(16000),
     mentions: z.array(z.object({ key: z.string().min(1), id: z.object({ open_id: user }) })).optional(),
   }),
+});
+const richMessage = z.object({
+  title: z.string().optional(),
+  content: z.array(
+    z.array(
+      z.object({
+        tag: z.string(),
+        user_id: z.string().optional(),
+        text: z.string().optional(),
+      }),
+    ),
+  ),
 });
 const callback = base.extend({
   operator: z.object({ open_id: user }),
@@ -77,11 +95,29 @@ export function decode(raw: unknown, appId: string, bot: string, now = Date.now(
   if (!parsed.success) return;
   const { message: m, sender } = parsed.data;
   const personal = m.chat_type === "p2p";
-  const mentions = m.mentions ?? [];
+  let mentions = m.mentions ?? [];
   if (!personal && !mentions.some((v) => v.id.open_id === bot)) return;
   let text: string;
   try {
-    text = z.object({ text: z.string().max(8000) }).parse(JSON.parse(m.content)).text;
+    const body: unknown = JSON.parse(m.content);
+    if (m.message_type === "post") {
+      const rich = richMessage.parse(body);
+      const tags = new Set<string>();
+      const lines = rich.content.map((row) =>
+        row
+          .map((part) => {
+            if (part.tag === "at" && part.user_id) {
+              tags.add(part.user_id);
+              return ` ${part.user_id} `;
+            }
+            return part.tag === "text" || part.tag === "a" ? (part.text ?? "") : " ";
+          })
+          .join(""),
+      );
+      mentions = mentions.filter((mention) => tags.has(mention.key));
+      text = [rich.title, ...lines].filter(Boolean).join("\n");
+      if (text.length > 8000 || !text.trim()) return;
+    } else text = z.object({ text: z.string().max(8000) }).parse(body).text;
   } catch {
     return;
   }
@@ -113,6 +149,8 @@ const logger = { debug: noop, info: noop, warn: noop, trace: noop, error: noop }
 const token = z.object({ tenant_access_token: z.string().min(1), expire: z.number().positive() });
 const envelope = z.object({ code: z.number() });
 const messageId = z.object({ data: z.object({ message_id: id }) });
+export const reactionId = z.string().regex(/^[A-Za-z0-9_-]{1,512}={0,2}$/);
+const added = z.object({ data: z.object({ reaction_id: reactionId }) });
 const root = "https://open.feishu.cn/open-apis";
 export const config = z.object({ appId: id, secret: z.string().min(8).max(256) });
 export class Feishu implements Channel {
@@ -125,8 +163,8 @@ export class Feishu implements Channel {
     private scope: Scope,
     private request: typeof fetch = fetch,
   ) {}
-  private async raw(path: string, method = "GET", body?: unknown, token?: string) {
-    const signal = AbortSignal.any([this.stop.signal, AbortSignal.timeout(10000)]);
+  private async raw(path: string, method = "GET", body?: unknown, token?: string, timeout = 10000) {
+    const signal = AbortSignal.any([this.stop.signal, AbortSignal.timeout(timeout)]);
     try {
       return await this.request(root + path, {
         signal,
@@ -148,10 +186,10 @@ export class Feishu implements Channel {
       );
     }
   }
-  private async api(path: string, method = "GET", body?: unknown) {
+  private async api(path: string, method = "GET", body?: unknown, timeout?: number) {
     const access = path.startsWith("/auth/") ? undefined : await this.access();
-    const r = await this.raw(path, method, body, access);
-    const write = method === "POST" && !path.startsWith("/auth/");
+    const r = await this.raw(path, method, body, access, timeout);
+    const write = method !== "GET" && !path.startsWith("/auth/");
     if (r.status >= 500) throw new Problem(write ? "unknown" : "network");
     const data: unknown = await r.json().catch(() => undefined);
     const result = envelope.safeParse(data);
@@ -217,6 +255,9 @@ export class Feishu implements Channel {
     this.stop.abort();
     this.ws?.close({ force: true });
   }
+  get closed() {
+    return this.stop.signal.aborted;
+  }
   async groupInfo(group: string) {
     const data = z
       .object({ data: z.object({ name: z.string().trim().min(1).max(120) }) })
@@ -242,23 +283,56 @@ export class Feishu implements Channel {
     if (data.has_more) throw new Problem("members");
     return data.items.map((m) => ({ id: m.member_id, name: m.name }));
   }
-  async post(chat: string, card: Card, uuid: string = randomUUID()) {
-    const result = await this.api("/im/v1/messages?receive_id_type=chat_id", "POST", {
-      receive_id: chat,
-      msg_type: "interactive",
-      content: JSON.stringify(interactive(card)),
-      uuid,
-    });
+  async typing(message: string) {
+    const data = await this.api(
+      `/im/v1/messages/${id.parse(message)}/reactions`,
+      "POST",
+      {
+        reaction_type: { emoji_type: "Typing" },
+      },
+      2500,
+    );
+    return added.parse(data).data.reaction_id;
+  }
+  async stopTyping(message: string, reaction: string) {
+    await this.api(
+      `/im/v1/messages/${id.parse(message)}/reactions/${encodeURIComponent(reactionId.parse(reaction))}`,
+      "DELETE",
+      undefined,
+      2500,
+    );
+  }
+  async progress(chat: string, text: string) {
+    return this.post(chat, { text }, randomUUID(), 2500);
+  }
+  async discardProgress(message: string) {
+    await this.api(`/im/v1/messages/${id.parse(message)}`, "DELETE", undefined, 2500);
+  }
+  async post(chat: string, card: Card, uuid: string = randomUUID(), timeout?: number) {
+    const result = await this.api(
+      "/im/v1/messages?receive_id_type=chat_id",
+      "POST",
+      {
+        receive_id: chat,
+        msg_type: "interactive",
+        content: JSON.stringify(interactive(card)),
+        uuid,
+      },
+      timeout,
+    );
     return messageId.parse(result).data.message_id;
+  }
+  async replace(message: string, card: Card) {
+    await this.api(`/im/v1/messages/${id.parse(message)}`, "PATCH", {
+      content: JSON.stringify(interactive(card)),
+    });
   }
   async sendTask(t: Task, uuid: string, reminder: boolean, group: string) {
     return this.post(group, taskCard(t, true, reminder), uuid);
   }
   async updateTask(t: Task) {
     if (!t.message) throw new Problem("stale");
-    await this.api(`/im/v1/messages/${t.message}`, "PATCH", {
-      content: JSON.stringify(interactive(taskCard(t, false, false))),
-    });
+    await this.replace(t.message, taskCard(t, false, false));
   }
   async participants(group: string, from: number, to: number, exclude: string) {
     return speakers((path) => this.api(path), group, from, to, exclude);

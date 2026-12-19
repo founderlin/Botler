@@ -2,10 +2,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { Project, resolve, sample } from "../packages/core/project.ts";
 import { Store, uid } from "../packages/core/store.ts";
 import type { Inbound } from "../packages/feishu/adapter.ts";
 import type { Card } from "../packages/feishu/cards.ts";
+import { Feedback } from "../packages/feishu/feedback.ts";
 import { Inbox, Pairing } from "../packages/feishu/inbox.ts";
 import { Problem, type Scope, type Task } from "../packages/protocol/index.ts";
 
@@ -27,6 +29,11 @@ function fixture(unpaired = false) {
   const pairing = new Pairing();
   const sent: { chat: string; card: Card; message: string }[] = [];
   const channel = {
+    typing: vi.fn(async (message: string) => `typing_${message}`),
+    stopTyping: vi.fn(async (_message: string, _reaction: string) => {}),
+    progress: vi.fn(async (_chat: string, _text: string) => "status_card"),
+    discardProgress: vi.fn(async (_message: string) => {}),
+    replace: vi.fn(async (_message: string, _card: Card) => {}),
     members: vi.fn(async () => members),
     groupInfo: vi.fn(async () => ({ name: "试验群", members })),
     post: vi.fn(async (chat: string, card: Card) => {
@@ -628,5 +635,219 @@ describe("read-only conversation analysis", () => {
     await f.send("派给 陈 总结本周讨论", f.group);
     expect(f.sent.at(-1)?.chat).toBe("dm");
     expect(f.sent.at(-1)?.card.buttons?.some((b) => b.value.action === "save")).toBe(true);
+  });
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+describe("Feishu receipts and working cards", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("reacts to a paired owner's queued message at once, exactly once, with no flash for a quick result", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const e = f.event("任务", f.group);
+    const gate = deferred<void>();
+    const pending = f.inbox.receive(e, async (run) => {
+      await gate.promise;
+      await run();
+    });
+    expect(f.channel.typing).toHaveBeenCalledWith(e.message);
+    await f.inbox.receive(e);
+    expect(f.channel.typing).toHaveBeenCalledTimes(1);
+    expect(f.sent).toEqual([]);
+    gate.resolve();
+    await pending;
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(f.channel.progress).not.toHaveBeenCalled();
+    expect(f.sent).toHaveLength(1);
+    expect(f.channel.stopTyping).toHaveBeenCalledWith(e.message, `typing_${e.message}`);
+    expect(f.db.get("feedback:real", z.unknown())).toBeUndefined();
+  });
+
+  it("shows a single delayed history preview, then replaces it with the real answer in the same group", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const model = deferred<string>();
+    f.answer.mockReturnValueOnce(model.promise);
+    const request = f.send("对历史对话内容进行总结", f.group);
+    await vi.advanceTimersByTimeAsync(1199);
+    expect(f.channel.progress).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(f.channel.progress).toHaveBeenCalledWith("group", "正在整理群聊…");
+    await vi.advanceTimersByTimeAsync(12000);
+    expect(f.channel.progress).toHaveBeenCalledOnce();
+    model.resolve("样机周五交付。");
+    await request;
+    expect(f.channel.replace).toHaveBeenCalledWith("status_card", {
+      text: expect.stringContaining("样机周五交付。"),
+    });
+    expect(f.channel.replace).toHaveBeenCalledOnce();
+    expect(f.channel.stopTyping).toHaveBeenCalledOnce();
+    expect(f.sent).toEqual([]);
+  });
+
+  it("still answers in private if emoji permission is missing, and waits for the in-flight placeholder", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const model = deferred<string>();
+    const posted = deferred<string>();
+    f.answer.mockReturnValueOnce(model.promise);
+    f.channel.progress.mockReturnValueOnce(posted.promise);
+    f.channel.typing.mockRejectedValueOnce(new Problem("deliveryPermission"));
+    const request = f.send("怎么验证自动重连？");
+    await vi.advanceTimersByTimeAsync(1400);
+    expect(f.channel.progress).toHaveBeenCalledWith("dm", "正在输入…");
+    model.resolve("重启后检查连接。");
+    await vi.advanceTimersByTimeAsync(100);
+    expect(f.sent).toHaveLength(0);
+    posted.resolve("late_card");
+    await request;
+    expect(f.channel.replace).toHaveBeenCalledWith("late_card", { text: "重启后检查连接。" });
+    expect(f.channel.stopTyping).not.toHaveBeenCalled();
+    expect(f.sent).toHaveLength(0);
+  });
+
+  it("keeps a private draft out of a group progress card and does not infer again", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const gate = deferred<void>();
+    const original = f.analyze.getMockImplementation();
+    if (!original) throw Error("missing analysis fixture");
+    f.analyze.mockImplementationOnce(async (lines) => {
+      await gate.promise;
+      return original(lines);
+    });
+    const request = f.send("整理今天", f.group);
+    await vi.advanceTimersByTimeAsync(1300);
+    expect(f.channel.progress).toHaveBeenCalledWith("group", "正在整理草稿…");
+    gate.resolve();
+    await request;
+    expect(f.sent.map((m) => m.chat)).toEqual(["dm", "dm"]);
+    expect(f.channel.replace).toHaveBeenCalledOnce();
+    expect(f.channel.replace.mock.calls[0]?.[1].text).toContain("草稿私发");
+    expect(f.channel.replace.mock.calls[0]?.[1].buttons).toBeUndefined();
+    expect(f.analyze).toHaveBeenCalledOnce();
+  });
+
+  it("replaces progress with a timeout error, preserves the scoped chat and removes the reaction", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const model = deferred<string>();
+    f.answer.mockReturnValueOnce(model.promise);
+    const pending = f.send("什么时候上线？", f.group);
+    await vi.advanceTimersByTimeAsync(1300);
+    model.reject(new Problem("timeout"));
+    await pending;
+    expect(f.channel.replace).toHaveBeenCalledWith("status_card", {
+      text: expect.stringContaining("超时"),
+    });
+    expect(f.channel.stopTyping).toHaveBeenCalledOnce();
+    expect(f.sent).toHaveLength(0);
+  });
+
+  it("does not react to unrelated users, unbound groups or card callbacks", async () => {
+    const f = fixture();
+    await f.send("任务", { actor: "ou_unknown" });
+    await f.send("任务", { ...f.group, actor: "ou_unknown" });
+    await f.send("任务", { ...f.group, chat: "oc_elsewhere" });
+    await f.send("", { ...f.group, action: { action: "claim", id: "x", rev: 1 } });
+    expect(f.channel.typing).not.toHaveBeenCalled();
+    expect(f.channel.progress).not.toHaveBeenCalled();
+    await f.send("任务", { ...f.group, actor: "ou_1" });
+    expect(f.channel.typing).toHaveBeenCalledOnce();
+    expect(f.answer).not.toHaveBeenCalled();
+  });
+
+  it("does not repeat an answer when a PATCH acknowledgement is lost", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const model = deferred<string>();
+    f.answer.mockReturnValueOnce(model.promise);
+    f.channel.replace.mockRejectedValueOnce(new Problem("timeout"));
+    const pending = f.send("如何复验？");
+    await vi.advanceTimersByTimeAsync(1300);
+    model.resolve("请查登录状态。");
+    await pending;
+    expect(f.channel.replace.mock.calls).toEqual([
+      ["status_card", { text: "请查登录状态。" }],
+      ["status_card", { text: "请查登录状态。" }],
+    ]);
+    expect(f.sent).toHaveLength(0);
+    expect(f.channel.stopTyping).toHaveBeenCalledOnce();
+  });
+
+  it("posts once after a rejected edit and discards only the bot's temporary card", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const model = deferred<string>();
+    f.answer.mockReturnValueOnce(model.promise);
+    f.channel.replace.mockRejectedValueOnce(new Problem("deliveryPermission"));
+    const request = f.send("请问目前进展如何？", f.group);
+    await vi.advanceTimersByTimeAsync(1400);
+    model.resolve("已复测。");
+    await request;
+    expect(f.sent).toMatchObject([{ chat: "group", card: { text: "已复测。" } }]);
+    expect(f.channel.discardProgress).toHaveBeenCalledExactlyOnceWith("status_card");
+    expect(f.channel.stopTyping).toHaveBeenCalledOnce();
+  });
+
+  it("never posts a second answer after two uncertain updates and does not recall the answer", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const model = deferred<string>();
+    f.answer.mockReturnValueOnce(model.promise);
+    f.channel.replace.mockRejectedValue(new Problem("unknown"));
+    const request = f.send("还有什么问题？");
+    await vi.advanceTimersByTimeAsync(1400);
+    model.resolve("需要复测。");
+    await expect(request).rejects.toThrow("unknown");
+    expect(f.channel.replace).toHaveBeenCalledTimes(2);
+    expect(f.sent).toEqual([]);
+    expect(f.channel.discardProgress).not.toHaveBeenCalled();
+    expect(f.channel.stopTyping).toHaveBeenCalledOnce();
+    await Feedback.recover(f.db, f.channel, "real");
+    expect(f.channel.replace).toHaveBeenCalledTimes(2);
+  });
+
+  it("answers normally if posting progress fails and never displays a public placeholder for a DM", async () => {
+    vi.useFakeTimers();
+    const f = fixture();
+    const model = deferred<string>();
+    f.answer.mockReturnValueOnce(model.promise);
+    f.channel.progress.mockRejectedValueOnce(new Problem("network"));
+    const request = f.send("怎样开始验收？");
+    await vi.advanceTimersByTimeAsync(1400);
+    model.resolve("先检查样机。");
+    await request;
+    expect(f.channel.progress).toHaveBeenCalledExactlyOnceWith("dm", "正在输入…");
+    expect(f.sent).toMatchObject([{ chat: "dm", card: { text: "先检查样机。" } }]);
+    expect(f.channel.replace).not.toHaveBeenCalled();
+    expect(f.channel.stopTyping).toHaveBeenCalledOnce();
+  });
+
+  it("cleans interrupted work on reconnect without posting messages or re-running the model", async () => {
+    const f = fixture();
+    f.db.put("feedback:real", { om_prompt: { card: "om_pending", reaction: "reaction_xyz" } });
+    await Feedback.recover(f.db, f.channel, "elsewhere");
+    expect(f.channel.stopTyping).not.toHaveBeenCalled();
+    await Feedback.recover(f.db, f.channel, "real");
+    await Feedback.recover(f.db, f.channel, "real");
+    expect(f.channel.stopTyping).toHaveBeenCalledWith("om_prompt", "reaction_xyz");
+    expect(f.channel.stopTyping).toHaveBeenCalledOnce();
+    expect(f.channel.replace).toHaveBeenCalledWith("om_pending", {
+      text: expect.stringContaining("已中断"),
+    });
+    expect(f.channel.replace).toHaveBeenCalledOnce();
+    expect(f.answer).not.toHaveBeenCalled();
+    expect(f.sent).toHaveLength(0);
   });
 });

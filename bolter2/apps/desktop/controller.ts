@@ -4,6 +4,7 @@ import { credential, Subscription } from "../../packages/agent/index.ts";
 import { Project, sample } from "../../packages/core/project.ts";
 import { type Store, uid } from "../../packages/core/store.ts";
 import { config, Feishu } from "../../packages/feishu/adapter.ts";
+import { Feedback } from "../../packages/feishu/feedback.ts";
 import { Inbox, Pairing } from "../../packages/feishu/inbox.ts";
 import { bindingCommand, permissionJson } from "../../packages/feishu/setup.ts";
 import { en, zh } from "../../packages/i18n/index.ts";
@@ -168,7 +169,9 @@ export class Controller {
     this.scope = next;
     this.appId = data.appId;
     this.checkedAt = undefined;
+    const cleanup = !save && !this.link ? Feedback.recover(this.db, link, next.key) : undefined;
     this.listen(link);
+    await cleanup;
   }
   private async checkConnection() {
     if (this.demo) throw new Problem("pairing");
@@ -213,16 +216,22 @@ export class Controller {
     );
     link.start(
       (event) => {
-        void this.enqueue(async () => {
-          if (link !== this.link) return;
-          await inbox.receive(event);
-          if (event.actor === this.scope.owner) this.notice = undefined;
-          this.persist();
-          this.update();
-        }).catch((error) => {
-          this.notice = codeOf(error);
-          this.update();
-        });
+        if (this.closed || link !== this.link) return;
+        void inbox
+          .receive(event, (processMessage) =>
+            this.enqueue(async () => {
+              if (link !== this.link) return;
+              await processMessage();
+              if (event.actor === this.scope.owner) this.notice = undefined;
+              this.persist();
+              this.update();
+            }),
+          )
+          .catch((error) => {
+            if (this.closed || link !== this.link) return;
+            this.notice = codeOf(error);
+            this.update();
+          });
       },
       (status) => {
         if (this.link === link) {
@@ -400,6 +409,7 @@ export class Controller {
   close() {
     this.closed = true;
     this.link?.close();
-    this.db.close();
+    // Abort in-flight requests before closing storage used by their cleanup.
+    void this.pending.then(() => this.db.close());
   }
 }

@@ -18,6 +18,18 @@ it("checks the WS app, event age, sender, bot mention and callback context", () 
   const m = { ...meta, sender: { sender_type: "user", sender_id: { open_id: "ou_1" } }, message };
   const parse = (value: unknown) => decode(value, "cli_test", "ou_bot", 1000000);
   expect(parse(m)).toMatchObject({ chat: "oc_1", actor: "ou_1", text: "任务", private: false });
+  const post = (row: unknown[]) =>
+    parse({
+      ...m,
+      message: { ...message, message_type: "post", content: JSON.stringify({ content: [row] }) },
+    });
+  expect(
+    post([
+      { tag: "at", user_id: "@_user_1" },
+      { tag: "text", text: "总结群聊" },
+    ]),
+  ).toMatchObject({ message: "om_1", text: "总结群聊" });
+  expect(post([{ tag: "text", text: "@_user_1 任务" }])).toBeUndefined();
   expect(parse({ ...m, message: { ...message, mentions: [] } })).toBeUndefined();
   expect(
     parse({ ...m, message: { ...message, content: JSON.stringify({ text: "任务" }) } }),
@@ -245,4 +257,46 @@ it("runs through the pinned subscription provider without tools, key fallback or
   expect(JSON.parse(body).tools ?? []).toHaveLength(0);
   expect(JSON.parse(body).store).toBe(false);
   expect(open).not.toHaveBeenCalled();
+});
+
+it("adds and removes Feishu's Typing reaction and patches only the returned shared card", async () => {
+  const calls: { method: string; path: string; body: { content: string; receive_id?: string } }[] = [];
+  const transport: typeof fetch = async (url, init) => {
+    const path = new URL(String(url)).pathname;
+    if (path.includes("/auth/"))
+      return Response.json({ code: 0, tenant_access_token: "fake-token", expire: 7200 });
+    const method = init?.method ?? "GET";
+    calls.push({ path, method, body: init?.body && JSON.parse(String(init.body)) });
+    return Response.json({
+      code: 0,
+      data: path.endsWith("/reactions") ? { reaction_id: "R_123-x" } : { message_id: "om_work" },
+    });
+  };
+  const channel = new Feishu(
+    { appId: "cli_test", secret: "test_only" },
+    { key: "project", members: [] },
+    transport,
+  );
+  const reaction = await channel.typing("om_ask");
+  const card = await channel.progress("oc_group", "正在输入…");
+  await channel.replace(card, { text: "保持原文 <at id=all></at>" });
+  await channel.stopTyping("om_ask", reaction);
+  expect(calls.map((x) => [x.method, x.path])).toEqual([
+    ["POST", "/open-apis/im/v1/messages/om_ask/reactions"],
+    ["POST", "/open-apis/im/v1/messages"],
+    ["PATCH", "/open-apis/im/v1/messages/om_work"],
+    ["DELETE", "/open-apis/im/v1/messages/om_ask/reactions/R_123-x"],
+  ]);
+  expect(calls[0]?.body).toEqual({ reaction_type: { emoji_type: "Typing" } });
+  expect(calls[1]?.body.receive_id).toBe("oc_group");
+  for (const c of calls.slice(1, 3)) {
+    const content = JSON.parse(c.body.content);
+    expect(content.config.update_multi).toBe(true);
+    expect(content.body.elements).toHaveLength(1);
+    expect(content.body.elements[0].text.tag).toBe("plain_text");
+  }
+  await expect(channel.stopTyping("om_ask", "../other")).rejects.toThrow();
+  await expect(channel.typing("bad/other")).rejects.toThrow();
+  expect(calls).toHaveLength(4);
+  channel.close();
 });
