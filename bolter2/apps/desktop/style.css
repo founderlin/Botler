@@ -877,6 +877,10 @@ dialog.settings {
 .item span:last-child {
   text-align: right;
 }
+.item[data-id="keychain"] > :last-child {
+  flex: none;
+  white-space: nowrap;
+}
 .item select,
 .item input {
   padding: 5px 8px;

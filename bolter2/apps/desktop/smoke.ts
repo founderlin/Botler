@@ -21,6 +21,18 @@ export async function verify(window: BrowserWindow, dir: string) {
   };
   const capture = async (filename: string) => {
     await delay(300);
+    if (process.platform === "darwin" && filename.endsWith("settings")) {
+      await wait("[data-id=keychain] .hint");
+      if (
+        !(await js(`(() => {
+          const status = document.querySelector("[data-id=keychain] .hint");
+          const range = document.createRange();
+          range.selectNodeContents(status);
+          return range.getClientRects().length === 1 && status.scrollWidth <= status.clientWidth + 1;
+        })()`))
+      )
+        throw Error(`Keychain status must fit one line at ${filename}`);
+    }
     const overflow = await js(
       `Array.from(document.querySelectorAll(".toolbar,.row,.preferences-content,.steps,.heading,nav,.item,.grid-task,.actions,.modal,.scroll")).find(x=>x.scrollWidth>x.clientWidth+2)?.className`,
     );

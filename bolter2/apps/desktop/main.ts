@@ -22,7 +22,8 @@ const file = join(import.meta.dirname, "index.html");
 // This marker defers the first read after a signer change. It is not a
 // credential or a grant: macOS still verifies the actual running signature.
 function keychainProfile() {
-  if (process.platform !== "darwin" || smoke) return;
+  if (process.platform !== "darwin") return;
+  if (smoke) return "smoke";
   if (!app.isPackaged) return `dev-${process.versions.electron}`;
   const pkg = JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8"));
   return z.object({ keychainProfile: z.string().min(1).max(100) }).parse(pkg).keychainProfile;
