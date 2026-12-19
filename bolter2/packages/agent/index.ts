@@ -9,6 +9,7 @@ import { day } from "../core/store.ts";
 import { Problem, suggestion } from "../protocol/index.ts";
 
 const prompt = readFileSync(new URL("./prompts/extract.md", import.meta.url), "utf8");
+const answerPrompt = readFileSync(new URL("./prompts/answer.md", import.meta.url), "utf8");
 export const credential = z.object({
   type: z.literal("oauth"),
   accountId: z.string().min(4),
@@ -29,6 +30,14 @@ export type Analysis = z.infer<typeof result>;
 export function parseAnalysis(text: string) {
   try {
     return result.parse(JSON.parse(text.trim()));
+  } catch {
+    throw new Problem("output");
+  }
+}
+const reply = z.strictObject({ answer: z.string().trim().min(1).max(2000) });
+export function parseAnswer(text: string) {
+  try {
+    return reply.parse(JSON.parse(text)).answer;
   } catch {
     throw new Problem("output");
   }
@@ -98,6 +107,18 @@ export class Subscription {
     this.write(undefined);
   }
   async analyze(name: string, lines: string[], reserve: () => void): Promise<Analysis> {
+    return parseAnalysis(await this.complete(name, prompt, lines, reserve));
+  }
+  async answer(name: string, question: string, lines: string[], reserve: () => void) {
+    return parseAnswer(await this.complete(name, answerPrompt, lines, reserve, question));
+  }
+  private async complete(
+    name: string,
+    systemPrompt: string,
+    lines: string[],
+    reserve: () => void,
+    question?: string,
+  ) {
     const model = this.catalog.find((m) => m.id === name);
     if (!model) throw new Problem("invalid");
     let account = this.read();
@@ -116,19 +137,24 @@ export class Subscription {
     }
     const auth = await this.oauth.toAuth(account);
     if (!auth.apiKey || auth.apiKey !== account.access) throw new Problem("login");
+    const query = question?.trim().slice(0, 8000);
     const excerpts = lines
       .slice(0, 40)
       .map((s) => s.slice(0, 500))
       .join("\n")
-      .slice(0, 8000);
-    if (!excerpts.trim()) throw new Problem("history");
+      .slice(0, 8000 - (query?.length ?? 0));
+    if (!query && !excerpts.trim()) throw new Problem("history");
     reserve();
     const response = await streamSimple(
       model,
       normalizeContext({
-        systemPrompt: prompt,
+        systemPrompt,
         messages: [
-          { role: "user", content: JSON.stringify({ today: day(), excerpts }), timestamp: Date.now() },
+          {
+            role: "user",
+            content: JSON.stringify({ today: day(), question: query, excerpts }),
+            timestamp: Date.now(),
+          },
         ],
       }),
       {
@@ -149,6 +175,6 @@ export class Subscription {
     if (response.stopReason === "error") throw mapModelError(response.errorMessage ?? "");
     if (response.stopReason !== "stop" || response.content.some((block) => block.type === "toolCall"))
       throw new Problem("output");
-    return parseAnalysis(response.content.map((v) => (v.type === "text" ? v.text : "")).join(""));
+    return response.content.map((v) => (v.type === "text" ? v.text : "")).join("");
   }
 }

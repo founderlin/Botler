@@ -18,14 +18,19 @@ export function participantQuery(text: string, now = Date.now()) {
     !/(讨论|参与|发言|发过言|发[了过]?消息|说[了过]?话|聊天|回复|发言人)/.test(q)
   )
     return;
+  return (
+    discussionWindow(q, now) ?? {
+      hint: "请指定统计时段，例如「过去3天有哪些人参与了讨论？」。支持今天、昨天或最近 30 天以内的时段。",
+    }
+  );
+}
+export function discussionWindow(text: string, now = Date.now()) {
+  const q = text.replace(/\s/g, "");
   const today = Date.parse(`${day(now)}T00:00:00+08:00`);
   if (q.includes("昨天")) return { from: today - 86400000, to: today, label: "昨天" };
   if (q.includes("今天")) return { from: today, to: now, label: "今天" };
   const m = /(?:过去|最近|近|这|前)?([零一二两三四五六七八九十\d]+)(天|日|小时|周)/.exec(q);
-  if (!m)
-    return {
-      hint: "请指定统计时段，例如「过去3天有哪些人参与了讨论？」。支持今天、昨天或最近 30 天以内的时段。",
-    };
+  if (!m) return;
   const n = numberOf(m[1] ?? "");
   const hours = n * (m[2] === "小时" ? 1 : m[2] === "周" ? 168 : 24);
   if (hours <= 0 || hours > 720) return { hint: "每次最多统计最近 30 天，请缩短时段。" };

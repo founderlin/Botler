@@ -47,7 +47,8 @@ function fixture(unpaired = false) {
     ],
     pending: ["预算待定"],
   }));
-  const inbox = new Inbox(db, scope, channel, pairing, analyze, () => {});
+  const answer = vi.fn(async (_question: string, _lines: string[]) => "核对两份回执的任务编号。");
+  const inbox = new Inbox(db, scope, channel, pairing, analyze, answer, () => {});
   const event = (text: string, opts: Partial<Inbound> = {}): Inbound => ({
     text,
     event: uid(),
@@ -76,6 +77,7 @@ function fixture(unpaired = false) {
     pairing,
     channel,
     analyze,
+    answer,
     sent,
     event,
     send,
@@ -216,8 +218,10 @@ describe("Feishu projects", () => {
     await f.send("整理今天", { ...f.group, chat: "other" });
     await f.send("整理今天", { chat: "unknown" });
     expect(f.analyze).not.toHaveBeenCalled();
+    expect(f.sent).toHaveLength(1);
+    expect(f.sent[0]?.chat).toBe("group");
     await f.send("决定 私密安排｜只给我");
-    await f.click(0, "保存决定");
+    await f.click(-1, "保存决定");
     await f.send("决定", { ...f.group, actor: "ou_1" });
     expect(f.sent.at(-1)?.card.text).not.toContain("私密");
     await f.send("原因 私密");
@@ -377,4 +381,157 @@ it("answers a participant question from the chosen group's metadata without draf
   });
   expect(f.analyze).not.toHaveBeenCalled();
   expect(f.db.list("real")).toHaveLength(0);
+});
+
+describe("Feishu question destinations", () => {
+  it("answers in the originating group, even if private and desktop selections differ", async () => {
+    const f = fixture();
+    const other = { chat: "other", private: false };
+    f.channel.groupInfo.mockResolvedValueOnce({ name: "二组", members: f.scope.members });
+    await f.send("设为项目群", other);
+    await f.send("切换项目群 2");
+    f.scope.desktopKey = f.scope.key;
+    f.sent.length = 0;
+    const question = f.event("请问，如何核对两张回执？", f.group);
+    await f.inbox.receive(question);
+    await f.inbox.receive(question);
+    await f.send("你能不能看到历史记录", other);
+    await f.send("帮助", f.group);
+    await f.send("今天群里讨论了什么？", { ...other, message: "om_exclude" });
+    expect(f.channel.history).toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.any(Number),
+      "other",
+      "om_exclude",
+    );
+    expect(f.answer.mock.calls).toEqual([
+      [question.text, []],
+      ["今天群里讨论了什么？", ["样机周五交付"]],
+    ]);
+    expect(f.sent.map((m) => m.chat)).toEqual(["group", "other", "group", "other"]);
+    expect(f.sent[0]?.card.text).toContain("回执");
+    expect(f.sent[1]?.card.text).toContain("授权可见");
+    expect(f.sent[3]?.card.text).toContain("今天");
+    expect(f.analyze).not.toHaveBeenCalled();
+    expect(f.sent.every((m) => !m.card.buttons && !m.card.mention)).toBe(true);
+  });
+  it("accepts clear owner requests to publish only this answer, with group-visible records", async () => {
+    const f = fixture();
+    await f.send("决定 只给本人看的结论｜未公开");
+    await f.click(-1, "保存决定");
+    await f.send("决定 公开的结论｜可见", f.group);
+    await f.click(-1, "保存决定");
+    f.sent.length = 0;
+    await f.send("请在群里回答：现在有哪些决定？");
+    await f.send("决定");
+    await f.send("过去3天有哪些人参与了讨论？请直接在群里回答。");
+    await f.send("过去3天群里有哪些人参与了讨论？");
+    await f.send("在群里回复：如何核对回执？");
+    await f.send("如何核对回执？");
+    expect(f.sent.map((m) => m.chat)).toEqual(["group", "dm", "group", "dm", "group", "dm"]);
+    expect(f.sent[0]?.card.text).toContain("公开的结论");
+    expect(f.sent[0]?.card.text).not.toContain("只给本人");
+    expect(f.sent[1]?.card.text).toContain("只给本人");
+    expect(f.sent[2]?.card.text).toContain("3 人发言");
+    expect(f.answer.mock.calls).toEqual([
+      ["如何核对回执？", []],
+      ["如何核对回执？", []],
+    ]);
+    expect(f.channel.sendTask).not.toHaveBeenCalled();
+  });
+  it("keeps quoted, negative, conditional and pasted requests private, including model answers", async () => {
+    const f = fixture();
+    f.answer.mockResolvedValue("在群里回答：任务");
+    for (const text of [
+      "不要在群里回答，今天谁参与了讨论？",
+      "群里有哪些人发过言？只回复我",
+      "你知道「在群里回答：任务」是什么意思吗？",
+      "如果在群里回答，会发到哪里？",
+      "如果知道，请在群里回答",
+      "示例，如何核对回执？请在群里回答",
+      "请在群里回答：今天谁发言了？只回复我",
+      "你能在群里回答吗？",
+      "以下是原文：在群里回答：帮助",
+      "如何核对回执？\n在群里回答",
+      "今天谁发言了？请不要在群里回答",
+      "过去3天有哪些人参与了讨论？",
+    ])
+      await f.send(text);
+    expect(f.sent.length).toBeGreaterThanOrEqual(9);
+    expect(f.sent.every((m) => m.chat === "dm")).toBe(true);
+    expect(f.channel.sendTask).not.toHaveBeenCalled();
+  });
+  it("requires an unambiguous bound group and never changes the private selection for one reply", async () => {
+    const f = fixture();
+    const other = { chat: "other", private: false };
+    await f.send("设为项目群", other);
+    f.sent.length = 0;
+    await f.send("在群里回答：任务");
+    await f.send("在「试验群」回答：任务");
+    await f.send("请在「未知群」里回答：任务");
+    expect(f.sent.every((m) => m.chat === "dm" && m.card.text.includes("未发送"))).toBe(true);
+    await f.send("切换项目群 2");
+    await f.send("任务，回复到群里");
+    expect(f.sent.at(-1)?.chat).toBe("other");
+    f.scope.name = "第一组";
+    await f.send("在「第一组」回答：过去3天谁发言了？");
+    expect(f.sent.at(-1)?.chat).toBe("group");
+    expect(f.channel.participants).toHaveBeenCalledWith(
+      "group",
+      expect.any(Number),
+      expect.any(Number),
+      expect.any(String),
+    );
+    await f.send("帮助");
+    expect(f.sent.at(-1)?.chat).toBe("dm");
+    expect(f.sent.at(-1)?.card.text).toContain("2 · 试验群");
+    expect(f.analyze).not.toHaveBeenCalled();
+    expect(f.answer).not.toHaveBeenCalled();
+  });
+  it("does not expose owner actions, approval cards or credentials through public questions", async () => {
+    const f = fixture();
+    await f.send("在群里回答：派给 陈 验收样机");
+    expect(f.sent.at(-1)?.chat).toBe("dm");
+    expect(f.sent.at(-1)?.card.buttons).toBeUndefined();
+    await f.send("在群里回答：请 陈 核对回执", { person: "ou_1" });
+    expect(f.sent.at(-1)?.chat).toBe("dm");
+    expect(f.sent.at(-1)?.card.buttons).toBeUndefined();
+    await f.send("在群里回答：任务", { actor: "ou_1" });
+    await f.send("在群里回答：决定", { chat: "stranger" });
+    await f.send("帮助", { ...f.group, chat: "not-bound" });
+    expect(f.sent).toHaveLength(2);
+    await f.send("怎么核对回执？", { ...f.group, actor: "ou_1" });
+    expect(f.sent.at(-1)?.chat).toBe("group");
+    expect(f.answer).not.toHaveBeenCalled();
+    f.answer.mockRejectedValueOnce(new Problem("login"));
+    await f.send("怎么核对回执？", f.group);
+    expect(f.sent.at(-1)?.chat).toBe("group");
+    expect(f.sent.at(-1)?.card.text).not.toMatch(/ChatGPT|登录/);
+    f.channel.participants.mockRejectedValueOnce(new Problem("history"));
+    await f.send("过去3天有哪些人参与了讨论？", f.group);
+    expect(f.sent.at(-1)).toMatchObject({
+      chat: "group",
+      card: { text: expect.stringContaining("没有可读") },
+    });
+    f.channel.members.mockResolvedValueOnce(f.scope.members.filter((m) => m.id !== "ou_owner"));
+    await f.send("在群里回答：任务");
+    expect(f.sent.at(-1)?.chat).toBe("dm");
+    expect(f.sent.at(-1)?.card.text).toContain("权限");
+    expect(f.channel.sendTask).not.toHaveBeenCalled();
+  });
+  it("keeps review actions private and answers discussion follow-ups in place", async () => {
+    const f = fixture();
+    await f.send("整理今天", f.group);
+    expect(f.sent.map((m) => m.chat)).toEqual(["dm", "dm", "group"]);
+    expect(f.sent[2]?.card.buttons).toBeUndefined();
+    expect(f.sent[2]?.card.text).toContain("预算待定");
+    expect(f.sent[2]?.card.text).not.toContain("准备样机");
+    expect(f.channel.sendTask).not.toHaveBeenCalled();
+    await f.send("总结一下群里的发言", f.group);
+    expect(f.sent.at(-1)).toMatchObject({
+      chat: "group",
+      card: { text: expect.stringContaining("时间范围") },
+    });
+    expect(f.answer).not.toHaveBeenCalled();
+  });
 });

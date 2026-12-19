@@ -30,11 +30,15 @@ vi.mock("../apps/desktop/local-login.ts", () => ({
     };
   },
 }));
-function modelReply() {
-  const text = JSON.stringify({
-    items: [{ type: "task", person: "林", title: "确认样机" }],
-    pending: [],
-  });
+function modelReply(answer?: string) {
+  const text = JSON.stringify(
+    answer
+      ? { answer }
+      : {
+          items: [{ type: "task", person: "林", title: "确认样机" }],
+          pending: [],
+        },
+  );
   const item = {
     type: "message",
     id: "msg_1",
@@ -98,12 +102,14 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
   const appId = "cli_123456";
   let bot = "ou_robot",
     name = "样机项目",
+    modelAnswer: string | undefined,
     denied = "",
     validSecret = "fake-secret";
   const sent: { receive_id: string; content: string }[] = [];
   const logger = vi.spyOn(console, "warn").mockImplementation(() => {});
   const transport = vi.fn(async (url: string, init: RequestInit) => {
-    if (String(url) === "https://chatgpt.com/backend-api/codex/responses") return modelReply();
+    if (String(url) === "https://chatgpt.com/backend-api/codex/responses")
+      return modelReply(modelAnswer);
     const path = new URL(url).pathname;
     const ok = (data: unknown) => Response.json({ code: 0, data });
     const reject = () => Response.json({ code: 99991672, msg: "failed fake-secret" }, { status: 403 });
@@ -164,7 +170,8 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
         message_id: uid(),
         message_type: "text",
         content: JSON.stringify({ text }),
-        mentions: group ? [{ key: "@_user_1", id: { open_id: "ou_robot" } }] : [],
+        mentions:
+          group || text.includes("@_user_1") ? [{ key: "@_user_1", id: { open_id: "ou_robot" } }] : [],
       },
     });
   const status = ({ connection, project }: Awaited<ReturnType<typeof run>>) =>
@@ -292,6 +299,21 @@ it("pairs via the SDK dispatcher, tests the callback, rotates credentials and re
     expect(sent.at(-1)?.content).toContain("另一群（当前）");
     const original = await run({ op: "selectProject", key: first.project.key });
     expect(original.entries[0]?.id).toBe(row.id);
+    modelAnswer = "按任务编号核对。";
+    const count = sent.length;
+    await message("@_user_1 请问，如何核对回执？", true);
+    await message("@_user_1 请问，如何核对回执？");
+    await message("@_user_1 请在群里回答：如何核对回执？");
+    await message("@_user_1 如何核对回执？");
+    const answers = sent.slice(count);
+    expect(answers.map((s) => s.receive_id)).toEqual(["oc_group", "oc_dm", "oc_second", "oc_dm"]);
+    for (const { content } of answers) {
+      expect(content).toContain(modelAnswer);
+      expect(content).not.toMatch(/callback|<at id/);
+    }
+    await message("@_user_1 在「测试群」回答：任务");
+    expect(sent.at(-1)?.receive_id).toBe("oc_group");
+    expect(sent.at(-1)?.content).toContain("确认样机");
     expect((await run({ op: "unlink" })).demo).toBe(true);
     expect(mock.openExternal).not.toHaveBeenCalled();
   } finally {

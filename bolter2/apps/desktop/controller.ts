@@ -186,6 +186,8 @@ export class Controller {
       link,
       this.pair,
       (lines) => this.bot.analyze(this.model, lines, () => this.db.reserve(this.limit)),
+      (question, lines) =>
+        this.bot.answer(this.model, question, lines, () => this.db.reserve(this.limit)),
       () => {
         this.persist();
         this.update();

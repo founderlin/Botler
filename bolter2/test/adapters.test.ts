@@ -1,6 +1,6 @@
 import { zstdDecompressSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
-import { mapModelError, parseAnalysis, Subscription } from "../packages/agent/index.ts";
+import { mapModelError, parseAnalysis, parseAnswer, Subscription } from "../packages/agent/index.ts";
 import { decode, Feishu } from "../packages/feishu/adapter.ts";
 import { interactive } from "../packages/feishu/cards.ts";
 
@@ -84,6 +84,7 @@ it("restricts history to the selected group, visible plain text and date bounds"
           { ...item, deleted: true },
           { ...item, create_time: "999" },
           { ...item, sender: { sender_type: "app" } },
+          { ...item, message_id: "question" },
           item,
         ],
       },
@@ -94,9 +95,15 @@ it("restricts history to the selected group, visible plain text and date bounds"
     { key: "test", group: "oc_else", members: [] },
     transport,
   );
-  expect(await adapter.history(1000, 2500, "oc_1")).toEqual(["可见"]);
+  expect(await adapter.history(1000, 2500, "oc_1", "question")).toEqual(["可见"]);
   expect(String(transport.mock.calls[1]?.[0])).toContain("container_id=oc_1");
   adapter.close();
+});
+it("allows only answer text from the model, never recipients or actions", () => {
+  expect(parseAnswer('{"answer":"  按编号核对。 "}')).toBe("按编号核对。");
+  expect(() => parseAnswer('{"answer":"公开","chat":"oc_group"}')).toThrow("output");
+  expect(() => parseAnswer('{"answer":"任务","items":[]}')).toThrow("output");
+  expect(() => parseAnswer('{"answer":"  "}')).toThrow("output");
 });
 it("rejects model actions and malformed suggestions", () => {
   expect(() => parseAnalysis('{"items":[],"pending":[],"command":"notify"}')).toThrow("output");

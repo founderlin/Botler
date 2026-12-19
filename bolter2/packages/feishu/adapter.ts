@@ -30,7 +30,7 @@ export interface Channel extends Delivery {
   groupInfo(group: string): Promise<{ name: string; members: Member[] }>;
   post(chat: string, body: Card): Promise<string>;
   participants(group: string, from: number, to: number, exclude: string): Promise<Participation>;
-  history(from: number, to: number, group: string): Promise<string[]>;
+  history(from: number, to: number, group: string, exclude?: string): Promise<string[]>;
   transcript(token: string): Promise<string[]>;
 }
 const base = z.object({ event_id: id, app_id: id, create_time: z.coerce.number().positive() });
@@ -261,7 +261,7 @@ export class Feishu implements Channel {
   async participants(group: string, from: number, to: number, exclude: string) {
     return speakers((path) => this.api(path), group, from, to, exclude);
   }
-  async history(from: number, to: number, group: string) {
+  async history(from: number, to: number, group: string, exclude?: string) {
     const params = new URLSearchParams({
       container_id_type: "chat",
       container_id: group,
@@ -277,6 +277,7 @@ export class Feishu implements Channel {
       for (const item of data.data.items) {
         const r = z
           .object({
+            message_id: id.optional(),
             chat_id: id,
             msg_type: z.literal("text"),
             deleted: z.boolean().optional(),
@@ -287,6 +288,7 @@ export class Feishu implements Channel {
           .safeParse(item);
         if (
           !r.success ||
+          (exclude && r.data.message_id === exclude) ||
           r.data.chat_id !== group ||
           r.data.deleted ||
           r.data.create_time < from ||
