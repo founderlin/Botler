@@ -148,6 +148,12 @@ export const zh = {
   pin: "私聊机器人发送",
   verifyHint: "本人已绑定。请在 10 分钟内点下方按钮验证回调，过期可私聊发送「检查连接」。",
   verifyCard: "验证卡片",
+  linkGroup: "设为项目群",
+  groupWelcome:
+    "大家好，我是项目助理。这个群还没设为项目群。绑定后，我能按需整理本群讨论，大家也能查本群公开的任务和决定。\n绑定人可在 10 分钟内点击下方按钮，或在本群 @ 我发送「设为项目群」。",
+  groupLinked: "本群已设为项目群。@ 我发送「任务」或「决定」即可查询。",
+  groupKnown: "本群已是项目群，无需重复绑定。",
+  groupDenied: "未能验证本群权限，请发起人在私聊查看原因。",
   verified: "验证通过，机器人已收到你的点击。",
   awaitOwner: "等待私聊绑定",
   awaitGroup: "等待指定项目群",
@@ -405,6 +411,12 @@ export const en: typeof zh = {
   verifyHint:
     "Paired. Press the button within 10 minutes to test callbacks. Send 检查连接 privately to retry.",
   verifyCard: "Verify card",
+  linkGroup: "Set as project group",
+  groupWelcome:
+    "Hi, I’m the project assistant. This group isn’t linked yet. Once linked, I can summarize this group’s discussions on request. Members can look up shared tasks and decisions here.\nThe paired owner can use the button within 10 minutes or mention me with “设为项目群”.",
+  groupLinked: "This group is linked. Mention me with “任务” for tasks or “决定” for decisions.",
+  groupKnown: "This group is already linked.",
+  groupDenied: "I couldn’t check group access. The requester can see why in their direct messages.",
   verified: "Verified. Your click reached the bot.",
   awaitOwner: "Pair by DM",
   awaitGroup: "Choose a group",

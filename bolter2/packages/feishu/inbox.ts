@@ -184,6 +184,70 @@ export class Inbox {
       }
     });
   }
+  // A bot invitation alone grants no project access. Only the paired owner
+  // gets setup instructions, scoped to this chat and this exact card.
+  private async setupGroup(e: Inbound, dm: string, bind: boolean, known?: Scope) {
+    const s = this.scope;
+    const key = `linkGroup:${s.key}:${e.chat}`;
+    if (e.action) {
+      const offer = this.db.get(key, challenge);
+      if (
+        known ||
+        !offer ||
+        offer.expires <= Date.now() ||
+        offer.id !== e.action.id ||
+        e.action.rev !== 1 ||
+        offer.message !== e.message
+      )
+        return;
+    } else if (!bind) {
+      const id = uid();
+      const message = await this.send(e.chat, {
+        text: zh.groupWelcome,
+        buttons: [{ label: zh.linkGroup, value: { action: "linkGroup", id, rev: 1 } }],
+      });
+      this.db.put(key, { id, message, expires: Date.now() + 600000 });
+      return;
+    }
+    try {
+      const info = await this.channel.groupInfo(e.chat);
+      if (!info.members.some((m) => m.id === s.owner)) throw new Problem("denied");
+      const child = scope.parse({
+        ...info,
+        group: e.chat,
+        key: uid(),
+        owner: s.owner,
+        dm,
+        bot: s.bot,
+        cardVerifiedAt: s.cardVerifiedAt,
+      });
+      this.db.transaction(() => {
+        if (known) Object.assign(known, info);
+        else if (!s.group) Object.assign(s, info, { group: e.chat });
+        else s.additional = [...(s.additional ?? []), child];
+        this.db.put(key, undefined);
+        this.db.audit("link-group", e.chat);
+        this.changed();
+      });
+    } catch (error) {
+      await this.send(dm, { text: zh.errors[codeOf(error)] });
+      await this.send(e.chat, { text: zh.groupDenied });
+      throw error;
+    }
+    const result = { text: known ? zh.groupKnown : zh.groupLinked };
+    if (e.action) {
+      this.db.audit("group-confirmation", e.chat);
+      try {
+        await this.channel.replace(e.message, result);
+        return;
+      } catch (error) {
+        const code = codeOf(error);
+        if (code === "unknown" || code === "timeout") throw error;
+        // An explicit rejection leaves the old card visible. Confirm in the same group.
+      }
+    }
+    return this.send(e.chat, result);
+  }
   private async route(e: Inbound, feedback?: Feedback) {
     const s = this.scope;
     if (!s.owner) {
@@ -214,47 +278,23 @@ export class Inbox {
       await this.send(e.chat, { text: zh.verified });
       return;
     }
-    if (personal && e.private && !e.action && e.text === "设为项目群")
-      return this.send(e.chat, { text: zh.selectGroup });
+    const bind =
+      !e.action && /^(?:请)?(?:(?:把|将)(?:本群|这个群|当前群))?设(?:置)?为项目群[。！!]?$/.test(e.text);
+    if (personal && e.private && bind) return this.send(e.chat, { text: zh.selectGroup });
     if (personal && e.private && !e.action && e.text === "检查连接") return this.checkCard();
-    if (!e.action && !e.private && e.text === "设为项目群") {
-      if (e.actor !== s.owner || !s.dm || e.chat === s.dm) return;
-      const known = projects(s).find((p) => p.group === e.chat);
-      try {
-        const info = await this.channel.groupInfo(e.chat);
-        if (!info.members.some((m) => m.id === s.owner)) throw new Problem("denied");
-        const child = scope.parse({
-          ...info,
-          group: e.chat,
-          key: uid(),
-          owner: s.owner,
-          dm: s.dm,
-          bot: s.bot,
-          cardVerifiedAt: s.cardVerifiedAt,
-        });
-        if (known) Object.assign(known, info);
-        else if (!s.group) Object.assign(s, info, { group: e.chat });
-        else s.additional = [...(s.additional ?? []), child];
-        this.changed();
-      } catch (error) {
-        await this.send(s.dm, { text: zh.errors[codeOf(error)] });
-        await this.send(e.chat, { text: "未能验证本群权限，请发起人在私聊查看原因。" });
-        throw error;
-      }
-      return this.send(e.chat, {
-        text: known
-          ? "本群已是项目群，无需重复绑定。"
-          : "本群已设为项目群。@ 我发送「任务」或「决定」即可查询。",
-      });
+    const groups = projects(s);
+    const known = groups.find((p) => p.group === e.chat);
+    if (e.action?.action === "linkGroup" || (!e.private && (bind || (!e.action && !known)))) {
+      if (e.actor !== s.owner || !s.dm || e.private || e.chat === s.dm) return;
+      return this.setupGroup(e, s.dm, bind, known);
     }
     if (!s.group) {
       if (personal && e.private && !e.action) return this.send(e.chat, { text: zh.selectGroup });
       return;
     }
-    const groups = projects(s);
     const directed =
       personal && e.private && !e.action ? groupReply(e.text, groups, s.privateKey) : undefined;
-    let target = groups.find((p) => p.group === e.chat);
+    let target = known;
     if (directed) {
       if (!directed.project)
         return this.send(e.chat, {

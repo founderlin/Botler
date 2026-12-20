@@ -94,6 +94,51 @@ function fixture(unpaired = false) {
   };
 }
 describe("Feishu projects", () => {
+  it("guides the owner in a second unlinked group without reading history or binding implicitly", async () => {
+    const f = fixture();
+    const second = { chat: "other", private: false };
+    const e = f.event("给大家介绍一下自己", second);
+    await f.inbox.receive(e);
+    await f.inbox.receive(e);
+    expect(f.sent).toHaveLength(1);
+    expect(f.sent[0]).toMatchObject({
+      chat: "other",
+      card: { text: expect.stringContaining("还没设为项目群") },
+    });
+    expect(f.sent[0]?.card.text).not.toContain("试验群");
+    expect(f.answer).not.toHaveBeenCalled();
+    expect(f.channel.history).not.toHaveBeenCalled();
+    await f.click(0, "设为项目群", { ...second, actor: "ou_1" });
+    await f.click(0, "设为项目群", { ...second, message: "forged" });
+    await f.click(0, "设为项目群", { ...second, chat: "other_2" });
+    await f.click(0, "设为项目群");
+    expect(f.channel.groupInfo).not.toHaveBeenCalled();
+    expect(f.scope.additional).toBeUndefined();
+    await f.click(0, "设为项目群", second);
+    await f.click(0, "设为项目群", second);
+    expect(f.channel.groupInfo).toHaveBeenCalledExactlyOnceWith("other");
+    expect(f.channel.replace).toHaveBeenCalledExactlyOnceWith(f.sent[0]?.message, {
+      text: expect.stringContaining("本群已设为项目群"),
+    });
+    expect(f.scope.additional).toHaveLength(1);
+    expect(f.scope.group).toBe("group");
+    await f.send("给大家介绍一下自己", second);
+    expect(f.answer).toHaveBeenCalledExactlyOnceWith("给大家介绍一下自己", []);
+    expect(f.sent.at(-1)?.chat).toBe("other");
+  });
+  it("expires a setup card, accepts the owner's explicit command and never infers consent from a quote", async () => {
+    const f = fixture(true);
+    f.pairing.create();
+    await f.send(`绑定 ${f.pairing.current}`);
+    await f.send("不要设为项目群", f.group);
+    f.db.clean(Date.now() + 601000);
+    await f.click(1, "设为项目群", f.group);
+    expect(f.channel.groupInfo).not.toHaveBeenCalled();
+    expect(f.scope.group).toBeUndefined();
+    await f.send("请将本群设置为项目群。", f.group);
+    expect(f.scope.group).toBe("group");
+    expect(f.sent.at(-1)?.card.text).toContain("本群已设为项目群");
+  });
   it("confirms binding in the requesting group, deduplicates deliveries and never invokes AI", async () => {
     const f = fixture();
     const second = { chat: "other", private: false };
@@ -230,8 +275,8 @@ describe("Feishu projects", () => {
     await f.send("整理今天", { ...f.group, chat: "other" });
     await f.send("整理今天", { chat: "unknown" });
     expect(f.analyze).not.toHaveBeenCalled();
-    expect(f.sent).toHaveLength(1);
-    expect(f.sent[0]?.chat).toBe("group");
+    expect(f.sent.map((r) => r.chat)).toEqual(["group", "other"]);
+    expect(f.sent[1]?.card.buttons?.[0]?.value.action).toBe("linkGroup");
     await f.send("决定 私密安排｜只给我");
     await f.click(-1, "保存决定");
     await f.send("决定", { ...f.group, actor: "ou_1" });
@@ -514,8 +559,9 @@ describe("Feishu question destinations", () => {
     expect(f.sent.at(-1)?.card.buttons).toBeUndefined();
     await f.send("在群里回答：任务", { actor: "ou_1" });
     await f.send("在群里回答：决定", { chat: "stranger" });
-    await f.send("帮助", { ...f.group, chat: "not-bound" });
     expect(f.sent).toHaveLength(2);
+    await f.send("帮助", { ...f.group, chat: "not-bound" });
+    expect(f.sent.at(-1)?.card.buttons?.map((b) => b.value.action)).toEqual(["linkGroup"]);
     await f.send("怎么核对回执？", { ...f.group, actor: "ou_1" });
     expect(f.sent.at(-1)?.chat).toBe("group");
     expect(f.answer).not.toHaveBeenCalled();

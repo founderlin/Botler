@@ -74,6 +74,9 @@ export class Store {
     return !this.db.prepare("INSERT OR IGNORE INTO events VALUES(?,?,?)").run(key, id, now).changes;
   }
   clean(now = Date.now()) {
+    this.db
+      .prepare("DELETE FROM kv WHERE k GLOB 'linkGroup:*' AND json_extract(v,'$.expires')<=?")
+      .run(now);
     this.db.prepare("DELETE FROM draft WHERE created<?").run(now - 1800000);
     this.db.prepare("DELETE FROM events WHERE at<?").run(now - 7 * 86400000);
   }

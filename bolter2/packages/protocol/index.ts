@@ -89,6 +89,7 @@ export const action = z.enum([
   "archive",
   "refresh",
   "verifyCard",
+  "linkGroup",
 ]);
 export const button = z.object({ id, rev: common.rev, action, choice: id.optional() });
 export type Button = z.infer<typeof button>;
