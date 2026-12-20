@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { zh } from "../i18n/index.ts";
 import { id, type Member, Problem } from "../protocol/index.ts";
 import type { Category, FileSearch } from "./file-request.ts";
 import { visitMessages } from "./messages.ts";
@@ -123,12 +124,13 @@ export type FileHit = Reference & {
   sender?: string;
   source?: string;
   adjacent?: boolean;
+  untitled?: boolean;
   resource:
     | { kind: "file" | "video" | "image"; key: string; filename?: string; nativeImage: boolean }
     | { kind: "document" | "link"; url: string }
     | { kind: "message" };
 };
-export type Found = { hits: FileHit[]; partial: boolean };
+export type Found = { hits: FileHit[]; partial: boolean; missingTitles?: boolean };
 const compact = (s: string) =>
   s
     .normalize("NFKC")
@@ -194,6 +196,8 @@ function extract(raw: unknown, group: string, bot?: Member): FileHit[] {
   const links = new Map<string, string>();
   const label = (s: string) =>
     s
+      .replace(/<\/?(?:p|span|br|a|strong|em|b|div|u|i)\b[^>]*>/gi, " ")
+      .replace(/&nbsp;/gi, " ")
       .replace(/https?:\/\/\S+|@_user_\d+|\b(?:ou|om|oc)_[\w-]+\b/g, "")
       .replace(/\s+/g, " ")
       .trim();
@@ -210,15 +214,30 @@ function extract(raw: unknown, group: string, bot?: Member): FileHit[] {
       if (p.tag === "a" && p.href && webLink.safeParse(p.href).success) links.set(p.href, p.text ?? "");
     }
   }
-  for (const match of text.matchAll(/https?:\/\/[^\s<>()，。；、》】]+/gi)) {
-    const url = match[0].replace(/[.,;!?]+$/, "");
+  // Some older shares wrap the URL in a paragraph or HTML anchor.
+  for (const a of text.matchAll(
+    /<a\b[^>]*?\bhref=["'](https?:\/\/[^"'<>\s]+)["'][^>]*>([^<>]*)<\/a>/gi,
+  )) {
+    const href = a[1]?.replaceAll("&amp;", "&");
+    if (href && webLink.safeParse(href).success) links.set(href, a[2] ?? "");
+  }
+  for (const match of text.matchAll(/https?:\/\/[^\s<>()"'，。；、》】]+/gi)) {
+    const url = match[0].replace(/[.,;!?]+$/, "").replaceAll("&amp;", "&");
     if (webLink.safeParse(url).success && !links.has(url)) links.set(url, "");
   }
   const title = label(text);
   for (const [url, name] of links) {
     const doc = docLink.safeParse(url).success;
-    const desc = label(name) || title || new URL(url).hostname;
-    hits.push(make(desc, { kind: doc ? "document" : "link", url }));
+    const desc = label(name) || title;
+    const address = new URL(url);
+    const fallback = doc
+      ? address.pathname.startsWith("/wiki/")
+        ? zh.wikiPage
+        : zh.cloudDocument
+      : address.hostname;
+    const hit = make(desc || fallback, { kind: doc ? "document" : "link", url });
+    if (doc && !desc) hit.untitled = true;
+    hits.push(hit);
   }
   if (title) hits.push(make(title, { kind: "message" }));
   return hits;
@@ -277,6 +296,7 @@ export async function findFiles(
   exclude: string,
   bot?: Member,
   members: Member[] = [],
+  titles?: (hits: FileHit[]) => Promise<void>,
 ): Promise<Found> {
   const matches: FileHit[] = [],
     nearby: FileHit[] = [],
@@ -295,6 +315,13 @@ export async function findFiles(
   // Files and captions can arrive as consecutive messages, even across pages.
   // Keep uncertain matches distinct and bind all actions to the actual file.
   rows.sort((a, b) => b.at - a.at);
+  const byTitle = !!terms.length && ["cloud", "table", "file", "document"].includes(q.kind);
+  let missingTitles = false;
+  if (byTitle) {
+    const docs = rows.flatMap((row) => row.hits.filter((h) => h.untitled));
+    if (docs.length) await titles?.(docs);
+    missingTitles = docs.some((h) => h.untitled);
+  }
   for (const [i, row] of rows.entries()) {
     const captions = [description(rows[i - 1], row), description(rows[i + 1], row)]
       .filter(Boolean)
@@ -325,5 +352,11 @@ export async function findFiles(
     hits.push(h);
     if (hits.length === (q.latest ? 1 : 3)) break;
   }
-  return { hits, partial };
+  if (
+    !byTitle &&
+    ["cloud", "file", "table", "document"].includes(q.kind) &&
+    hits.some((h) => h.untitled)
+  )
+    await titles?.(hits);
+  return missingTitles ? { hits, partial, missingTitles } : { hits, partial };
 }

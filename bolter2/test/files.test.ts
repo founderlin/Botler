@@ -6,6 +6,7 @@ import { DesktopFiles } from "../apps/desktop/files.ts";
 import { Store } from "../packages/core/store.ts";
 import { Feishu } from "../packages/feishu/adapter.ts";
 import { interactive } from "../packages/feishu/cards.ts";
+import { fillTitles } from "../packages/feishu/document-titles.ts";
 import { type FileSearch, fileRequest } from "../packages/feishu/file-request.ts";
 import { findFiles, original, safeLink } from "../packages/feishu/files.ts";
 import { Problem } from "../packages/protocol/index.ts";
@@ -349,4 +350,74 @@ it("keeps calendar windows on Shanghai day and month boundaries", () => {
   expect(query("找本月的链接")).toMatchObject({ to: now, keyword: "" });
   expect(fileRequest("找2月31日的视频", now)).toHaveProperty("hint");
   expect(fileRequest("找2027年11月3日的视频", now)).toHaveProperty("hint");
+});
+
+describe("cloud document labels", () => {
+  const url = "https://team.feishu.cn/wiki/wiki123?from=share";
+  const bare = msg("text", { text: `<p>${url}</p>` });
+  it("uses the visible share label and never treats markup as a title", async () => {
+    const plain = await hit("找云文档", [bare]);
+    expect(plain).toMatchObject({ title: "飞书知识库页面", untitled: true, resource: { url } });
+    const anchor = msg("text", { text: `<p><a href="${url}">校准手册</a></p>` });
+    const label = await hit("找云文档 校准", [anchor]);
+    expect(label).toMatchObject({ title: "校准手册", resource: { url } });
+    const request = vi.fn();
+    await fillTitles([label], request);
+    expect(request).not.toHaveBeenCalled();
+  });
+  it("requests only verified Feishu IDs and uses the title during search", async () => {
+    const resolve = vi.fn(async () => ({
+      data: {
+        metas: [
+          { doc_token: "doc123", request_doc_info: { doc_token: "wiki123" }, title: "样机立项报告" },
+        ],
+      },
+    }));
+    const get = async () => ({
+      data: {
+        items: [
+          bare,
+          msg("text", { text: "https://other.example.com/wiki/other" }, { message_id: "om_external" }),
+          msg(
+            "text",
+            { text: "https://team.feishu.cn/docx/private" },
+            { message_id: "om_private", chat_id: "other" },
+          ),
+        ],
+      },
+    });
+    const result = await findFiles(get, group, query("找云文档 立项"), "", undefined, [], (hits) =>
+      fillTitles(hits, resolve),
+    );
+    expect(resolve).toHaveBeenCalledExactlyOnceWith("/drive/v1/metas/batch_query", "POST", {
+      request_docs: [{ doc_token: "wiki123", doc_type: "wiki" }],
+    });
+    expect(result.hits[0]).toMatchObject({ title: "样机立项报告", resource: { url } });
+  });
+  it("accepts only the expected wiki node and degrades safely without metadata scopes", async () => {
+    const missing = await hit("找云文档", [bare]);
+    await fillTitles([missing], async () => ({
+      data: { node: { node_token: "other", title: "错误标题" } },
+    }));
+    expect(missing.untitled).toBe(true);
+    await fillTitles([missing], async (path) => {
+      if (path.includes("batch_query")) throw new Problem("denied");
+      expect(path).toBe("/wiki/v2/spaces/get_node?token=wiki123");
+      return { data: { node: { node_token: "wiki123", title: "我的报告" } } };
+    });
+    expect(missing.title).toBe("我的报告");
+    const get = async () => ({ data: { items: [bare] } });
+    const denied = async () => {
+      throw new Problem("denied");
+    };
+    const result = await findFiles(get, group, query("找云文档 报告"), "", undefined, [], (hits) =>
+      fillTitles(hits, denied),
+    );
+    expect(result).toMatchObject({ missingTitles: true, hits: [] });
+  });
+  it("does not leave date text in keywords or read last month as one item", () => {
+    expect(query("找过去 60 天的文件")).toMatchObject({ from: now - 60 * 86400000, keyword: "" });
+    expect(query("找上个月的图片")).toMatchObject({ latest: false, keyword: "" });
+    expect(query("上一条链接在哪里？")).toMatchObject({ latest: true, keyword: "" });
+  });
 });

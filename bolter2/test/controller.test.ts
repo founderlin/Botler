@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import type { EventDispatcher } from "@larksuiteoapi/node-sdk";
 import { afterEach, expect, it, vi } from "vitest";
 import { Controller } from "../apps/desktop/controller.ts";
+import { DesktopFiles } from "../apps/desktop/files.ts";
 import { Store, uid } from "../packages/core/store.ts";
 import { permissionJson, readiness } from "../packages/feishu/setup.ts";
 import type { Request } from "../packages/protocol/index.ts";
@@ -13,6 +14,7 @@ const mock = vi.hoisted(() => ({
   clipboard: "fake-secret",
   dispatch: undefined as EventDispatcher | undefined,
   openExternal: vi.fn(),
+  showItemInFolder: vi.fn(),
   close: vi.fn(),
   decrypt: vi.fn((value: Buffer) => value.toString()),
 }));
@@ -77,7 +79,7 @@ vi.mock("electron", () => ({
       mock.clipboard = value;
     },
   },
-  shell: { openExternal: mock.openExternal },
+  shell: { openExternal: mock.openExternal, showItemInFolder: mock.showItemInFolder },
 }));
 vi.mock("@larksuiteoapi/node-sdk", async (importOriginal) => {
   const { EventDispatcher } = await importOriginal<typeof import("@larksuiteoapi/node-sdk")>();
@@ -133,6 +135,52 @@ it("defers old OAuth access until Settings and does not repeat a refused request
     expect(await main.run({ op: "authorizeKeychain" })).toEqual({ ok: false, code: "stale" });
   } finally {
     main.close();
+  }
+});
+
+it("reveals a saved video only from the selected project and rejects stale desktop actions", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bolter-project-files-"));
+  const db = new Store(":memory:");
+  db.put("scope", {
+    key: "first",
+    group: "oc_first",
+    owner: "ou_owner",
+    members: [],
+    additional: [{ key: "second", group: "oc_second", members: [] }],
+  });
+  const main = new Controller(db, "zh", "v0.2.0", () => {}, undefined, dir);
+  const id = "a".repeat(64);
+  const action = { op: "openFile", key: "second", id };
+  try {
+    await new DesktopFiles(db, dir).save(
+      "second",
+      {
+        message: "om_video",
+        fingerprint: id,
+        title: "现场视频",
+        at: 1234,
+        resource: { kind: "video", key: "file_video", nativeImage: false },
+      },
+      async () => new Response("sample").body as ReadableStream<Uint8Array>,
+    );
+    expect(await main.run({ op: "read" })).toMatchObject({ value: { files: { items: [] } } });
+    const selected = await main.run({ op: "selectProject", key: "second" });
+    expect(selected).toMatchObject({
+      value: { files: { items: [{ id, title: "现场视频" }], page: 1 } },
+    });
+    expect(JSON.stringify(selected)).not.toContain(dir);
+    expect(await main.run(action)).toMatchObject({ ok: true });
+    expect(mock.showItemInFolder).toHaveBeenCalledExactlyOnceWith(
+      join(dir, "Files", "second", "aaaaaaaaaaaa-video.mp4"),
+    );
+    await main.run({ op: "selectProject", key: "first" });
+    expect(await main.run(action)).toEqual({ ok: false, code: "stale" });
+    expect(await main.run({ ...action, key: "first" })).toEqual({ ok: false, code: "missing" });
+    expect(mock.showItemInFolder).toHaveBeenCalledOnce();
+    expect(mock.openExternal).not.toHaveBeenCalled();
+  } finally {
+    main.close();
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 

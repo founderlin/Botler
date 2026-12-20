@@ -46,7 +46,9 @@ export async function offerFiles(
   if (!s.group || !s.dm || !s.owner) throw new Problem("denied");
   db.audit("find-files", s.key);
   const result = await channel.searchFiles(s.group, query, exclude);
-  const partial = result.partial ? zh.incompleteFiles : "";
+  const partial = [result.partial && zh.incompleteFiles, result.missingTitles && zh.unindexedTitles]
+    .filter(Boolean)
+    .join("\n");
   if (!result.hits.length) {
     await send(chat, {
       text: [query.label, query.kind === "message" ? zh.noMessage : zh.noFile, partial]
@@ -62,6 +64,7 @@ export async function offerFiles(
     const lines = [
       h.resource.kind === "message" && query.kind !== "message" ? zh.onlyMention : undefined,
       h.title,
+      h.untitled ? zh.missingTitle : undefined,
       h.adjacent ? zh.nearbyFile : undefined,
       h.resource.kind === "link" ? h.resource.url : undefined,
       [at, author].filter(Boolean).join(" · "),

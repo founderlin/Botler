@@ -15,6 +15,7 @@ import {
   type Task,
 } from "../protocol/index.ts";
 import { type Card, interactive, taskCard } from "./cards.ts";
+import { fillTitles } from "./document-titles.ts";
 import type { FileSearch } from "./file-request.ts";
 
 import { type FileHit, type Found, findFiles, original, type Reference } from "./files.ts";
@@ -361,16 +362,29 @@ export class Feishu implements Channel {
     if (!target?.owner || !target.dm) throw new Problem("denied");
     return target;
   }
+  private loadTitles(hits: FileHit[]) {
+    return fillTitles(hits, (path, method, body) => this.api(path, method, body, 3000));
+  }
   async searchFiles(group: string, query: FileSearch, exclude: string) {
     const target = this.fileProject(group);
-    return findFiles((path) => this.api(path), group, query, exclude, this.scope.bot, target.members);
+    return findFiles(
+      (path) => this.api(path),
+      group,
+      query,
+      exclude,
+      this.scope.bot,
+      target.members,
+      (hits) => this.loadTitles(hits),
+    );
   }
   async originalFile(group: string, ref: Reference) {
     this.fileProject(group);
     const data = await this.api(`/im/v1/messages/${id.parse(ref.message)}`).catch(() => {
       throw new Problem("sourceUnavailable");
     });
-    return original(data, group, ref, this.scope.bot);
+    const hit = original(data, group, ref, this.scope.bot);
+    if (hit.untitled) await this.loadTitles([hit]);
+    return hit;
   }
   async forwardFile(group: string, message: string, owner: string, uuid: string) {
     const target = this.fileProject(group);
