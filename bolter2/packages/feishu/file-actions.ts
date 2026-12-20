@@ -5,7 +5,8 @@ import { zh } from "../i18n/index.ts";
 import { type Button, codeOf, id, Problem, type Scope } from "../protocol/index.ts";
 import type { Channel } from "./adapter.ts";
 import type { Card } from "./cards.ts";
-import { type FileHit, type FileSearch, reference } from "./files.ts";
+import type { FileSearch } from "./file-request.ts";
+import { type FileHit, reference } from "./files.ts";
 
 const offer = reference.extend({
   card: id,

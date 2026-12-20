@@ -27,7 +27,11 @@ export function participantQuery(text: string, now = Date.now()) {
     }
   );
 }
-export function discussionWindow(text: string, now = Date.now()) {
+export function discussionWindow(
+  text: string,
+  now = Date.now(),
+  purpose: "discussion" | "files" = "discussion",
+) {
   const q = text.replace(/\s/g, "");
   const today = Date.parse(`${day(now)}T00:00:00+08:00`);
   const dayMs = 86400000;
@@ -46,8 +50,9 @@ export function discussionWindow(text: string, now = Date.now()) {
   if (!m) return;
   const n = numberOf(m[1] ?? "");
   const hours = n * (m[2] === "分钟" ? 1 / 60 : m[2] === "小时" ? 1 : m[2] === "周" ? 168 : 24);
-  if (hours <= 0 || hours > 720) return { hint: "每次最多回顾最近 30 天，请缩短时段。" };
-  return { from: now - hours * 3600000, to: now, label: `过去${n}${m[2]}` };
+  if (!Number.isSafeInteger(n) || hours <= 0) return { hint: "请提供有效的时间范围。" };
+  if (purpose === "discussion" && hours > 720) return { hint: "每次最多回顾最近 30 天，请缩短时段。" };
+  return { from: Math.max(0, now - hours * 3600000), to: now, label: `过去${n}${m[2]}` };
 }
 export type Participation = { senders: string[]; partial: boolean };
 export async function speakers(

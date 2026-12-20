@@ -20,7 +20,7 @@ const message = z.object({
 type Metadata = z.infer<typeof message>;
 type Visitor = (meta: Metadata, raw: unknown) => void;
 
-// The two readers share visibility rules. Counting participants never parses message bodies.
+// All readers share visibility rules. Counting participants never parses message bodies.
 export async function visitMessages(
   get: (path: string) => Promise<unknown>,
   group: string,
@@ -42,7 +42,7 @@ export async function visitMessages(
       page_size: "50",
     });
     if (type === "chat") {
-      params.set("start_time", String(Math.floor(from / 1000)));
+      if (from > 0) params.set("start_time", String(Math.floor(from / 1000)));
       params.set("end_time", String(Math.ceil(to / 1000)));
     }
     const cursors = new Set<string>();

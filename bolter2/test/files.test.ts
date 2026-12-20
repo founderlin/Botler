@@ -6,13 +6,8 @@ import { DesktopFiles } from "../apps/desktop/files.ts";
 import { Store } from "../packages/core/store.ts";
 import { Feishu } from "../packages/feishu/adapter.ts";
 import { interactive } from "../packages/feishu/cards.ts";
-import {
-  type FileSearch,
-  fileRequest,
-  findFiles,
-  original,
-  safeLink,
-} from "../packages/feishu/files.ts";
+import { type FileSearch, fileRequest } from "../packages/feishu/file-request.ts";
+import { findFiles, original, safeLink } from "../packages/feishu/files.ts";
 import { Problem } from "../packages/protocol/index.ts";
 
 const now = Date.parse("2026-10-20T04:00:00Z");
@@ -58,6 +53,9 @@ async function hit(text: string, items: unknown[]) {
 describe("project resource search", () => {
   it.each([
     ["最近的视频在哪儿？", "video", ""],
+    ["找11月3日的云文档", "cloud", ""],
+    ["找上个月的图片", "image", ""],
+    ["找文件 9月1日 样品", "file", "样品"],
     ["聊天记录里面的视频在哪儿？", "video", ""],
     ["把群里最近一篇文档发我私聊", "document", ""],
     ["找文件 Plan验收规范", "file", "Plan验收规范"],
@@ -80,7 +78,7 @@ describe("project resource search", () => {
       "最近有哪些人参与过讨论？",
     ])
       expect(fileRequest(q)).toBeUndefined();
-    expect(fileRequest("找过去60天的图片")).toHaveProperty("hint");
+    expect(query("找过去60天的图片").from).toBe(now - 60 * 86400000);
   });
   it("scans visible attachments, never treats a video cover as an image and ignores bot requests", async () => {
     const items = [
@@ -320,4 +318,35 @@ it("understands TODO tables and matches hosted video links without fetching them
   expect((await hit("上次的todo表格在哪儿？", [table])).title).toBe("待办清单");
   const v = msg("text", { text: "演示 https://example.com/motion.mp4" });
   expect((await hit("最近发布的视频在哪？", [v])).resource.kind).toBe("link");
+});
+
+it("searches the group's older visible history unless the owner specified a window", async () => {
+  const oldDoc = msg("text", { text: docUrl }, { create_time: now - 47 * 86400000 });
+  const get = vi.fn(async () => ({ data: { items: [oldDoc] } }));
+  const result = await findFiles(get, group, query("最近的云文档在哪儿？"), "");
+  expect(result.hits[0]?.resource).toEqual({ kind: "document", url: docUrl });
+  expect(get).toHaveBeenCalledWith(expect.not.stringContaining("start_time"));
+  expect((await findFiles(get, group, query("查最近30天的云文档"), "")).hits).toHaveLength(0);
+  expect((await findFiles(get, group, query("查上个月的云文档"), "")).hits).toHaveLength(1);
+});
+it("matches a table described as a checklist even if it is a Markdown file", async () => {
+  const list = msg("file", { file_key: "file_list", file_name: "验收待办清单.md" });
+  const text = msg("text", { text: "todo" }, { create_time: now - 5000 });
+  const result = await hit("上次的todo表格在哪儿？", [text, list]);
+  expect(result.title).toBe("验收待办清单.md");
+  expect(result.resource).toMatchObject({ kind: "file", key: "file_list" });
+});
+it("keeps calendar windows on Shanghai day and month boundaries", () => {
+  expect(query("查2026-09-03的文档")).toMatchObject({
+    from: Date.parse("2026-09-03T00:00:00+08:00"),
+    to: Date.parse("2026-09-04T00:00:00+08:00"),
+    keyword: "",
+  });
+  expect(query("找11月的文件")).toMatchObject({
+    from: Date.parse("2025-11-01T00:00:00+08:00"),
+    to: Date.parse("2025-12-01T00:00:00+08:00"),
+  });
+  expect(query("找本月的链接")).toMatchObject({ to: now, keyword: "" });
+  expect(fileRequest("找2月31日的视频", now)).toHaveProperty("hint");
+  expect(fileRequest("找2027年11月3日的视频", now)).toHaveProperty("hint");
 });

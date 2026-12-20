@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { id, type Member, Problem } from "../protocol/index.ts";
+import type { Category, FileSearch } from "./file-request.ts";
 import { visitMessages } from "./messages.ts";
-import { discussionWindow } from "./participants.ts";
-import { inputOnly } from "./questions.ts";
 
 const position = z
   .union([z.string(), z.number().int().nonnegative()])
@@ -118,7 +117,6 @@ function sourceLink(m: z.infer<typeof item>) {
 
 export const reference = z.object({ message: id, fingerprint: z.string().regex(/^[a-f0-9]{64}$/) });
 export type Reference = z.infer<typeof reference>;
-type Category = "cloud" | "table" | "file" | "video" | "image" | "document" | "link" | "message";
 export type FileHit = Reference & {
   title: string;
   at: number;
@@ -130,112 +128,12 @@ export type FileHit = Reference & {
     | { kind: "document" | "link"; url: string }
     | { kind: "message" };
 };
-export type FileSearch = {
-  from: number;
-  to: number;
-  label: string;
-  keyword: string;
-  kind: Category;
-  latest: boolean;
-};
 export type Found = { hits: FileHit[]; partial: boolean };
 const compact = (s: string) =>
   s
     .normalize("NFKC")
     .replace(/[\s《》「」“”]/g, "")
     .toLowerCase();
-const category =
-  /(?:视频|录像|录屏|短片|图片|截图|照片|图像|相片|云文档|飞书文档|文档|表格|文件|附件|资料|链接|连接|网址|原消息|历史记录|聊天记录|消息)/;
-function categoryOf(word: string): Category {
-  if (/视频|录像|录屏|短片/.test(word)) return "video";
-  if (/图片|截图|照片|图像|相片/.test(word)) return "image";
-  if (/云文档|飞书文档/.test(word)) return "cloud";
-  if (word === "表格") return "table";
-  if (word === "文档") return "document";
-  if (/链接|连接|网址/.test(word)) return "link";
-  if (/消息|记录/.test(word)) return "message";
-  return "file";
-}
-// Only the owner's direct retrieval request is parsed here. Conversation and
-// model results can neither request a download nor select a recipient.
-export function fileRequest(text: string, now = Date.now()): FileSearch | { hint: string } | undefined {
-  const q = text.trim().replace(/[吗呢吧。？?！!]+$/, "");
-  if (
-    inputOnly(q) ||
-    /[\r\n]|^(?:派给|交给|决定|记住|修改|提醒|失效|替代|派任务|总结|分析|整理)|(?:不要|不用|别|禁止)(?:再|帮我)?(?:找|发|转|存|给)/.test(
-      q,
-    )
-  )
-    return;
-  const quoted = /[《「“]([^》」”]+)[》」”]/.exec(q)?.[1];
-  const subject = quoted ? q.replace(quoted, "") : q;
-  const kindWord = category.exec(
-    subject.replace(/(?:聊天记录|历史记录)(?:里|中|内)(?:面)?的?/g, ""),
-  )?.[0];
-  const explicit = /^(?:搜索|搜消息|找消息|查消息|搜一下|查找|搜一搜)\s*/.test(q);
-  if (!kindWord && !explicit && !/\.(?:mp4|mov|mkv|jpe?g|png|pdf|docx?|xlsx?|pptx?)\b/i.test(q)) return;
-  if (kindWord === "连接" && /检查连接|连接飞书|飞书连接|网络连接|连接状态|连接失败/.test(q)) return;
-  const asks =
-    /^(?:请你|请|麻烦|能否|可以|能不能|帮我|帮忙|你能|直接|再|我想要|我想|我要|在群里)*(?:查找|找|搜|查|给我|发我|发给我|转给我|转到|转发|保存|下载|打开|定位)/.test(
-      q,
-    );
-  if (
-    !asks &&
-    !/(?:发|转|保存|移|给|存)(?:送|发|给|到|至)?(?:我|本人|私聊|app|bolter)|(?:有哪些|有什么)(?:文件|附件|链接|视频|图片|文档|云文档)$|(?:链接|连接|在哪[里儿]?|在哪里能找到|有哪些|是哪[个一篇份条]|有什么|在哪能看到)$|^(?:最近|最新|最后)[一1个篇份条张的]*(?:文件|图片|视频|文档|附件|链接)$|^(?:文件|附件|文档|图片|视频|链接|原消息|历史记录链接)(?:\s|$)/i.test(
-      q,
-    )
-  )
-    return;
-  const range = discussionWindow(subject, now) ?? {
-    from: now - 30 * 86400000,
-    to: now,
-    label: "最近30天",
-  };
-  if ("hint" in range) return { hint: range.hint ?? "请指定最近 30 天内的时间段。" };
-  const kind = kindWord ? categoryOf(kindWord) : explicit ? "message" : "file";
-  const direct =
-    /^(?:找|搜索|搜|查)(?:文件|消息|聊天记录|历史记录|链接|连接|视频|图片|云文档|文档|照片|截图|附件)\s+(.+)$/.exec(
-      q,
-    )?.[1];
-  const keyword =
-    quoted ??
-    (direct && range.label === "最近30天" ? direct : undefined) ??
-    q
-      .replace(
-        /^(?:帮我|请你|请|你能不能|能不能|可以|麻烦|能否|你能|帮忙|直接|再|给我|把|将|我想要|我想|我要|查找|找一下|找找|找|查一下|查询|查|搜索|搜一搜|搜|查看|打开|定位|下载|保存|转发|发送|发给我|发我|转给我|一下|在|从|给|我|\s)+/,
-        "",
-      )
-      .replace(
-        /(?:今天|昨天|前天|上周|本周|这周|刚才|(?:过去|最近|近|前|这)?[零一二两三四五六七八九十\d]+(?:天|日|分钟|小时|周))的?/g,
-        "",
-      )
-      .replace(/(?:本群|项目群|群聊|群里|群中|群内|聊天记录|历史记录)(?:里面|面|中|里)?的?/g, "")
-      .replace(
-        /(?:上次|之前|前面|最近|最新|最后|刚刚|刚才|发布的|发过|发了|发的|分享的|上传的|收到的|转发的|提到的|有关|关于|那个|那份|那段)的?/g,
-        "",
-      )
-      .replace(
-        /(?:一|1)(?:篇|份|条|个|张|段)的?|有哪些|是什么|在哪里能找到|在哪能看到|在哪[里儿]?|是哪[个一篇份条]|有什么/g,
-        "",
-      )
-      .replace(new RegExp(category, "g"), "")
-      .replace(
-        /[，,\s]*(?:请|直接|并|帮我|也|然后|把它|的)*(?:发送|转发|转移|保存|转|存|发|给|下载)(?:给|到|至)?(?:本人|我|的|到|私聊|私信|窗口|app|bolter|里|中|一下|吧|\s)+$/i,
-        "",
-      )
-      .replace(/^[\s的：:，,]*|[\s的：:，,]*$/g, "");
-  return {
-    ...range,
-    keyword: keyword.trim(),
-    kind,
-    latest:
-      !/(?:哪些|所有|全部|有几)/.test(q) &&
-      /(?:最近|最后|最新|刚才)(?:的)?(?:一|1|那)?(?:篇|条|份|个|张|段)|(?:上次|最近|最新|最后)(?:发|发布|分享|上传)?的/.test(
-        q,
-      ),
-  };
-}
-
 const videoExt = /\.(?:mp4|mov|m4v|mkv|webm|avi|wmv|flv|mpeg|mpg|3gp)$/i;
 const imageExt = /\.(?:jpe?g|png|webp|gif|tiff?|heic|bmp|avif)$/i;
 const docExt = /\.(?:pdf|docx?|xlsx?|pptx?|txt|md|csv|pages|numbers|key|rtf|odt|html?|ods|odp)$/i;
@@ -343,7 +241,12 @@ function fits(hit: FileHit, kind: Category) {
   if (kind === "table") {
     if (r.kind === "document")
       return /\/(?:sheets|base|wiki)\//.test(new URL(r.url).pathname) || /表|待办|todo/i.test(hit.title);
-    return r.kind === "file" && /\.(?:xlsx?|numbers|csv|ods|html?)$/i.test(hit.title);
+    if (r.kind !== "file") return false;
+    const filename = r.filename || hit.title;
+    return (
+      /\.(?:xlsx?|numbers|csv|ods|tsv)$/i.test(filename) ||
+      (docExt.test(filename) && /清单|列表|待办|计划表|统计表|表格|to[- ]?do/i.test(filename))
+    );
   }
   if (kind === "document" && r.kind === "file") return docExt.test(hit.title);
   if (r.kind !== "link") return false;

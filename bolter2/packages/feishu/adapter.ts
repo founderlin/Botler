@@ -15,15 +15,9 @@ import {
   type Task,
 } from "../protocol/index.ts";
 import { type Card, interactive, taskCard } from "./cards.ts";
+import type { FileSearch } from "./file-request.ts";
 
-import {
-  type FileHit,
-  type FileSearch,
-  type Found,
-  findFiles,
-  original,
-  type Reference,
-} from "./files.ts";
+import { type FileHit, type Found, findFiles, original, type Reference } from "./files.ts";
 import { conversation, type History } from "./messages.ts";
 import { type Participation, speakers } from "./participants.ts";
 export type Inbound = {

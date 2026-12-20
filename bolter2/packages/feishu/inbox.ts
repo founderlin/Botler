@@ -20,7 +20,7 @@ import type { Channel, Inbound } from "./adapter.ts";
 import { type Card, preview } from "./cards.ts";
 import { Feedback } from "./feedback.ts";
 import { offerFiles, ownsOffer, type SaveFile, takeFile } from "./file-actions.ts";
-import { fileRequest } from "./files.ts";
+import { fileRequest } from "./file-request.ts";
 import { discussionWindow, participantQuery, participationText } from "./participants.ts";
 import {
   asksAboutDiscussion,
