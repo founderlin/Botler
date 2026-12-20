@@ -19,6 +19,8 @@ import {
 import type { Channel, Inbound } from "./adapter.ts";
 import { type Card, preview } from "./cards.ts";
 import { Feedback } from "./feedback.ts";
+import { offerFiles, ownsOffer, type SaveFile, takeFile } from "./file-actions.ts";
+import { fileRequest } from "./files.ts";
 import { discussionWindow, participantQuery, participationText } from "./participants.ts";
 import {
   asksAboutDiscussion,
@@ -37,7 +39,7 @@ type Answer = (question: string, lines: string[]) => Promise<string>;
 const help =
   "可查询「任务」「待接手」「逾期」「决定」「历史」。\n群里 @ 我，答案留在本群。绑定者可提问、整理讨论、派任务。\n发送「总结群聊」默认回顾过去 3 天，也可以问「昨天大家讨论了什么？」。";
 const privateHelp =
-  "私聊默认只回复你。要公开答复，请发「在群里回答：问题」。发送「项目群」查看和切换项目。";
+  "私聊默认只回复你。要公开答复，请发「在群里回答：问题」。发送「项目群」查看和切换项目。可问「最近的视频在哪儿？」或发「找文件 关键词」「找图片」「找云文档」「找链接」「找消息 关键词」。";
 function show(entry: Entry) {
   const info =
     entry.type === "task"
@@ -85,6 +87,7 @@ export class Inbox {
     private changed: () => void,
     private projectNumber?: number,
     private feedback?: Feedback,
+    private storeFile?: SaveFile,
   ) {
     this.project = new Project(db, scope, channel);
   }
@@ -139,6 +142,11 @@ export class Inbox {
       return;
     }
     if (e.actor !== owner || e.chat !== dm) throw new Problem("denied");
+    if (b.action === "forwardFile" || b.action === "saveFile") {
+      const result = await takeFile(this.db, this.channel, this.scope, b, e.message, this.storeFile);
+      if (result) await this.send(dm, { text: result });
+      return;
+    }
     const d = this.db.preview(key, b.id);
     if (!d || d.author !== owner || d.chat !== dm || d.rev !== b.rev || d.card !== e.message)
       throw new Problem("stale");
@@ -295,6 +303,9 @@ export class Inbox {
     const directed =
       personal && e.private && !e.action ? groupReply(e.text, groups, s.privateKey) : undefined;
     let target = known;
+    // A named private search selects a project for just this question.
+    const named =
+      personal && e.private && !e.action ? /^「([^」]{1,120})」\s*(.+)$/.exec(e.text) : undefined;
     if (directed) {
       if (!directed.project)
         return this.send(e.chat, {
@@ -330,10 +341,18 @@ export class Inbox {
           ].join("\n"),
         });
       }
+      if (named?.[2] && fileRequest(named[2])) {
+        const choices = groups.filter((p) => p.name === named[1]);
+        if (choices.length !== 1) return this.send(e.chat, { text: zh.unknownProject });
+        target = choices[0];
+        e = { ...e, text: named[2] };
+      }
       // An outstanding private card belongs to its original project even after a switch.
       const draftId = e.action?.id ?? /^修改\s+(\w+)\s/.exec(e.text)?.[1];
       if (draftId) {
         const matches = groups.filter((p) => {
+          if (e.action?.action === "saveFile" || e.action?.action === "forwardFile")
+            return ownsOffer(this.db, p, draftId, e.message);
           const d = this.db.preview(p.key, draftId);
           return d && (!e.action || d.card === e.message);
         });
@@ -352,6 +371,7 @@ export class Inbox {
       this.changed,
       groups.length === 1 ? undefined : groups.indexOf(target) + 1,
       feedback,
+      this.storeFile,
     );
     return inbox.handle(e, personal, directed?.question);
   }
@@ -369,6 +389,25 @@ export class Inbox {
       // A public answer must use the group's visibility rules even if asked privately.
       const chat = publicQuestion ? s.group : e.chat;
       const text = publicQuestion ?? e.text;
+      const query = e.actor === s.owner && !e.person ? fileRequest(text) : undefined;
+      if (query) {
+        if ("hint" in query) {
+          await this.send(e.chat, { text: query.hint });
+          return;
+        }
+        this.feedback?.wait(zh.findingFiles);
+        await offerFiles(
+          this.db,
+          this.channel,
+          s,
+          (chat, card) => this.send(chat, card),
+          chat,
+          e.message,
+          query,
+          !!this.storeFile,
+        );
+        return;
+      }
       const answer = await this.question(text, e, chat === s.group, Boolean(publicQuestion));
       if (answer !== undefined) {
         await this.send(chat, { text: answer });

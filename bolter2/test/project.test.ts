@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { Project, resolve, sample } from "../packages/core/project.ts";
 import { Store, uid } from "../packages/core/store.ts";
-import type { Inbound } from "../packages/feishu/adapter.ts";
+import type { Channel, Inbound } from "../packages/feishu/adapter.ts";
 import type { Card } from "../packages/feishu/cards.ts";
 import { Feedback } from "../packages/feishu/feedback.ts";
+import type { FileHit } from "../packages/feishu/files.ts";
 import { Inbox, Pairing } from "../packages/feishu/inbox.ts";
 import { Problem, type Scope, type Task } from "../packages/protocol/index.ts";
 
@@ -45,6 +46,13 @@ function fixture(unpaired = false) {
     updateTask: vi.fn(async (_item: Task) => {}),
     participants: vi.fn(async () => ({ senders: ["ou_owner", "ou_1", "ou_2"], partial: false })),
     history: vi.fn(async (_from: number, _to: number) => ({ lines: ["样机周五交付"], partial: false })),
+    searchFiles: vi.fn(async () => ({
+      hits: [] as FileHit[],
+      partial: false,
+    })),
+    originalFile: vi.fn<Channel["originalFile"]>(),
+    forwardFile: vi.fn(async () => {}),
+    downloadFile: vi.fn(async () => new ReadableStream<Uint8Array>()),
     transcript: vi.fn(async (_token: string) => ["会议摘要"]),
   };
   const analyze = vi.fn(async (_lines: string[]) => ({
@@ -55,7 +63,19 @@ function fixture(unpaired = false) {
     pending: ["预算待定"],
   }));
   const answer = vi.fn(async (_question: string, _lines: string[]) => "核对两份回执的任务编号。");
-  const inbox = new Inbox(db, scope, channel, pairing, analyze, answer, () => {});
+  const saveFile = vi.fn(async () => {});
+  const inbox = new Inbox(
+    db,
+    scope,
+    channel,
+    pairing,
+    analyze,
+    answer,
+    () => {},
+    undefined,
+    undefined,
+    saveFile,
+  );
   const event = (text: string, opts: Partial<Inbound> = {}): Inbound => ({
     text,
     event: uid(),
@@ -78,6 +98,7 @@ function fixture(unpaired = false) {
   }
   return {
     db,
+    saveFile,
     inbox,
     project: inbox.project,
     scope,
@@ -895,5 +916,98 @@ describe("Feishu receipts and working cards", () => {
     expect(f.channel.replace).toHaveBeenCalledOnce();
     expect(f.answer).not.toHaveBeenCalled();
     expect(f.sent).toHaveLength(0);
+  });
+});
+
+describe("private file actions", () => {
+  const video: FileHit = {
+    at: Date.now() - 60000,
+    title: "样机测试.mp4",
+    sender: "ou_1",
+    message: "om_source",
+    fingerprint: "b".repeat(64),
+    resource: { kind: "video", key: "file_test", nativeImage: false },
+    source: "https://applink.feishu.cn/client/chat/open?openChatId=group&position=27",
+  };
+  function files() {
+    const f = fixture();
+    f.channel.searchFiles.mockResolvedValue({ hits: [video], partial: false });
+    f.channel.originalFile.mockResolvedValue(video);
+    return f;
+  }
+  it("keeps downloads private and the source link in the group, bound to the original project after a switch", async () => {
+    const f = files();
+    await f.send("最近的视频在哪儿？", f.group);
+    expect(f.channel.searchFiles).toHaveBeenCalledWith(
+      "group",
+      expect.objectContaining({ kind: "video", latest: true }),
+      expect.any(String),
+    );
+    expect(f.sent.map((row) => row.chat)).toEqual(["dm", "group"]);
+    expect(f.sent[1]?.card.buttons).toBeUndefined();
+    expect(f.sent[1]?.card.links?.[0]?.url).toBe(video.source);
+    expect(f.sent[1]?.card.text).not.toContain(video.title);
+    expect(f.sent[0]?.card.text).toContain(video.title);
+    expect(f.channel.forwardFile).not.toHaveBeenCalled();
+    expect(f.answer).not.toHaveBeenCalled();
+    expect(f.analyze).not.toHaveBeenCalled();
+    f.scope.additional = [{ group: "other", key: "second", members: f.scope.members, name: "另一个群" }];
+    await f.send("切换项目群 2");
+    await f.click(0, "转到私聊", { private: false });
+    await f.click(0, "转到私聊", { private: false });
+    expect(f.channel.forwardFile).toHaveBeenCalledExactlyOnceWith(
+      "group",
+      "om_source",
+      "ou_owner",
+      expect.any(String),
+    );
+    await f.click(0, "存到 Bolter", { private: false });
+    await f.click(0, "存到 Bolter", { private: false });
+    expect(f.saveFile).toHaveBeenCalledExactlyOnceWith("real", video, expect.any(Function));
+    expect(f.scope.privateKey).toBe("second");
+  });
+  it("rejects unbound senders, tampered messages, stale membership, and callbacks outside the owner's DM", async () => {
+    const f = files();
+    await f.send("找视频", { ...f.group, actor: "ou_1" });
+    await f.send("找视频", { actor: "ou_1" });
+    expect(f.channel.searchFiles).not.toHaveBeenCalled();
+    await f.send("找视频");
+    const offer = f.sent.length - 1;
+    await f.click(offer, "转到私聊", { message: "other" });
+    await f.click(offer, "转到私聊", { actor: "ou_1" });
+    await f.click(offer, "转到私聊", f.group);
+    f.channel.members.mockResolvedValueOnce([]);
+    await f.click(offer, "转到私聊");
+    f.db.clean(Date.now() + 31 * 60000);
+    await f.click(offer, "转到私聊");
+    expect(f.channel.originalFile).not.toHaveBeenCalled();
+    expect(f.channel.forwardFile).not.toHaveBeenCalled();
+  });
+  it("does not repeat uncertain sends and refuses withdrawn resources", async () => {
+    const f = files();
+    await f.send("找视频");
+    f.channel.originalFile.mockRejectedValueOnce(new Problem("sourceUnavailable"));
+    await f.click(0, "存到 Bolter");
+    expect(f.saveFile).not.toHaveBeenCalled();
+    expect(f.sent.at(-1)?.card.text).toContain("撤回");
+    f.channel.forwardFile.mockRejectedValueOnce(new Problem("timeout"));
+    await f.click(0, "转到私聊");
+    await f.click(0, "转到私聊");
+    expect(f.channel.forwardFile).toHaveBeenCalledTimes(1);
+  });
+  it("accepts a one-off named group in DM without changing the default", async () => {
+    const f = files();
+    f.scope.additional = [{ key: "two", name: "另一个群", group: "other", members: f.scope.members }];
+    await f.send("「另一个群」最近的视频在哪儿？");
+    expect(f.channel.searchFiles).toHaveBeenCalledWith(
+      "other",
+      expect.objectContaining({ kind: "video", keyword: "" }),
+      expect.any(String),
+    );
+    expect(f.scope.privateKey).toBeUndefined();
+    expect(f.sent[0]?.chat).toBe("dm");
+    expect(f.sent[0]?.card.text).toContain("另一个群");
+    await f.send("「无权访问」找文件");
+    expect(f.channel.searchFiles).toHaveBeenCalledTimes(1);
   });
 });

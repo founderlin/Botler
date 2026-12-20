@@ -90,6 +90,8 @@ export const action = z.enum([
   "refresh",
   "verifyCard",
   "linkGroup",
+  "saveFile",
+  "forwardFile",
 ]);
 export const button = z.object({ id, rev: common.rev, action, choice: id.optional() });
 export type Button = z.infer<typeof button>;
@@ -135,6 +137,8 @@ export const request = z.discriminatedUnion("op", [
   z.object({ op: z.literal("setup"), action: z.enum(["console", "permissions", "history", "binding"]) }),
   z.object({ op: z.literal("rotateSecret") }),
   z.object({ op: z.literal("selectProject"), key: id }),
+  z.object({ op: z.literal("openFile"), key: id, id }),
+  z.object({ op: z.literal("listFiles"), key: id, page: z.int().positive().max(10000) }),
   z.object({ op: z.literal("unlink") }),
   z.object({ op: z.literal("pair") }),
   z.object({ op: z.literal("sync") }),
@@ -171,6 +175,10 @@ export const fault = z.enum([
   "groupInfo",
   "members",
   "deliveryPermission",
+  "sourceUnavailable",
+  "forwardFailed",
+  "saveFailed",
+  "fileTooLarge",
 ]);
 export type Fault = z.infer<typeof fault>;
 export class Problem extends Error {
@@ -184,10 +192,17 @@ export function codeOf(err: unknown): Fault {
   if (err instanceof Error && ["AbortError", "TimeoutError"].includes(err.name)) return "timeout";
   return "internal";
 }
+export const savedFile = z.object({
+  id,
+  title: z.string().min(1).max(240),
+  kind: z.enum(["file", "document"]),
+  at: z.number(),
+});
 export const snapshot = z.object({
   project: single,
   projects: z.array(z.object({ key: id, name: z.string(), number: z.int().positive() })).default([]),
   entries: z.array(entry),
+  files: z.object({ items: z.array(savedFile), more: z.boolean(), page: z.int().positive() }).optional(),
   more: z.boolean(),
   demo: z.boolean(),
   appId: z.string().optional(),

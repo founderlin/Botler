@@ -2,26 +2,42 @@ import { resolve } from "../core/project.ts";
 import { zh } from "../i18n/index.ts";
 import type { Button, Draft, Scope, Task } from "../protocol/index.ts";
 import { available } from "../protocol/index.ts";
+import { safeLink } from "./files.ts";
 
-export type Card = { text: string; buttons?: { label: string; value: Button }[]; mention?: string };
+export type Card = {
+  text: string;
+  links?: { label: string; url: string }[];
+  buttons?: { label: string; value: Button }[];
+  mention?: string;
+};
 export function interactive(card: Card) {
   const elements: unknown[] = [];
   if (card.mention && /^ou_[a-zA-Z0-9_-]+$/.test(card.mention))
     elements.push({ tag: "markdown", content: `<at id=${card.mention}></at>` });
   // Only a verified member id can create markup. All user and model content stays literal.
   elements.push({ tag: "div", text: { tag: "plain_text", content: card.text } });
-  for (let i = 0; card.buttons && i < card.buttons.length; i += 4) {
+  const actions = [
+    ...(card.links ?? []).map(({ label, url }) => ({
+      label,
+      behavior: { type: "open_url", default_url: safeLink.parse(url) },
+    })),
+    ...(card.buttons ?? []).map(({ label, value }) => ({
+      label,
+      behavior: { type: "callback", value },
+    })),
+  ];
+  for (let i = 0; i < actions.length; i += 4) {
     elements.push({
       tag: "column_set",
       flex_mode: "flow",
-      columns: card.buttons.slice(i, i + 4).map(({ label, value }) => ({
+      columns: actions.slice(i, i + 4).map(({ label, behavior }) => ({
         tag: "column",
         width: "auto",
         elements: [
           {
             tag: "button",
             text: { tag: "plain_text", content: label },
-            behaviors: [{ type: "callback", value }],
+            behaviors: [behavior],
           },
         ],
       })),

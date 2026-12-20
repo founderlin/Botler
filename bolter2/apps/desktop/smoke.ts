@@ -44,6 +44,10 @@ export async function verify(window: BrowserWindow, dir: string) {
   if (!(await js('document.querySelector(".logo img")?.naturalWidth===384')))
     throw Error("Blue top-hat avatar missing");
   await capture("preview");
+  await click("[data-id=files]");
+  await wait("dialog.files p");
+  await capture("files");
+  await click("dialog.files header button");
   await click("[data-id=checkMine]");
   if (await js('document.querySelectorAll("[data-kind=task]").length!==1'))
     throw Error("Review filter failed");

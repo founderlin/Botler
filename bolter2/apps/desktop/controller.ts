@@ -22,6 +22,7 @@ import {
   scope,
   transition,
 } from "../../packages/protocol/index.ts";
+import { DesktopFiles } from "./files.ts";
 import { localLogin } from "./local-login.ts";
 
 function secure() {
@@ -82,13 +83,17 @@ export class Controller {
   private pending = Promise.resolve();
   private closed = false;
   private page = 1;
+  private filePage = 1;
+  private files?: DesktopFiles;
   constructor(
     private db: Store,
     private language: "zh" | "en",
     private version: string,
     private update: () => void,
     keychainProfile?: string,
+    dir?: string,
   ) {
+    if (dir) this.files = new DesktopFiles(db, dir);
     this.vault = new Vault(db, keychainProfile);
     this.scope = db.get("scope", scope) ?? sample(language === "en");
     this.appId = db.get("appId", z.string());
@@ -213,6 +218,9 @@ export class Controller {
         this.persist();
         this.update();
       },
+      undefined,
+      undefined,
+      this.files?.save,
     );
     link.start(
       (event) => {
@@ -256,6 +264,7 @@ export class Controller {
       project: this.selected,
       projects: projectLabels(this.scope),
       entries: all.slice(0, size),
+      files: this.files?.list(this.selected.key, this.filePage),
       more: all.length > size,
       localLogin,
       keychain: this.vault.access,
@@ -283,12 +292,26 @@ export class Controller {
         this.notice = undefined;
         const s = this.selected;
         switch (req.op) {
+          case "listFiles": {
+            if (!this.files || s.key !== req.key) throw new Problem("stale");
+            this.filePage = req.page;
+            break;
+          }
+          case "openFile": {
+            if (this.demo || !this.files || s.key !== req.key || !s.group) throw new Problem("stale");
+            const item = await this.files.resolve(s.key, req.id);
+            this.db.audit("open-file", s.key);
+            if (item.url) await shell.openExternal(item.url);
+            else if (item.path) shell.showItemInFolder(item.path);
+            break;
+          }
           case "selectProject": {
             if (this.demo || !projects(this.scope).some((p) => p.group && p.key === req.key))
               throw new Problem("missing");
             this.scope.desktopKey = req.key;
             this.checkedAt = undefined;
             this.page = 1;
+            this.filePage = 1;
             break;
           }
           case "save": {

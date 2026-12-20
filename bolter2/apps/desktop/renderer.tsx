@@ -9,6 +9,7 @@ import {
   Clock3,
   CornerDownLeft,
   FileText,
+  FolderOpen,
   Inbox,
   ListTodo,
   LoaderCircle,
@@ -88,7 +89,7 @@ function App() {
   const [tab, setTab] = useState<"task" | "decision">("task");
   const [all, setAll] = useState(false);
   const [search, setSearch] = useState<string>();
-  const [panel, setPanel] = useState<"settings" | "review" | "detail" | "analysis">();
+  const [panel, setPanel] = useState<"files" | "settings" | "review" | "detail" | "analysis">();
   const [selected, setSelected] = useState<string>();
   const [confirmation, setConfirmation] = useState<"notify" | "remind" | "block" | "archive">();
   const [text, setText] = useState("");
@@ -527,6 +528,12 @@ function App() {
             <BookOpen />
             {t.decisions}
           </button>
+          {ready && (
+            <button type="button" data-id="files" onClick={() => setPanel("files")}>
+              <FolderOpen />
+              {t.savedFiles}
+            </button>
+          )}
         </nav>
         {ready && (
           <nav className="quick" aria-label={t.focusViews}>
@@ -903,17 +910,19 @@ function App() {
             ) : null
           }
           title={
-            panel === "settings"
-              ? t.settings
-              : panel === "analysis"
-                ? t.select
-                : panel === "review"
-                  ? task
-                    ? t.review
-                    : t.decision
-                  : selectedEntry?.type === "task"
-                    ? t.details
-                    : t.decision
+            panel === "files"
+              ? t.savedFiles
+              : panel === "settings"
+                ? t.settings
+                : panel === "analysis"
+                  ? t.select
+                  : panel === "review"
+                    ? task
+                      ? t.review
+                      : t.decision
+                    : selectedEntry?.type === "task"
+                      ? t.details
+                      : t.decision
           }
           close={close}
           t={t}
@@ -933,6 +942,52 @@ function App() {
             />
           ) : (
             notice()
+          )}
+          {panel === "files" && data.files && (
+            <>
+              <p>
+                {project.name} · {data.files.items.length ? t.filesHint : t.emptyFiles}
+              </p>
+              {data.files.items.map((file) => (
+                <button
+                  key={file.id}
+                  type="button"
+                  disabled={busy}
+                  className="draft-row"
+                  onClick={() => void run({ op: "openFile", id: file.id, key: project.key })}
+                >
+                  {file.kind === "file" ? <FolderOpen /> : <FileText />}
+                  <span>
+                    {file.title}
+                    <small>
+                      {day(file.at)} · {file.kind === "file" ? t.showFile : t.openDocument}
+                    </small>
+                  </span>
+                </button>
+              ))}
+              {(data.files.more || data.files.page > 1) && (
+                <div className="actions">
+                  <button
+                    type="button"
+                    disabled={busy || data.files.page <= 1}
+                    onClick={() =>
+                      void run({ op: "listFiles", key: project.key, page: (data.files?.page ?? 1) - 1 })
+                    }
+                  >
+                    {t.prevFiles}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy || !data.files.more}
+                    onClick={() =>
+                      void run({ op: "listFiles", key: project.key, page: (data.files?.page ?? 1) + 1 })
+                    }
+                  >
+                    {t.nextFiles}
+                  </button>
+                </div>
+              )}
+            </>
           )}
           {panel === "analysis" && drafts && (
             <>

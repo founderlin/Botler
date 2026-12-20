@@ -59,6 +59,16 @@ export class Store {
     }
     this.db.prepare("INSERT OR REPLACE INTO kv VALUES(?,?)").run(key, JSON.stringify(data));
   }
+  savedFiles<T>(project: string, schema: z.ZodType<T>, page: number, size = 20) {
+    const rows = this.db
+      .prepare("SELECT v FROM kv WHERE k GLOB ? ORDER BY rowid DESC LIMIT ? OFFSET ?")
+      .all(`file:${project}:*`, size + 1, (page - 1) * size);
+    return {
+      items: rows.slice(0, size).map((row) => schema.parse(JSON.parse(String(row.v)))),
+      more: rows.length > size,
+      page,
+    };
+  }
   audit(kind: string, ref = "", at = Date.now()) {
     this.db.prepare("INSERT INTO audit VALUES(?,?,?)").run(at, kind, ref);
   }
@@ -75,7 +85,9 @@ export class Store {
   }
   clean(now = Date.now()) {
     this.db
-      .prepare("DELETE FROM kv WHERE k GLOB 'linkGroup:*' AND json_extract(v,'$.expires')<=?")
+      .prepare(
+        "DELETE FROM kv WHERE (k GLOB 'linkGroup:*' OR k GLOB 'fileOffer:*') AND json_extract(v,'$.expires')<=?",
+      )
       .run(now);
     this.db.prepare("DELETE FROM draft WHERE created<?").run(now - 1800000);
     this.db.prepare("DELETE FROM events WHERE at<?").run(now - 7 * 86400000);

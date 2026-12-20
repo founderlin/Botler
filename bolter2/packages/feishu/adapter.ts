@@ -16,6 +16,14 @@ import {
 } from "../protocol/index.ts";
 import { type Card, interactive, taskCard } from "./cards.ts";
 
+import {
+  type FileHit,
+  type FileSearch,
+  type Found,
+  findFiles,
+  original,
+  type Reference,
+} from "./files.ts";
 import { conversation, type History } from "./messages.ts";
 import { type Participation, speakers } from "./participants.ts";
 export type Inbound = {
@@ -39,6 +47,10 @@ export interface Channel extends Delivery {
   replace(message: string, card: Card): Promise<void>;
   participants(group: string, from: number, to: number, exclude: string): Promise<Participation>;
   history(from: number, to: number, group: string, exclude: string): Promise<History>;
+  searchFiles(group: string, query: FileSearch, exclude: string): Promise<Found>;
+  originalFile(group: string, ref: Reference): Promise<FileHit>;
+  forwardFile(group: string, message: string, owner: string, uuid: string): Promise<void>;
+  downloadFile(group: string, hit: FileHit): Promise<ReadableStream<Uint8Array>>;
   transcript(token: string): Promise<string[]>;
 }
 const base = z.object({ event_id: id, app_id: id, create_time: z.coerce.number().positive() });
@@ -349,6 +361,63 @@ export class Feishu implements Channel {
       target.members,
       this.scope.bot,
     );
+  }
+  private fileProject(group: string) {
+    const target = projects(this.scope).find((p) => p.group && p.group === group);
+    if (!target?.owner || !target.dm) throw new Problem("denied");
+    return target;
+  }
+  async searchFiles(group: string, query: FileSearch, exclude: string) {
+    const target = this.fileProject(group);
+    return findFiles((path) => this.api(path), group, query, exclude, this.scope.bot, target.members);
+  }
+  async originalFile(group: string, ref: Reference) {
+    this.fileProject(group);
+    const data = await this.api(`/im/v1/messages/${id.parse(ref.message)}`).catch(() => {
+      throw new Problem("sourceUnavailable");
+    });
+    return original(data, group, ref, this.scope.bot);
+  }
+  async forwardFile(group: string, message: string, owner: string, uuid: string) {
+    const target = this.fileProject(group);
+    if (owner !== target.owner) throw new Problem("denied");
+    const query = new URLSearchParams({ receive_id_type: "open_id", uuid: id.parse(uuid) });
+    const response = await this.api(`/im/v1/messages/${id.parse(message)}/forward?${query}`, "POST", {
+      receive_id: user.parse(owner),
+    });
+    if (!messageId.safeParse(response).success) throw new Problem("unknown");
+  }
+  async downloadFile(group: string, hit: FileHit) {
+    this.fileProject(group);
+    const resource = hit.resource;
+    if (!("key" in resource)) throw new Problem("denied");
+    const kind = resource.nativeImage ? "image" : "file";
+    const key = z
+      .string()
+      .regex(/^[\w-]{1,512}$/)
+      .parse(resource.key);
+    const r = await this.raw(
+      `/im/v1/messages/${id.parse(hit.message)}/resources/${key}?type=${kind}`,
+      "GET",
+      undefined,
+      await this.access(),
+      60000,
+    );
+    // JSON and HTML can be legitimate attachments or Feishu error pages.
+    const attachment = /^attachment\b/i.test(r.headers.get("content-disposition") ?? "");
+    if (
+      !r.ok ||
+      !r.body ||
+      (!attachment && /json|text\/html/i.test(r.headers.get("content-type") ?? ""))
+    ) {
+      await r.body?.cancel();
+      throw new Problem("sourceUnavailable");
+    }
+    if (Number(r.headers.get("content-length")) > 100 * 1024 * 1024) {
+      await r.body.cancel();
+      throw new Problem("fileTooLarge");
+    }
+    return r.body;
   }
   async transcript(token: string) {
     try {

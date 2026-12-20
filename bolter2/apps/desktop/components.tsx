@@ -31,7 +31,7 @@ export function Modal({
   move,
 }: {
   move?: (offset: number) => void;
-  kind: "settings" | "review" | "detail" | "analysis";
+  kind: "files" | "settings" | "review" | "detail" | "analysis";
   tools?: ReactNode;
   title: string;
   close: () => void;

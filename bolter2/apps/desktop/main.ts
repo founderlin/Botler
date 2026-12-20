@@ -118,6 +118,7 @@ else {
           if (!web.isDestroyed()) web.send("bolter:changed");
         },
         keychainProfile(),
+        dir,
       );
       controller = main;
       ipcMain.handle("bolter:run", (event, input: unknown) => {
