@@ -1,6 +1,25 @@
 Third-Party Notices
 ===================
 
+Bolter v0.2.0
+-------------
+
+The current desktop app uses the following direct runtime dependencies.
+Versions and transitive dependencies are recorded in pnpm-lock.yaml.
+
+  @earendil-works/pi-ai     MIT
+  @larksuiteoapi/node-sdk   MIT
+  lucide-react              ISC (see the package LICENSE for icon credits)
+  react and react-dom       MIT
+  zod                       MIT
+  Electron                  MIT (includes separate Chromium notices)
+
+Historical Pi Bot notices
+-------------------------
+
+The following upstream notices are retained for attribution. Paths and packaging
+details in this section describe the upstream project at the time of the fork.
+
 Pi Bot includes, adapts or modifies the third-party software listed below.
 Each component remains under its own license. All other dependencies are
 installed from npm and carry their own license files; packaged builds of the

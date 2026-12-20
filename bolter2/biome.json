@@ -1,6 +1,0 @@
-{
- "root":true,
- "formatter":{"enabled":true,"indentStyle":"space","lineWidth":105},
- "linter":{"enabled":true,"rules":{"recommended":true}},
- "javascript":{"formatter":{"quoteStyle":"double","semicolons":"always"}}
-}

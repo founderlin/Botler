@@ -2,36 +2,18 @@
 
 ## Reporting a vulnerability
 
-Please do not report security problems in public issues, discussions or pull requests.
+Report security concerns privately to the maintainers. Use **Security → Report a vulnerability** on this repository when available. Avoid posting sensitive details in public issues or pull requests.
 
-Report them privately through GitHub: on this repository's **Security** tab choose
-**Report a vulnerability** (private vulnerability reporting). Include:
+Include the Bolter version, platform, reproduction steps, expected behavior and observed impact. Use a sample project with invented data. Exclude App Secrets, tokens, pairing codes, private message links, team conversations and database files.
 
-- the Pi Bot version and platform (macOS, Windows, Linux, Android, runner or relay);
-- what an attacker can do, and what they need first (a malicious web page, file, MCP server,
-  model reply, a paired device, local access, …);
-- steps to reproduce, or a proof of concept.
+## Areas to check
 
-Leave out real secrets, chats or personal files; describe them instead. We acknowledge a report
-within a few days, keep you informed while we fix it, and credit you in the advisory unless you
-prefer not to be named.
+- Access to a different project, private record or account.
+- A forged, stale or repeated event, an unauthorized mention or a duplicate notification.
+- A model response, file or message that causes an unconfirmed action.
+- Credentials appearing in the renderer, logs or requests to an unintended service.
+- A saved attachment escaping its project folder or opening without a user action.
 
-## Scope
+## Version
 
-Of particular interest:
-
-- a tool call that bypasses `packages/policy` or an approval;
-- a command that escapes the sandbox (`packages/execution`), or writes outside the folders it was
-  allowed;
-- secrets reaching logs, the renderer, a model prompt or a third party;
-- the phone, runner or relay links: pairing, end-to-end encryption, revocation;
-- prompt injection that turns untrusted content (pages, files, tool output, group messages) into
-  actions the user did not approve.
-
-Problems that need an already compromised computer or account, or a model provider's own
-behaviour, are usually out of scope, but tell us if you are unsure.
-
-## Supported versions
-
-Fixes go into the latest release. Pi Bot updates itself; please check that you are on the latest
-version before reporting.
+Use the latest source on the default branch for reproduction. Run `pnpm verify` to exercise the simulated integrations and isolated desktop tests. The development app can reconnect to existing accounts on a normal launch.
